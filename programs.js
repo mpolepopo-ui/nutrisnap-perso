@@ -1,4 +1,4 @@
-export const PROGRAMS = [
+const PROGRAMS = [
   { id: "weight_loss", label: "Perte de poids", kcalFactor: 0.82, proteinPerKg: 1.6 },
   { id: "cut", label: "Sèche", kcalFactor: 0.88, proteinPerKg: 2.0 },
   { id: "maintain", label: "Maintien", kcalFactor: 1.0, proteinPerKg: 1.6 },
