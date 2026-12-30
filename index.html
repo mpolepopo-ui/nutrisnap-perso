@@ -1,1 +1,371 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NutriSnap</title></head><body><h1>NutriSnap</h1><p>Application en préparation.</p></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#10B981" />
+  <title>NutriSnap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    const NUTRISNAP_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+      <rect width="64" height="64" rx="16" fill="#10B981"/>
+      <path d="M16 25V20C16 17.7909 17.7909 16 20 16H25" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M48 25V20C48 17.7909 46.2091 16 44 16H39" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M16 39V44C16 46.2091 17.7909 48 20 48H25" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M48 39V44C48 46.2091 46.2091 48 44 48H39" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="22.5" cy="22.5" r="2.2" fill="white" fill-opacity="0.9"/>
+      <path d="M23 41C23 30 30 23 41 23C41 34 34 41 23 41Z" fill="white"/>
+      <path d="M23 41L33 31" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>`;
+    const NUTRISNAP_LOGO_DATA_URI = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(NUTRISNAP_LOGO_SVG)}`;
+
+    const STORAGE_KEYS = {
+      PROFILE: 'nutrisnap_profile_v1',
+      GOALS: 'nutrisnap_goals_v1',
+      MEALS: 'nutrisnap_meals_v1'
+    };
+
+    const DEFAULT_GOALS = { calories: 2100, protein: 140, carbs: 220, fat: 65 };
+
+    const MORPHO_PROFILES = [
+      { id: 'ecto', label: 'Ectomorphe', badge: 'Prise', subtitle: 'Métabolisme rapide', description: 'Base plus riche en glucides et calories.', calories: 2500, protein: 155, carbs: 300, fat: 70 },
+      { id: 'mixte', label: 'Mixte Méso-Endo', badge: 'Équilibre', subtitle: 'Profil recommandé', description: 'Équilibre pratique entre satiété, énergie et maintien.', calories: 2100, protein: 140, carbs: 220, fat: 65 },
+      { id: 'endo', label: 'Endomorphe', badge: 'Ligne', subtitle: 'Satiété renforcée', description: 'Priorité aux protéines et fibres avec glucides maîtrisés.', calories: 1850, protein: 145, carbs: 165, fat: 58 }
+    ];
+
+    const MEAL_CATEGORIES = [
+      { id: 'petit-dej', label: 'Matin', fullLabel: 'Petit-déjeuner', color: 'bg-amber-50 text-amber-700' },
+      { id: 'dejeuner', label: 'Midi', fullLabel: 'Déjeuner', color: 'bg-emerald-50 text-emerald-700' },
+      { id: 'collation', label: 'Snack', fullLabel: 'Collation', color: 'bg-sky-50 text-sky-700' },
+      { id: 'diner', label: 'Soir', fullLabel: 'Dîner', color: 'bg-indigo-50 text-indigo-700' }
+    ];
+
+    const RECIPES_LIBRARY = [
+      { id: 1, name: 'Bol thon, riz & citron vert', category: 'dejeuner', prepTime: '10 min', pantryOnly: true, calories: 470, protein: 34, carbs: 58, fat: 9, tags: ['thon', 'riz', 'rapide'], ingredients: [{ name: 'Riz cuit', amount: 180, unit: 'g' }, { name: 'Thon au naturel égoutté', amount: 110, unit: 'g' }], substitutions: ['Sardines à la tomate', 'Haricots blancs'], tipsAdd: 'Persil ou piment frais.', tipsAvoid: 'Excès de mayonnaise.' },
+      { id: 2, name: 'Œufs brouillés & pain complet', category: 'petit-dej', prepTime: '8 min', pantryOnly: false, calories: 360, protein: 22, carbs: 32, fat: 15, tags: ['oeufs', 'matin'], ingredients: [{ name: 'Œufs', amount: 3, unit: 'pièces' }, { name: 'Pain complet', amount: 70, unit: 'g' }], substitutions: ['Galette de manioc'], tipsAdd: 'Tomates cerises.', tipsAvoid: 'Beurre en excès.' },
+      { id: 3, name: 'Lentilles corail & lait de coco léger', category: 'diner', prepTime: '20 min', pantryOnly: true, calories: 430, protein: 24, carbs: 56, fat: 11, tags: ['lentilles', 'fibres'], ingredients: [{ name: 'Lentilles sèches', amount: 90, unit: 'g' }, { name: 'Lait de coco léger', amount: 80, unit: 'ml' }], substitutions: ['Pois chiches'], tipsAdd: 'Curcuma et gingembre.', tipsAvoid: 'Crème épaisse.' },
+      { id: 4, name: 'Mangue, banane & yaourt nature', category: 'collation', prepTime: '3 min', pantryOnly: false, calories: 240, protein: 10, carbs: 42, fat: 4, tags: ['fruit', 'mayotte'], ingredients: [{ name: 'Yaourt nature', amount: 150, unit: 'g' }, { name: 'Mangue ou banane', amount: 120, unit: 'g' }], substitutions: ['Papaye', 'Goyave'], tipsAdd: 'Graines de chia.', tipsAvoid: 'Sucre ajouté.' }
+    ];
+
+    const formatDateKey = (d) => d.toISOString().slice(0, 10);
+    const shiftDateKey = (key, delta) => {
+      const dt = new Date(key + 'T12:00:00');
+      dt.setDate(dt.getDate() + delta);
+      return formatDateKey(dt);
+    };
+    const formatDisplayDate = (key) => new Date(key + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
+    const formatScaledAmount = (amount, mult) => String(Math.round(amount * mult * 10) / 10).replace('.', ',');
+
+    function NutriSnapLogo({ className = 'w-9 h-9' }) {
+      return (
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" className={`${className} rounded-xl shadow-sm shrink-0`} aria-label="Logo NutriSnap">
+          <rect width="64" height="64" rx="16" fill="#10B981" />
+          <path d="M16 25V20C16 17.7909 17.7909 16 20 16H25" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M48 25V20C48 17.7909 46.2091 16 44 16H39" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M16 39V44C16 46.2091 17.7909 48 20 48H25" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M48 39V44C48 46.2091 46.2091 48 44 48H39" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="22.5" cy="22.5" r="2.2" fill="white" fillOpacity="0.9" />
+          <path d="M23 41C23 30 30 23 41 23C41 34 34 41 23 41Z" fill="white" />
+          <path d="M23 41L33 31" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      );
+    }
+
+    function MacroCard({ label, value, goal, colorClass, barClass }) {
+      const pct = Math.min(100, Math.round((value / Math.max(1, goal)) * 100));
+      return (
+        <div className="bg-white rounded-2xl p-3.5 border border-slate-100">
+          <div className="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+            <span>{label}</span>
+            <span className={value > goal ? 'text-rose-500 font-bold' : colorClass}>{pct}%</span>
+          </div>
+          <div className="text-base font-extrabold text-slate-900 mb-2">{Math.round(value)}g <span className="text-xs font-normal text-slate-400">/ {goal}g</span></div>
+          <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div className={`h-full ${value > goal ? 'bg-rose-500' : barClass}`} style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+      );
+    }
+
+    function CalorieRing({ consumed, goal }) {
+      const rest = Math.max(0, goal - consumed);
+      const pct = Math.min(100, Math.round((consumed / Math.max(1, goal)) * 100));
+      return (
+        <div className="flex items-center justify-between bg-slate-50 rounded-2xl p-4">
+          <div>
+            <div className="text-xs font-semibold text-slate-500">Consommé</div>
+            <div className="text-2xl font-extrabold text-slate-900">{Math.round(consumed)} <span className="text-xs font-semibold text-slate-400">kcal</span></div>
+          </div>
+          <div className="text-center">
+            <div className="text-lg font-extrabold text-emerald-600">{pct}%</div>
+            <div className="text-[11px] text-slate-400">Objectif {goal}</div>
+          </div>
+          <div className="text-right">
+            <div className="text-xs font-semibold text-slate-500">Restant</div>
+            <div className="text-2xl font-extrabold text-slate-900">{Math.round(rest)}</div>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [activeTab, setActiveTab] = useState('journal');
+      const [selectedDate, setSelectedDate] = useState(() => formatDateKey(new Date()));
+      const [morphoProfileId, setMorphoProfileId] = useState(() => localStorage.getItem(STORAGE_KEYS.PROFILE) || 'mixte');
+      const [goals, setGoals] = useState(() => {
+        try { return { ...DEFAULT_GOALS, ...JSON.parse(localStorage.getItem(STORAGE_KEYS.GOALS) || '{}') }; } catch { return DEFAULT_GOALS; }
+      });
+      const [goalDraft, setGoalDraft] = useState(goals);
+      const [meals, setMeals] = useState(() => {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.MEALS) || '[]'); } catch { return []; }
+      });
+      const [toast, setToast] = useState(null);
+      const [recipeSearch, setRecipeSearch] = useState('');
+      const [recipeFilterCat, setRecipeFilterCat] = useState('all');
+      const [pantryOnlyFilter, setPantryOnlyFilter] = useState(false);
+      const [selectedRecipe, setSelectedRecipe] = useState(null);
+      const [portionMultiplier, setPortionMultiplier] = useState(1);
+      const [scanImage, setScanImage] = useState(null);
+      const [scanNote, setScanNote] = useState('');
+      const [scanCategory, setScanCategory] = useState('dejeuner');
+      const [mealModalOpen, setMealModalOpen] = useState(false);
+      const [formMeal, setFormMeal] = useState({ name: '', category: 'dejeuner', calories: '', protein: '', carbs: '', fat: '', serving: '1 portion' });
+      const [jsonIO, setJsonIO] = useState('');
+      const fileInputRef = useRef(null);
+
+      useEffect(() => {
+        let icon = document.querySelector("link[rel='icon']");
+        if (!icon) { icon = document.createElement('link'); icon.rel = 'icon'; document.head.appendChild(icon); }
+        icon.type = 'image/svg+xml';
+        icon.href = NUTRISNAP_LOGO_DATA_URI;
+
+        let apple = document.querySelector("link[rel='apple-touch-icon']");
+        if (!apple) { apple = document.createElement('link'); apple.rel = 'apple-touch-icon'; document.head.appendChild(apple); }
+        apple.href = NUTRISNAP_LOGO_DATA_URI;
+
+        const manifest = { name: 'NutriSnap', short_name: 'NutriSnap', start_url: '.', display: 'standalone', background_color: '#0f172a', theme_color: '#10B981', icons: [{ src: NUTRISNAP_LOGO_DATA_URI, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }] };
+        const url = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/json' }));
+        let link = document.querySelector("link[rel='manifest']");
+        if (!link) { link = document.createElement('link'); link.rel = 'manifest'; document.head.appendChild(link); }
+        link.href = url;
+        return () => URL.revokeObjectURL(url);
+      }, []);
+
+      useEffect(() => { localStorage.setItem(STORAGE_KEYS.PROFILE, morphoProfileId); }, [morphoProfileId]);
+      useEffect(() => { localStorage.setItem(STORAGE_KEYS.GOALS, JSON.stringify(goals)); setGoalDraft(goals); }, [goals]);
+      useEffect(() => { try { localStorage.setItem(STORAGE_KEYS.MEALS, JSON.stringify(meals)); } catch {} }, [meals]);
+
+      const notify = (message) => { setToast(message); setTimeout(() => setToast(null), 2500); };
+      const activeProfile = useMemo(() => MORPHO_PROFILES.find(p => p.id === morphoProfileId) || MORPHO_PROFILES[1], [morphoProfileId]);
+      const dailyMeals = useMemo(() => meals.filter(m => m.date === selectedDate), [meals, selectedDate]);
+      const dailyTotals = useMemo(() => dailyMeals.reduce((a, m) => ({
+        calories: a.calories + (Number(m.calories) || 0),
+        protein: a.protein + (Number(m.protein) || 0),
+        carbs: a.carbs + (Number(m.carbs) || 0),
+        fat: a.fat + (Number(m.fat) || 0)
+      }), { calories: 0, protein: 0, carbs: 0, fat: 0 }), [dailyMeals]);
+
+      const filteredRecipes = useMemo(() => RECIPES_LIBRARY.filter(r => {
+        const q = recipeSearch.trim().toLowerCase();
+        return (recipeFilterCat === 'all' || r.category === recipeFilterCat)
+          && (!pantryOnlyFilter || r.pantryOnly)
+          && (!q || r.name.toLowerCase().includes(q) || r.tags.some(t => t.includes(q)));
+      }), [recipeSearch, recipeFilterCat, pantryOnlyFilter]);
+
+      const addMeal = (meal) => {
+        setMeals(prev => [{ id: 'm_' + Date.now(), date: selectedDate, ...meal }, ...prev]);
+        setActiveTab('journal');
+        notify('Repas ajouté !');
+      };
+
+      const onPhoto = (file) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => setScanImage(reader.result);
+        reader.readAsDataURL(file);
+      };
+
+      return (
+        <div className="min-h-screen pb-24">
+          <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-100">
+            <div className="max-w-xl mx-auto px-4 h-16 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <NutriSnapLogo className="w-9 h-9" />
+                <div>
+                  <h1 className="text-lg font-extrabold leading-none">NutriSnap</h1>
+                  <p className="text-[11px] font-semibold text-emerald-600">{activeProfile.label} • PWA</p>
+                </div>
+              </div>
+              {activeTab === 'journal' && (
+                <button onClick={() => setMealModalOpen(true)} className="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 text-xs font-bold">+ Ajout manuel</button>
+              )}
+            </div>
+          </header>
+
+          {toast && <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-lg">{toast}</div>}
+
+          <main className="max-w-xl mx-auto px-4 pt-5 space-y-4">
+            {activeTab === 'journal' && (
+              <>
+                <div className="flex items-center justify-between bg-white rounded-2xl p-2 border border-slate-100">
+                  <button onClick={() => setSelectedDate(d => shiftDateKey(d, -1))} className="px-3 py-2 font-bold">‹</button>
+                  <button onClick={() => setSelectedDate(formatDateKey(new Date()))} className="text-sm font-bold capitalize">{formatDisplayDate(selectedDate)}</button>
+                  <button onClick={() => setSelectedDate(d => shiftDateKey(d, 1))} className="px-3 py-2 font-bold">›</button>
+                </div>
+                <section className="bg-white rounded-3xl p-4 border border-slate-100 space-y-3">
+                  <CalorieRing consumed={dailyTotals.calories} goal={goals.calories} />
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <MacroCard label="Protéines" value={dailyTotals.protein} goal={goals.protein} colorClass="text-emerald-600" barClass="bg-emerald-500" />
+                    <MacroCard label="Glucides" value={dailyTotals.carbs} goal={goals.carbs} colorClass="text-amber-600" barClass="bg-amber-400" />
+                    <MacroCard label="Lipides" value={dailyTotals.fat} goal={goals.fat} colorClass="text-sky-600" barClass="bg-sky-500" />
+                  </div>
+                </section>
+                <section className="space-y-2.5">
+                  {dailyMeals.length === 0 ? (
+                    <div className="bg-white rounded-3xl p-7 text-center border border-dashed border-slate-200 text-xs text-slate-500">Aucun repas enregistré ce jour.</div>
+                  ) : dailyMeals.map(m => (
+                    <div key={m.id} className="bg-white rounded-2xl p-3.5 border border-slate-100 flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {m.image && <img src={m.image} alt="" className="w-12 h-12 rounded-xl object-cover shrink-0" />}
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold truncate">{m.name}</div>
+                          <div className="text-[11px] text-slate-500">P {m.protein}g • G {m.carbs}g • L {m.fat}g</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-sm font-extrabold text-emerald-600">{m.calories} kcal</span>
+                        <button onClick={() => setMeals(prev => prev.filter(x => x.id !== m.id))} className="text-slate-400 hover:text-rose-600">×</button>
+                      </div>
+                    </div>
+                  ))}
+                </section>
+              </>
+            )}
+
+            {activeTab === 'recipes' && (
+              <section className="space-y-3">
+                <input value={recipeSearch} onChange={e => setRecipeSearch(e.target.value)} placeholder="Rechercher : thon, riz, lentilles..." className="w-full px-4 py-3 rounded-2xl bg-white border border-slate-200 text-sm" />
+                <div className="flex gap-2 overflow-x-auto pb-1">
+                  <button onClick={() => setPantryOnlyFilter(p => !p)} className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${pantryOnlyFilter ? 'bg-amber-600 text-white' : 'bg-amber-50 text-amber-800'}`}>Placard</button>
+                  {[{ id: 'all', label: 'Tout' }, ...MEAL_CATEGORIES].map(c => (
+                    <button key={c.id} onClick={() => setRecipeFilterCat(c.id)} className={`px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 ${recipeFilterCat === c.id ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-200'}`}>{c.label}</button>
+                  ))}
+                </div>
+                {filteredRecipes.map(r => (
+                  <div key={r.id} onClick={() => { setSelectedRecipe(r); setPortionMultiplier(1); }} className="cursor-pointer bg-white rounded-2xl p-4 border border-slate-100 flex justify-between items-center">
+                    <div>
+                      <div className="text-sm font-extrabold">{r.name}</div>
+                      <div className="text-xs text-slate-500">{r.prepTime} • P {r.protein}g • G {r.carbs}g • L {r.fat}g</div>
+                    </div>
+                    <span className="text-sm font-extrabold text-emerald-600">{r.calories} kcal</span>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {activeTab === 'scanner' && (
+              <section className="bg-white rounded-3xl p-5 border border-slate-100 space-y-4">
+                <h2 className="text-base font-extrabold">Scanner un repas</h2>
+                <div onClick={() => fileInputRef.current?.click()} className="cursor-pointer border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center">
+                  {scanImage ? <img src={scanImage} alt="" className="max-h-56 mx-auto rounded-xl" /> : <div className="text-xs font-bold text-slate-500">Choisir ou prendre une photo</div>}
+                  <input ref={fileInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => onPhoto(e.target.files?.[0])} />
+                </div>
+                <input value={scanNote} onChange={e => setScanNote(e.target.value)} placeholder="Nom / précisions du plat..." className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                <button onClick={() => addMeal({ name: scanNote.trim() || 'Repas scanné', category: scanCategory, calories: 450, protein: 28, carbs: 48, fat: 14, image: scanImage })} className="w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-bold">Ajouter au journal (estimation 450 kcal)</button>
+              </section>
+            )}
+
+            {activeTab === 'goals' && (
+              <section className="space-y-4">
+                <div className="bg-white rounded-3xl p-5 border border-slate-100 space-y-2.5">
+                  <h2 className="text-base font-extrabold">Profil morphologique</h2>
+                  {MORPHO_PROFILES.map(p => (
+                    <button key={p.id} onClick={() => { setMorphoProfileId(p.id); setGoals({ calories: p.calories, protein: p.protein, carbs: p.carbs, fat: p.fat }); notify(`Profil ${p.label} activé`); }} className={`w-full text-left p-3.5 rounded-2xl border-2 ${morphoProfileId === p.id ? 'border-emerald-500 bg-emerald-50/40' : 'border-slate-100'}`}>
+                      <div className="flex justify-between text-sm font-extrabold"><span>{p.label}</span><span>{p.calories} kcal</span></div>
+                      <div className="text-xs text-slate-500">{p.description}</div>
+                    </button>
+                  ))}
+                </div>
+                <form onSubmit={e => { e.preventDefault(); setGoals({ calories: +goalDraft.calories || 2100, protein: +goalDraft.protein || 140, carbs: +goalDraft.carbs || 220, fat: +goalDraft.fat || 65 }); notify('Objectifs enregistrés'); }} className="bg-white rounded-3xl p-5 border border-slate-100 space-y-3">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {['calories', 'protein', 'carbs', 'fat'].map(k => (
+                      <label key={k} className="text-xs font-bold text-slate-600">{k}
+                        <input type="number" value={goalDraft[k]} onChange={e => setGoalDraft({ ...goalDraft, [k]: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                      </label>
+                    ))}
+                  </div>
+                  <button className="w-full py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold">Enregistrer</button>
+                </form>
+                <div className="bg-white rounded-3xl p-5 border border-slate-100 space-y-2.5">
+                  <div className="flex gap-2">
+                    <button onClick={() => setJsonIO(JSON.stringify({ morphoProfileId, goals, meals }))} className="px-3 py-2 rounded-xl bg-slate-100 text-xs font-bold">Exporter JSON</button>
+                    <button onClick={() => { try { const d = JSON.parse(jsonIO); if (d.meals) setMeals(d.meals); if (d.goals) setGoals(d.goals); if (d.morphoProfileId) setMorphoProfileId(d.morphoProfileId); notify('Importé'); } catch { notify('JSON invalide'); } }} className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Importer JSON</button>
+                  </div>
+                  <textarea value={jsonIO} onChange={e => setJsonIO(e.target.value)} placeholder="Sauvegarde JSON..." className="w-full h-24 p-2.5 rounded-xl border border-slate-200 text-xs" />
+                </div>
+              </section>
+            )}
+          </main>
+
+          {selectedRecipe && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-3">
+              <div className="bg-white w-full max-w-md rounded-3xl p-5 space-y-4">
+                <div className="flex justify-between items-start">
+                  <h3 className="text-base font-extrabold">{selectedRecipe.name}</h3>
+                  <button onClick={() => setSelectedRecipe(null)} className="text-slate-400">×</button>
+                </div>
+                <div className="grid grid-cols-4 gap-2">
+                  {[0.5, 1, 1.5, 2].map(x => <button key={x} onClick={() => setPortionMultiplier(x)} className={`py-2 rounded-xl text-xs font-bold ${portionMultiplier === x ? 'bg-slate-900 text-emerald-400' : 'bg-slate-100'}`}>{x}x</button>)}
+                </div>
+                <ul className="text-xs space-y-1">
+                  {selectedRecipe.ingredients.map((i, idx) => <li key={idx} className="flex justify-between"><span>{i.name}</span><strong>{formatScaledAmount(i.amount, portionMultiplier)} {i.unit}</strong></li>)}
+                </ul>
+                <button onClick={() => { addMeal({ name: selectedRecipe.name, category: selectedRecipe.category, calories: Math.round(selectedRecipe.calories * portionMultiplier), protein: Math.round(selectedRecipe.protein * portionMultiplier), carbs: Math.round(selectedRecipe.carbs * portionMultiplier), fat: Math.round(selectedRecipe.fat * portionMultiplier) }); setSelectedRecipe(null); }} className="w-full py-3 rounded-2xl bg-slate-900 text-white text-sm font-bold">Ajouter ({Math.round(selectedRecipe.calories * portionMultiplier)} kcal)</button>
+              </div>
+            </div>
+          )}
+
+          {mealModalOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-end sm:items-center justify-center p-3">
+              <form onSubmit={e => { e.preventDefault(); addMeal({ name: formMeal.name || 'Repas', category: formMeal.category, calories: +formMeal.calories || 0, protein: +formMeal.protein || 0, carbs: +formMeal.carbs || 0, fat: +formMeal.fat || 0 }); setMealModalOpen(false); }} className="bg-white w-full max-w-md rounded-3xl p-5 space-y-3">
+                <h3 className="text-base font-extrabold">Ajout manuel</h3>
+                <input required placeholder="Nom du repas" value={formMeal.name} onChange={e => setFormMeal({ ...formMeal, name: e.target.value })} className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                <div className="grid grid-cols-2 gap-2">
+                  <input required type="number" placeholder="Calories" value={formMeal.calories} onChange={e => setFormMeal({ ...formMeal, calories: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                  <input type="number" placeholder="Protéines g" value={formMeal.protein} onChange={e => setFormMeal({ ...formMeal, protein: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                  <input type="number" placeholder="Glucides g" value={formMeal.carbs} onChange={e => setFormMeal({ ...formMeal, carbs: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                  <input type="number" placeholder="Lipides g" value={formMeal.fat} onChange={e => setFormMeal({ ...formMeal, fat: e.target.value })} className="px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => setMealModalOpen(false)} className="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Annuler</button>
+                  <button className="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Ajouter</button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          <nav className="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200">
+            <div className="max-w-xl mx-auto h-16 grid grid-cols-5 items-center text-center">
+              <button onClick={() => setActiveTab('journal')} className={`text-[11px] font-bold ${activeTab === 'journal' ? 'text-emerald-600' : 'text-slate-400'}`}>Journal</button>
+              <button onClick={() => setActiveTab('recipes')} className={`text-[11px] font-bold ${activeTab === 'recipes' ? 'text-emerald-600' : 'text-slate-400'}`}>Recettes</button>
+              <button onClick={() => setActiveTab('scanner')} className="-mt-6 mx-auto w-14 h-14 rounded-2xl bg-emerald-600 text-white font-extrabold shadow-lg">Scan</button>
+              <button onClick={() => setActiveTab('goals')} className="col-span-2 text-[11px] font-bold text-slate-600">Objectifs</button>
+            </div>
+          </nav>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
