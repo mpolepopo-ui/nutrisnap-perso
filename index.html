@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#10B981" />
-  <title>NutriSnap </title>
+  <title>NutriSnap v3</title>
   <script>
     window.tailwind = { config: { darkMode: 'class' } };
   </script>
@@ -32,30 +32,41 @@
     const NUTRISNAP_LOGO_DATA_URI = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(NUTRISNAP_LOGO_SVG)}`;
 
     const KEYS = {
-      THEME: 'ns_v2_theme',
-      BODY: 'ns_v2_body',
-      GOALS: 'ns_v2_goals',
-      MEALS: 'ns_v2_meals',
-      WORKOUTS: 'ns_v2_workouts'
+      THEME: 'ns_v3_theme',
+      BODY: 'ns_v3_body',
+      GOALS: 'ns_v3_goals',
+      MEALS: 'ns_v3_meals',
+      WORKOUTS: 'ns_v3_workouts'
     };
 
-    const DEFAULT_BODY = { sex: 'h', age: 25, weightKg: 72, heightCm: 175, goalMode: 'maintain' };
+    const DEFAULT_BODY = { sex: 'h', age: 25, weightKg: 72, heightCm: 175, goalMode: 'maintain', level: 'debutant' };
     const DEFAULT_GOALS = { calories: 2150, protein: 145, carbs: 225, fat: 65 };
 
     const RECIPES = [
-      { id: 1, name: 'Bol thon, riz & citron vert', cat: 'dejeuner', time: '10 min', pantry: true, kcal: 470, p: 34, g: 58, l: 9, items: [{ name: 'Riz cuit', amt: 180, unit: 'g' }, { name: 'Thon au naturel', amt: 110, unit: 'g' }] },
-      { id: 2, name: 'Œufs brouillés & pain complet', cat: 'petit-dej', time: '8 min', pantry: false, kcal: 360, p: 22, g: 32, l: 15, items: [{ name: 'Œufs', amt: 3, unit: 'pièces' }, { name: 'Pain complet', amt: 70, unit: 'g' }] },
-      { id: 3, name: 'Lentilles corail & coco léger', cat: 'diner', time: '20 min', pantry: true, kcal: 430, p: 24, g: 56, l: 11, items: [{ name: 'Lentilles sèches', amt: 90, unit: 'g' }, { name: 'Lait de coco léger', amt: 80, unit: 'ml' }] },
-      { id: 4, name: 'Mangue, banane & yaourt', cat: 'collation', time: '3 min', pantry: false, kcal: 240, p: 10, g: 42, l: 4, items: [{ name: 'Yaourt nature', amt: 150, unit: 'g' }, { name: 'Mangue ou banane', amt: 120, unit: 'g' }] }
-    ];
-
-    const EXERCISES = [
-      { id: 'push', name: 'Pompes (ou genoux)', zone: 'Pecs / Triceps', sets: '4 x 8–15', rest: 60, note: 'Sans poids, gainage actif.' },
-      { id: 'squat', name: 'Squats poids du corps', zone: 'Cuisses / Fessiers', sets: '4 x 15–25', rest: 60, note: 'Dos droit, talons au sol.' },
-      { id: 'plank', name: 'Gainage frontal', zone: 'Abdos', sets: '3 x 45 s', rest: 45, note: 'Bassin aligné.' },
-      { id: 'dips', name: 'Dips sur chaise', zone: 'Triceps / Épaules', sets: '3 x 8–12', rest: 60, note: 'Support stable.' },
-      { id: 'lunge', name: 'Fentes alternées', zone: 'Jambes', sets: '3 x 10 / jambe', rest: 60, note: 'Pas large.' },
-      { id: 'pike', name: 'Pompes Pike', zone: 'Épaules', sets: '3 x 6–10', rest: 75, note: 'Hanches hautes.' }
+      {
+        id: 1, name: 'Bol thon, riz & citron vert', cat: 'dejeuner', time: '10 min', pantry: true,
+        kcal: 470, p: 34, g: 58, l: 9,
+        items: [{ name: 'Riz cuit', amt: 180, unit: 'g' }, { name: 'Thon au naturel', amt: 110, unit: 'g' }],
+        prep: ['Rince et égoutte le thon.', 'Mélange-le avec le riz chaud, un filet de citron vert, sel et poivre.', 'Ajoute un peu d’eau ou de tomate si besoin.']
+      },
+      {
+        id: 2, name: 'Œufs brouillés & pain complet', cat: 'petit-dej', time: '8 min', pantry: false,
+        kcal: 360, p: 22, g: 32, l: 15,
+        items: [{ name: 'Œufs', amt: 3, unit: 'pièces' }, { name: 'Pain complet', amt: 70, unit: 'g' }],
+        prep: ['Bats les œufs avec une pincée de sel.', 'Fais cuire à feu doux en remuant jusqu’à texture crémeuse.', 'Sers avec le pain grillé.']
+      },
+      {
+        id: 3, name: 'Lentilles corail & coco léger', cat: 'diner', time: '20 min', pantry: true,
+        kcal: 430, p: 24, g: 56, l: 11,
+        items: [{ name: 'Lentilles sèches', amt: 90, unit: 'g' }, { name: 'Lait de coco léger', amt: 80, unit: 'ml' }],
+        prep: ['Rince les lentilles et cuis-les 15 min dans l’eau.', 'Verse le lait de coco léger et laisse mijoter 3–5 min.', 'Assaisonne avec curcuma ou ail.']
+      },
+      {
+        id: 4, name: 'Mangue, banane & yaourt', cat: 'collation', time: '3 min', pantry: false,
+        kcal: 240, p: 10, g: 42, l: 4,
+        items: [{ name: 'Yaourt nature', amt: 150, unit: 'g' }, { name: 'Mangue ou banane', amt: 120, unit: 'g' }],
+        prep: ['Coupe les fruits en morceaux.', 'Dépose-les sur le yaourt frais.']
+      }
     ];
 
     const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -66,24 +77,96 @@
     };
     const fmtDate = (key) => new Date(key + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
 
+    function buildCoachPlan(body) {
+      const w = Math.max(30, Number(body.weightKg) || 70);
+      const hCm = Math.max(120, Number(body.heightCm) || 175);
+      const age = Math.max(14, Number(body.age) || 25);
+      const imc = (w / ((hCm / 100) ** 2)).toFixed(1);
+      const bmr = 10 * w + 6.25 * hCm - 5 * age + (body.sex === 'f' ? -161 : 5);
+      const tdee = Math.round(bmr * 1.45);
+      const factor = body.goalMode === 'cut' ? 0.85 : body.goalMode === 'bulk' ? 1.12 : 1;
+      const kcal = Math.round(tdee * factor);
+      const p = Math.round(w * (body.goalMode === 'cut' ? 2.0 : 1.8));
+      const l = Math.round((kcal * 0.27) / 9);
+      const g = Math.max(60, Math.round((kcal - p * 4 - l * 9) / 4));
+
+      const portionFactor = Math.max(0.75, Math.min(1.4, kcal / 2100));
+      const mealsPlan = [
+        {
+          slot: 'Petit-déjeuner',
+          title: 'Œufs brouillés + pain + fruit',
+          kcal: Math.round(kcal * 0.25),
+          steps: [
+            `Cuis ${Math.max(2, Math.round(3 * portionFactor))} œufs à feu doux sans excès d’huile.`,
+            `Ajoute ${Math.round(70 * portionFactor)} g de pain (ou banane/manioc) + 1 fruit.`
+          ]
+        },
+        {
+          slot: 'Déjeuner',
+          title: 'Riz + protéine maigre/conserve + légumes',
+          kcal: Math.round(kcal * 0.38),
+          steps: [
+            `Cuis ${Math.round(170 * portionFactor)} g de riz ou patate douce.`,
+            `Ajoute ${Math.round(120 * portionFactor)} g de thon, poulet ou sardines égouttées + citron/épices.`
+          ]
+        },
+        {
+          slot: 'Collation',
+          title: 'Yaourt nature ou œuf dur + fruit',
+          kcal: Math.round(kcal * 0.12),
+          steps: [
+            'Prends 1 yaourt nature (ou 1–2 œufs durs) avec un fruit local.'
+          ]
+        },
+        {
+          slot: 'Dîner',
+          title: 'Légumineuses / poisson + légumes',
+          kcal: Math.round(kcal * 0.25),
+          steps: [
+            `Prépare ${Math.round(80 * portionFactor)} g de lentilles ou haricots secs (ou reste du midi).`,
+            'Ajoute un filet d’huile d’olive ou lait de coco léger en fin de cuisson.'
+          ]
+        }
+      ];
+
+      const isInter = body.level === 'intermediaire';
+      const workoutPlan = [
+        { id: 'push', name: 'Pompes (ou genoux)', sets: isInter ? '4 x 12–18' : '3–4 x 8–12', rest: 60, cue: 'Corps gainé, descente contrôlée.' },
+        { id: 'squat', name: 'Squats au poids du corps', sets: isInter ? '4 x 20–30' : '4 x 12–20', rest: 60, cue: 'Talons au sol, dos droit.' },
+        { id: 'plank', name: 'Gainage frontal', sets: isInter ? '3 x 60 s' : '3 x 30–45 s', rest: 45, cue: 'Bassin aligné, respiration calme.' },
+        { id: 'dips', name: 'Dips sur chaise solide', sets: isInter ? '3 x 12–15' : '3 x 6–10', rest: 60, cue: 'Coudes vers l’arrière, épaules basses.' },
+        { id: 'lunge', name: 'Fentes alternées', sets: isInter ? '3 x 12 / jambe' : '3 x 8–10 / jambe', rest: 60, cue: 'Genou avant stable.' },
+        { id: 'pike', name: 'Pompes Pike (épaules)', sets: isInter ? '3 x 8–12' : '3 x 5–8', rest: 75, cue: 'Fesses hautes, tête entre les bras.' }
+      ];
+
+      const summary =
+        body.goalMode === 'cut'
+          ? `Objectif sèche : vise ${kcal} kcal et ${p}g de protéines pour garder du muscle.`
+          : body.goalMode === 'bulk'
+          ? `Objectif prise : vise ${kcal} kcal et ajoute des glucides autour de ta séance.`
+          : `Objectif maintien : vise ${kcal} kcal et régularité sur la callisthénie.`;
+
+      return { imc, tdee, kcal, p, g, l, mealsPlan, workoutPlan, summary };
+    }
+
     function Logo() {
       return (
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" className="w-9 h-9 rounded-xl shrink-0" aria-label="NutriSnap">
           <rect width="64" height="64" rx="16" fill="#10B981" />
-          <path d="M16 25V20C16 17.7909 17.7909 16 20 16H25" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M48 25V20C48 17.7909 46.2091 16 44 16H39" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M16 39V44C16 46.2091 17.7909 48 20 48H25" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M48 39V44C48 46.2091 46.2091 48 44 48H39" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M16 25V20C16 17.7909 17.7909 16 20 16H25" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M48 25V20C48 17.7909 46.2091 16 44 16H39" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M16 39V44C16 46.2091 17.7909 48 20 48H25" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M48 39V44C48 46.2091 46.2091 48 44 48H39" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
           <circle cx="22.5" cy="22.5" r="2.2" fill="white" fillOpacity="0.9" />
           <path d="M23 41C23 30 30 23 41 23C41 34 34 41 23 41Z" fill="white" />
-          <path d="M23 41L33 31" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M23 41L33 31" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" />
         </svg>
       );
     }
 
     function App() {
       const [theme, setTheme] = useState(() => localStorage.getItem(KEYS.THEME) || 'dark');
-      const [tab, setTab] = useState('journal');
+      const [tab, setTab] = useState('coach');
       const [date, setDate] = useState(todayKey);
       const [body, setBody] = useState(() => {
         try { return { ...DEFAULT_BODY, ...JSON.parse(localStorage.getItem(KEYS.BODY) || '{}') }; } catch { return DEFAULT_BODY; }
@@ -157,21 +240,7 @@
       useEffect(() => { try { localStorage.setItem(KEYS.WORKOUTS, JSON.stringify(workouts)); } catch {} }, [workouts]);
 
       const ping = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2200); };
-
-      const stats = useMemo(() => {
-        const w = Math.max(30, Number(body.weightKg) || 70);
-        const hCm = Math.max(120, Number(body.heightCm) || 175);
-        const age = Math.max(14, Number(body.age) || 25);
-        const imc = (w / ((hCm / 100) ** 2)).toFixed(1);
-        const bmr = 10 * w + 6.25 * hCm - 5 * age + (body.sex === 'f' ? -161 : 5);
-        const tdee = bmr * 1.45;
-        const multMode = body.goalMode === 'cut' ? 0.85 : body.goalMode === 'bulk' ? 1.12 : 1;
-        const kcal = Math.round(tdee * multMode);
-        const p = Math.round(w * 1.9);
-        const l = Math.round((kcal * 0.28) / 9);
-        const g = Math.max(60, Math.round((kcal - p * 4 - l * 9) / 4));
-        return { imc, tdee: Math.round(tdee), kcal, p, g, l };
-      }, [body]);
+      const plan = useMemo(() => buildCoachPlan(body), [body]);
 
       const dayMeals = useMemo(() => meals.filter(m => m.date === date), [meals, date]);
       const totals = useMemo(() => dayMeals.reduce((a, m) => ({
@@ -193,6 +262,11 @@
         ping('Repas ajouté');
       };
 
+      const applyCoachPlan = () => {
+        setGoals({ calories: plan.kcal, protein: plan.p, carbs: plan.g, fat: plan.l });
+        ping('Plan IA appliqué au journal');
+      };
+
       const filteredRecipes = RECIPES.filter(r =>
         (!pantryOnly || r.pantry) &&
         (!query.trim() || r.name.toLowerCase().includes(query.trim().toLowerCase()))
@@ -205,8 +279,8 @@
               <div className="flex items-center gap-2 min-w-0">
                 <Logo />
                 <div className="min-w-0">
-                  <div className="text-base font-extrabold leading-none">NutriSnap <span className="text-[10px] text-emerald-500">v2</span></div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">IMC {stats.imc} • {body.weightKg} kg • {body.heightCm} cm</div>
+                  <div className="text-base font-extrabold leading-none">NutriSnap <span className="text-[10px] text-emerald-500">v3</span></div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">IMC {plan.imc} • {plan.kcal} kcal IA</div>
                 </div>
               </div>
               <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
@@ -222,6 +296,86 @@
           {toast && <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-xs font-bold px-4 py-2 rounded-2xl shadow">{toast}</div>}
 
           <main className="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
+            {tab === 'coach' && (
+              <div className="space-y-4">
+                <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-base font-extrabold">Mini-IA Corps & Programme</h2>
+                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-bold">IMC {plan.imc}</span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5 text-xs font-bold">
+                    <label>Âge
+                      <input type="number" value={body.age} onChange={e => setBody({ ...body, age: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                    </label>
+                    <label>Sexe
+                      <select value={body.sex} onChange={e => setBody({ ...body, sex: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
+                        <option value="h">Homme</option>
+                        <option value="f">Femme</option>
+                      </select>
+                    </label>
+                    <label>Poids (kg)
+                      <input type="number" value={body.weightKg} onChange={e => setBody({ ...body, weightKg: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                    </label>
+                    <label>Taille (cm)
+                      <input type="number" value={body.heightCm} onChange={e => setBody({ ...body, heightCm: e.target.value })} className="mt-1 w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
+                    </label>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[['cut', 'Sèche'], ['maintain', 'Maintien'], ['bulk', 'Prise']].map(([id, label]) => (
+                      <button key={id} type="button" onClick={() => setBody({ ...body, goalMode: id })} className={`py-2 rounded-xl text-xs font-bold border ${body.goalMode === id ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-200 dark:border-slate-700'}`}>{label}</button>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[['debutant', 'Débutant (0 poids)'], ['intermediaire', 'Intermédiaire (0 poids)']].map(([id, label]) => (
+                      <button key={id} type="button" onClick={() => setBody({ ...body, level: id })} className={`py-2 rounded-xl text-xs font-bold border ${body.level === id ? 'bg-slate-900 dark:bg-emerald-500/20 text-emerald-400 border-emerald-500' : 'border-slate-200 dark:border-slate-700'}`}>{label}</button>
+                    ))}
+                  </div>
+                  <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs space-y-1">
+                    <div className="font-extrabold text-emerald-500">{plan.kcal} kcal/j • P {plan.p}g • G {plan.g}g • L {plan.l}g</div>
+                    <div className="text-slate-600 dark:text-slate-300">{plan.summary}</div>
+                  </div>
+                  <button onClick={applyCoachPlan} className="w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-bold">Appliquer ces objectifs au journal</button>
+                </div>
+
+                <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                  <h3 className="text-sm font-extrabold">Ce que tu pourrais manger & préparer</h3>
+                  {plan.mealsPlan.map((m, i) => (
+                    <div key={i} className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 p-3 space-y-1">
+                      <div className="flex justify-between text-xs font-extrabold">
+                        <span className="text-emerald-500">{m.slot} — {m.title}</span>
+                        <span>~{m.kcal} kcal</span>
+                      </div>
+                      <ul className="text-[11px] text-slate-600 dark:text-slate-300 list-disc list-inside">
+                        {m.steps.map((s, j) => <li key={j}>{s}</li>)}
+                      </ul>
+                      <button onClick={() => addMeal({ name: `${m.title} (IA)`, kcal: m.kcal, p: Math.round(plan.p * 0.25), g: Math.round(plan.g * 0.25), l: Math.round(plan.l * 0.25) })} className="text-[11px] font-bold text-emerald-500">+ Ajouter au journal</button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-sm font-extrabold">Sport conseillé (callisthénie 0 poids)</h3>
+                    <button onClick={() => setTab('sport')} className="text-xs font-bold text-emerald-500">Ouvrir Sport →</button>
+                  </div>
+                  {plan.workoutPlan.map(ex => (
+                    <div key={ex.id} className="flex justify-between items-center text-xs py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0">
+                      <div><b>{ex.name}</b><div className="text-[11px] text-slate-400">{ex.cue}</div></div>
+                      <span className="font-bold text-emerald-500 shrink-0">{ex.sets}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+                  <div className="flex gap-2">
+                    <button onClick={() => setJsonText(JSON.stringify({ theme, body, goals, meals, workouts }))} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Exporter JSON</button>
+                    <button onClick={() => { try { const d = JSON.parse(jsonText); if (d.body) setBody(d.body); if (d.goals) setGoals(d.goals); if (d.meals) setMeals(d.meals); if (d.workouts) setWorkouts(d.workouts); ping('Importé'); } catch { ping('JSON invalide'); } }} className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Importer JSON</button>
+                  </div>
+                  <textarea value={jsonText} onChange={e => setJsonText(e.target.value)} placeholder="Sauvegarde JSON..." className="w-full h-16 p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
+                </div>
+              </div>
+            )}
+
             {tab === 'journal' && (
               <>
                 <div className="flex items-center justify-between bg-white dark:bg-slate-900 rounded-2xl p-2 border border-slate-200 dark:border-slate-800">
@@ -229,7 +383,6 @@
                   <button onClick={() => setDate(todayKey())} className="text-sm font-bold capitalize">{fmtDate(date)}</button>
                   <button onClick={() => setDate(d => shiftDate(d, 1))} className="px-3 py-1.5 font-bold">›</button>
                 </div>
-
                 <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
@@ -244,7 +397,6 @@
                     <div className="bg-slate-50 dark:bg-slate-800 rounded-2xl p-2.5">L : <b>{totals.l}g</b> / {goals.fat}g</div>
                   </div>
                 </div>
-
                 <div className="space-y-2">
                   {dayMeals.length === 0 ? (
                     <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 text-center text-xs text-slate-400 border border-dashed border-slate-300 dark:border-slate-700">Aucun repas ce jour.</div>
@@ -267,72 +419,26 @@
               </>
             )}
 
-            {tab === 'body' && (
-              <div className="space-y-4">
-                <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
-                  <div className="flex justify-between items-center">
-                    <h2 className="text-base font-extrabold">Calcul Poids, Taille & Besoins</h2>
-                    <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-bold">IMC {stats.imc}</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3 text-xs font-bold">
-                    <label>Poids (kg)
-                      <input type="number" value={body.weightKg} onChange={e => setBody({ ...body, weightKg: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-                    </label>
-                    <label>Taille (cm)
-                      <input type="number" value={body.heightCm} onChange={e => setBody({ ...body, heightCm: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-                    </label>
-                    <label>Âge
-                      <input type="number" value={body.age} onChange={e => setBody({ ...body, age: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm" />
-                    </label>
-                    <label>Sexe
-                      <select value={body.sex} onChange={e => setBody({ ...body, sex: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm">
-                        <option value="h">Homme</option>
-                        <option value="f">Femme</option>
-                      </select>
-                    </label>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[['cut', 'Sèche'], ['maintain', 'Maintien'], ['bulk', 'Prise']].map(([id, label]) => (
-                      <button key={id} type="button" onClick={() => setBody({ ...body, goalMode: id })} className={`py-2 rounded-xl text-xs font-bold border ${body.goalMode === id ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-200 dark:border-slate-700'}`}>{label}</button>
-                    ))}
-                  </div>
-                  <div className="rounded-2xl bg-slate-50 dark:bg-slate-800 p-3 text-xs space-y-1">
-                    <div className="font-extrabold text-emerald-500">Conseil : {stats.kcal} kcal/j (entretien ~{stats.tdee})</div>
-                    <div>Protéines {stats.p}g • Glucides {stats.g}g • Lipides {stats.l}g</div>
-                  </div>
-                  <button onClick={() => { setGoals({ calories: stats.kcal, protein: stats.p, carbs: stats.g, fat: stats.l }); ping('Objectifs appliqués'); }} className="w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-bold">Appliquer au journal</button>
-                </div>
-
-                <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
-                  <div className="flex gap-2">
-                    <button onClick={() => setJsonText(JSON.stringify({ theme, body, goals, meals, workouts }))} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Exporter JSON</button>
-                    <button onClick={() => { try { const d = JSON.parse(jsonText); if (d.body) setBody(d.body); if (d.goals) setGoals(d.goals); if (d.meals) setMeals(d.meals); if (d.workouts) setWorkouts(d.workouts); ping('Importé'); } catch { ping('JSON invalide'); } }} className="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Importer JSON</button>
-                  </div>
-                  <textarea value={jsonText} onChange={e => setJsonText(e.target.value)} placeholder="Sauvegarde JSON..." className="w-full h-20 p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs" />
-                </div>
-              </div>
-            )}
-
             {tab === 'sport' && (
               <div className="space-y-3">
                 <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-extrabold">Callisthénie (0 poids)</h2>
-                    <p className="text-xs text-slate-400">{doneIds.length}/{EXERCISES.length} validés</p>
+                    <h2 className="text-base font-extrabold">Callisthénie IA (0 poids)</h2>
+                    <p className="text-xs text-slate-400">{doneIds.length}/{plan.workoutPlan.length} validés</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {restLeft > 0 && <span className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">{restLeft}s</span>}
                     <button onClick={() => setRestLeft(60)} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Repos 60s</button>
                   </div>
                 </div>
-                {EXERCISES.map(ex => {
+                {plan.workoutPlan.map(ex => {
                   const ok = doneIds.includes(ex.id);
                   return (
                     <div key={ex.id} className={`rounded-2xl p-4 border flex items-center justify-between gap-3 ${ok ? 'bg-emerald-500/10 border-emerald-500/50' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}`}>
                       <div>
                         <div className="text-sm font-extrabold">{ex.name}</div>
-                        <div className="text-xs text-emerald-500 font-semibold">{ex.zone} • {ex.sets}</div>
-                        <div className="text-[11px] text-slate-400">{ex.note}</div>
+                        <div className="text-xs text-emerald-500 font-semibold">{ex.sets} • Repos {ex.rest}s</div>
+                        <div className="text-[11px] text-slate-400">{ex.cue}</div>
                       </div>
                       <button onClick={() => toggleDone(ex.id)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${ok ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>{ok ? 'Fait ✓' : 'Valider'}</button>
                     </div>
@@ -391,6 +497,9 @@
                 <ul className="text-xs space-y-1">
                   {pickedRecipe.items.map((it, i) => <li key={i} className="flex justify-between"><span>{it.name}</span><b>{Math.round(it.amt * mult)} {it.unit}</b></li>)}
                 </ul>
+                <ol className="text-xs space-y-1 list-decimal list-inside text-slate-500 dark:text-slate-300">
+                  {pickedRecipe.prep.map((step, i) => <li key={i}>{step}</li>)}
+                </ol>
                 <button onClick={() => { addMeal({ name: pickedRecipe.name, kcal: Math.round(pickedRecipe.kcal * mult), p: Math.round(pickedRecipe.p * mult), g: Math.round(pickedRecipe.g * mult), l: Math.round(pickedRecipe.l * mult) }); setPickedRecipe(null); }} className="w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-bold">Ajouter ({Math.round(pickedRecipe.kcal * mult)} kcal)</button>
               </div>
             </div>
@@ -417,7 +526,7 @@
 
           <nav className="fixed bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
             <div className="max-w-xl mx-auto h-16 grid grid-cols-5 items-center text-center">
-              {[['journal', 'Journal'], ['recipes', 'Recettes'], ['scan', 'Scan'], ['sport', 'Sport'], ['body', 'Corps']].map(([id, label]) => (
+              {[['journal', 'Journal'], ['recipes', 'Recettes'], ['scan', 'Scan'], ['sport', 'Sport'], ['coach', 'IA Corps']].map(([id, label]) => (
                 <button key={id} onClick={() => setTab(id)} className={`text-[11px] font-bold ${id === 'scan' ? '-mt-6 mx-auto w-14 h-14 rounded-2xl bg-emerald-600 text-white shadow-lg flex items-center justify-center' : tab === id ? 'text-emerald-500' : 'text-slate-400'}`}>
                   {label}
                 </button>
