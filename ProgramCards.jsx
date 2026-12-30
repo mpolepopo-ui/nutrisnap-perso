@@ -1,4 +1,4 @@
-export function ProgramCards({ programs, selectedId, effectiveId, onSelect, bmi }) {
+function ProgramCards({ programs, selectedId, effectiveId, onSelect, bmi }) {
   return (
     <div className="space-y-3">
       {bmi !== null && bmi < 16 && (
