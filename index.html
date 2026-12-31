@@ -42,29 +42,85 @@
     const DEFAULT_BODY = { sex: 'h', age: 25, weightKg: 72, heightCm: 175, goalMode: 'maintain', level: 'debutant' };
     const DEFAULT_GOALS = { calories: 2150, protein: 145, carbs: 225, fat: 65 };
 
-    const FALLBACK_PROGRAMS = [
-      { id: 'cut', label: 'Sèche' },
-      { id: 'maintain', label: 'Maintien' },
-      { id: 'bulk', label: 'Prise' }
+    const PROGRAMS = [
+      { id: 'weight_loss', label: 'Perte de poids', kcalFactor: 0.82, proteinPerKg: 1.6 },
+      { id: 'cut', label: 'Sèche', kcalFactor: 0.88, proteinPerKg: 2.0 },
+      { id: 'maintain', label: 'Maintien', kcalFactor: 1.0, proteinPerKg: 1.6 },
+      { id: 'lean_bulk', label: 'Prise de muscles', kcalFactor: 1.12, proteinPerKg: 2.0 },
+      { id: 'underweight_gain', label: 'Prise de poids (sous-poids)', kcalFactor: 1.25, proteinPerKg: 1.8 }
     ];
 
-    function FallbackProgramCards({ programs, selectedId, onSelect }) {
+    function buildProgramAdvice({ weightKg, heightCm, selectedProgram }) {
+      const w = Math.max(20, Number(weightKg) || 70);
+      const hCm = Math.max(120, Number(heightCm) || 175);
+      const heightM = hCm / 100;
+      const bmi = Number((w / (heightM * heightM)).toFixed(1));
+      const severeUnderweight = bmi < 16;
+      const underweight = bmi < 18.5;
+
+      const effectiveProgram =
+        underweight && (selectedProgram === 'cut' || selectedProgram === 'weight_loss')
+          ? 'underweight_gain'
+          : selectedProgram;
+
+      return {
+        bmi,
+        underweight,
+        redirectedFromDeficit: effectiveProgram !== selectedProgram,
+        effectiveProgram,
+        needsMedicalCheck: severeUnderweight,
+        tip: severeUnderweight
+          ? 'IMC très bas détecté : privilégie des petits repas riches en énergie et fais un point avec un médecin.'
+          : effectiveProgram === 'underweight_gain'
+            ? "Ajoute 2 collations denses (oléagineux, pain complet, yaourt/purée d'oléagineux) chaque jour."
+            : effectiveProgram === 'weight_loss'
+              ? 'Vise un déficit modéré, des légumes à chaque repas et un bon apport en protéines.'
+              : effectiveProgram === 'lean_bulk'
+                ? 'Léger surplus + protéines régulières + renforcement musculaire progressif.'
+                : 'Garde ce rythme et ajuste selon l’évolution sur 2 semaines.'
+      };
+    }
+
+    function ProgramCards({ programs, selectedId, effectiveId, onSelect, bmi }) {
       return (
-        <div className="grid grid-cols-3 gap-2">
-          {programs.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => onSelect(p.id)}
-              className={`py-2 rounded-xl text-xs font-bold border ${
-                selectedId === p.id
-                  ? 'bg-emerald-600 text-white border-emerald-600'
-                  : 'border-slate-200 dark:border-slate-700'
-              }`}
-            >
-              {p.label || p.name || p.id}
-            </button>
-          ))}
+        <div className="space-y-3">
+          {bmi !== null && bmi < 16 && (
+            <div className="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
+              <strong>IMC très bas ({bmi}) :</strong> priorité à la sécurité et à un avis médical avant tout objectif intensif.
+            </div>
+          )}
+
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {programs.map((prog) => {
+              const isSelected = prog.id === selectedId;
+              const isRecommended = prog.id === effectiveId && effectiveId !== selectedId;
+
+              return (
+                <button
+                  key={prog.id}
+                  type="button"
+                  onClick={() => onSelect(prog.id)}
+                  className={`rounded-2xl border p-3.5 text-left transition ${
+                    isSelected
+                      ? 'border-emerald-500 bg-emerald-500/15'
+                      : 'border-slate-700 bg-slate-900 hover:border-slate-500'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-bold text-white">{prog.label}</span>
+                    {isRecommended && (
+                      <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+                        Conseillé
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-400">
+                    Facteur : ×{prog.kcalFactor} · Protéines : {prog.proteinPerKg} g/kg
+                  </p>
+                </button>
+              );
+            })}
+          </div>
         </div>
       );
     }
@@ -105,15 +161,20 @@
     const fmtDate = (key) => new Date(key + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
 
     function buildCoachPlan(body) {
-      const w = Math.max(30, Number(body.weightKg) || 70);
+      const w = Math.max(20, Number(body.weightKg) || 70);
       const hCm = Math.max(120, Number(body.heightCm) || 175);
       const age = Math.max(14, Number(body.age) || 25);
-      const imc = (w / ((hCm / 100) ** 2)).toFixed(1);
+      const advice = buildProgramAdvice({
+        weightKg: w,
+        heightCm: hCm,
+        selectedProgram: body.goalMode
+      });
+      const prog = PROGRAMS.find(p => p.id === advice.effectiveProgram) || PROGRAMS[2];
+
       const bmr = 10 * w + 6.25 * hCm - 5 * age + (body.sex === 'f' ? -161 : 5);
       const tdee = Math.round(bmr * 1.45);
-      const factor = body.goalMode === 'cut' ? 0.85 : body.goalMode === 'bulk' ? 1.12 : 1;
-      const kcal = Math.round(tdee * factor);
-      const p = Math.round(w * (body.goalMode === 'cut' ? 2.0 : 1.8));
+      const kcal = Math.round(tdee * prog.kcalFactor);
+      const p = Math.round(w * prog.proteinPerKg);
       const l = Math.round((kcal * 0.27) / 9);
       const g = Math.max(60, Math.round((kcal - p * 4 - l * 9) / 4));
 
@@ -166,14 +227,9 @@
         { id: 'pike', name: 'Pompes Pike (épaules)', sets: isInter ? '3 x 8–12' : '3 x 5–8', rest: 75, cue: 'Fesses hautes, tête entre les bras.' }
       ];
 
-      const summary =
-        body.goalMode === 'cut'
-          ? `Objectif sèche : vise ${kcal} kcal et ${p}g de protéines pour garder du muscle.`
-          : body.goalMode === 'bulk'
-          ? `Objectif prise : vise ${kcal} kcal et ajoute des glucides autour de ta séance.`
-          : `Objectif maintien : vise ${kcal} kcal et régularité sur la callisthénie.`;
+      const summary = `${prog.label} : vise ${kcal} kcal/j et ${p}g de protéines. ${advice.tip}`;
 
-      return { imc, tdee, kcal, p, g, l, mealsPlan, workoutPlan, summary };
+      return { imc: advice.bmi, advice, prog, tdee, kcal, p, g, l, mealsPlan, workoutPlan, summary };
     }
 
     function Logo() {
@@ -220,18 +276,6 @@
       const [jsonText, setJsonText] = useState('');
       const [restLeft, setRestLeft] = useState(0);
       const fileRef = useRef(null);
-
-      const programsList = (typeof window !== 'undefined' && Array.isArray(window.PROGRAMS) && window.PROGRAMS.length)
-        ? window.PROGRAMS
-        : (typeof PROGRAMS !== 'undefined' && Array.isArray(PROGRAMS) && PROGRAMS.length)
-          ? PROGRAMS
-          : FALLBACK_PROGRAMS;
-
-      const ProgramCardsComp = (typeof window !== 'undefined' && typeof window.ProgramCards === 'function')
-        ? window.ProgramCards
-        : (typeof ProgramCards === 'function')
-          ? ProgramCards
-          : FallbackProgramCards;
 
       useEffect(() => {
         localStorage.setItem(KEYS.THEME, theme);
@@ -319,7 +363,7 @@
                 <Logo />
                 <div className="min-w-0">
                   <div className="text-base font-extrabold leading-none">NutriSnap <span className="text-[10px] text-emerald-500">v3</span></div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">IMC {plan.imc} • {plan.kcal} kcal IA</div>
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">IMC {plan.imc} • {plan.prog.label} • {plan.kcal} kcal</div>
                 </div>
               </div>
               <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
@@ -360,11 +404,19 @@
                     </label>
                   </div>
 
-                  <ProgramCardsComp
-                    programs={programsList}
+                  <ProgramCards
+                    programs={PROGRAMS}
                     selectedId={body.goalMode}
+                    effectiveId={plan.advice.effectiveProgram}
                     onSelect={(id) => setBody({ ...body, goalMode: id })}
+                    bmi={plan.imc}
                   />
+
+                  {plan.advice.redirectedFromDeficit && (
+                    <div className="rounded-2xl bg-amber-500/15 border border-amber-500/40 p-3 text-xs text-amber-300 font-semibold">
+                      IMC &lt; 18,5 détecté : le déficit est bloqué et réorienté vers <b>Prise de poids (sous-poids)</b>.
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-2 gap-2">
                     {[['debutant', 'Débutant (0 poids)'], ['intermediaire', 'Intermédiaire (0 poids)']].map(([id, label]) => (
@@ -462,22 +514,15 @@
 
             {tab === 'sport' && (
               <div className="space-y-3">
-                <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h2 className="text-base font-extrabold">Callisthénie IA (0 poids)</h2>
-                      <p className="text-xs text-slate-400">{doneIds.length}/{plan.workoutPlan.length} validés</p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {restLeft > 0 && <span className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">{restLeft}s</span>}
-                      <button onClick={() => setRestLeft(60)} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Repos 60s</button>
-                    </div>
+                <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                  <div>
+                    <h2 className="text-base font-extrabold">Callisthénie IA (0 poids)</h2>
+                    <p className="text-xs text-slate-400">{doneIds.length}/{plan.workoutPlan.length} validés • {plan.prog.label}</p>
                   </div>
-                  <ProgramCardsComp
-                    programs={programsList}
-                    selectedId={body.goalMode}
-                    onSelect={(id) => setBody({ ...body, goalMode: id })}
-                  />
+                  <div className="flex items-center gap-2">
+                    {restLeft > 0 && <span className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">{restLeft}s</span>}
+                    <button onClick={() => setRestLeft(60)} className="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Repos 60s</button>
+                  </div>
                 </div>
                 {plan.workoutPlan.map(ex => {
                   const ok = doneIds.includes(ex.id);
