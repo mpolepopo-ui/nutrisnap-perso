@@ -36,22 +36,10 @@
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
-    .ns-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-    .ns-soft {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
+    .ns-card { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+    .ns-soft { background: var(--soft); border: 1px solid var(--border); color: var(--text); }
     .ns-muted { color: var(--muted); }
-    .ns-input {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
+    .ns-input { background: var(--soft); border: 1px solid var(--border); color: var(--text); }
     .ns-input::placeholder { color: var(--muted); }
   </style>
 </head>
@@ -273,21 +261,21 @@
       }
     ];
 
-    // Base locale hors ligne (plats + boissons gazeuses / sodas + conseils)
     const SCAN_DB = [
-      { keys: ['coca', 'soda', 'cola', 'fanta', 'sprite', 'boisson gazeuse', 'gazeuse'], label: 'Boisson gazeuse sucrée (330 ml)', kcal: 140, p: 0, g: 35, l: 0, category: 'soda', maxAdvice: 'Max 0 à 1 canette / semaine (0 en sèche stricte). Préfère l’eau ou eau pétillante + citron.' },
-      { keys: ['coca zero', 'zero', 'light', 'diet'], label: 'Soda zéro / light (330 ml)', kcal: 2, p: 0, g: 0, l: 0, category: 'soda_light', maxAdvice: 'Occasionnel (max 1 canette / jour). L’eau reste la base.' },
-      { keys: ['red bull', 'monster', 'energie', 'énergétique'], label: 'Boisson énergétique (250 ml)', kcal: 115, p: 0, g: 28, l: 0, category: 'energy', maxAdvice: 'À éviter ou max 1 canette exceptionnelle (caféine + sucre).' },
-      { keys: ['eau', 'water', 'citron miel', 'endurance'], label: 'Eau / Boisson endurance (500 ml)', kcal: 95, p: 0, g: 25, l: 0, category: 'hydration', maxAdvice: 'Recommandé : 1,5 à 2,5 L d’eau/j (500 ml endurance lors de séances longues).' },
-      { keys: ['ndjari', 'mangue dure'], label: 'Ndjari (mangue dure, piment, sel)', kcal: 85, p: 1, g: 21, l: 0, category: 'dish', maxAdvice: 'Bon accompagnement en portion modérée (1 petite coupelle) avec une protéine.' },
+      { keys: ['coca', 'soda', 'cola', 'fanta', 'sprite', 'boisson gazeuse', 'gazeuse', 'canette'], label: 'Boisson gazeuse sucrée (330 ml)', kcal: 140, p: 0, g: 35, l: 0, maxAdvice: 'Max 0 à 1 canette / semaine (0 en sèche stricte). Préfère l’eau ou eau pétillante + citron.' },
+      { keys: ['coca zero', 'zero', 'light', 'diet'], label: 'Soda zéro / light (330 ml)', kcal: 2, p: 0, g: 0, l: 0, maxAdvice: 'Occasionnel (max 1 canette / jour). L’eau reste la base.' },
+      { keys: ['red bull', 'monster', 'energie', 'energetique'], label: 'Boisson énergétique (250 ml)', kcal: 115, p: 0, g: 28, l: 0, maxAdvice: 'À éviter ou max 1 canette exceptionnelle (caféine + sucre).' },
+      { keys: ['eau', 'water', 'citron miel', 'endurance'], label: 'Eau / Boisson endurance (500 ml)', kcal: 95, p: 0, g: 25, l: 0, maxAdvice: 'Recommandé : 1,5 à 2,5 L d’eau/j (500 ml endurance lors de séances longues).' },
+      { keys: ['ndjari', 'mangue dure'], label: 'Ndjari (mangue dure, piment, sel)', kcal: 85, p: 1, g: 21, l: 0, maxAdvice: 'Bon accompagnement en portion modérée avec une protéine.' },
       ...RECIPES.map(r => ({
         keys: [r.name.toLowerCase(), (r.altNames || '').toLowerCase(), r.region.toLowerCase()],
         label: `${r.name} (${r.region})`,
         kcal: r.kcal, p: r.p, g: r.g, l: r.l,
-        category: 'dish',
-        maxAdvice: 'Portion adaptée : 1 assiette équilibrée, ajuste la quantité selon ton objectif.'
+        maxAdvice: 'Portion adaptée : 1 assiette équilibrée, ajuste selon ton objectif.'
       }))
     ];
+
+    const normText = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 
     const todayKey = () => new Date().toISOString().slice(0, 10);
     const shiftDate = (key, delta) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() + delta); return d.toISOString().slice(0, 10); };
@@ -411,17 +399,25 @@
         ping('Ajouté !');
       };
 
-      const estimateLocal = (text) => {
-        const q = (text || '').toLowerCase().trim();
-        if (!q) return { label: 'Repas / boisson estimé', kcal: 300, p: 12, g: 35, l: 10, maxAdvice: 'Ajuste la portion selon ton objectif.' };
-        return SCAN_DB.find(entry => entry.keys.some(k => k && (q.includes(k) || k.includes(q)))) || {
-          label: text, kcal: 420, p: 20, g: 48, l: 14, maxAdvice: 'Estimation hors ligne : vérifie l’étiquette si disponible.'
-        };
+      const estimateLocal = (text, hasImg = false) => {
+        const q = normText(text);
+        if (!q) {
+          return hasImg
+            ? { label: 'Photo détectée — vérifie le type (canette/plat)', kcal: 140, p: 0, g: 35, l: 0, maxAdvice: 'Si c’est un soda sucré : max 0 à 1 canette/semaine. Si c’est un plat : ajuste la portion.' }
+            : { label: 'Repas / boisson estimé', kcal: 300, p: 12, g: 35, l: 10, maxAdvice: 'Entre un nom (ex. coca, soda, mataba, pilaou) ou ajoute une photo.' };
+        }
+        const hit = SCAN_DB.find(entry => entry.keys.some(k => {
+          const nk = normText(k);
+          return nk && (q.includes(nk) || nk.includes(q));
+        }));
+        if (hit) return { ...hit };
+        return { label: text.trim(), kcal: 420, p: 20, g: 48, l: 14, maxAdvice: 'Estimation hors ligne : vérifie l’étiquette nutritionnelle si disponible.' };
       };
 
       const runVisionScan = async () => {
         if (!scanImg && !scanNote.trim()) { ping('Ajoute une photo ou un nom'); return; }
         setAnalyzing(true);
+        const local = estimateLocal(scanNote, Boolean(scanImg));
         try {
           if (navigator.onLine && visionEndpoint && scanImg) {
             const headers = { 'Content-Type': 'application/json' };
@@ -433,32 +429,31 @@
               const data = await res.json();
               const parsed = data.meal || data;
               if (parsed && Number(parsed.kcal) >= 0) {
-                const fallbackAdvice = estimateLocal(parsed.name || scanNote).maxAdvice;
                 setVisionResult({
                   source: 'En ligne (API)',
-                  label: parsed.name || scanNote || 'Produit détecté',
+                  label: parsed.name || scanNote || local.label,
                   kcal: Number(parsed.kcal),
                   p: Number(parsed.protein ?? parsed.p ?? 0),
                   g: Number(parsed.carbs ?? parsed.g ?? 0),
                   l: Number(parsed.fat ?? parsed.l ?? 0),
-                  maxAdvice: parsed.advice || fallbackAdvice
+                  maxAdvice: parsed.advice || local.maxAdvice
                 });
-                setAnalyzing(false);
+                ping('Analyse terminée');
                 return;
               }
             }
           }
-          const local = estimateLocal(scanNote);
           setVisionResult({ source: navigator.onLine ? 'Base locale' : 'Hors ligne', ...local });
+          ping('Analyse locale prête');
         } catch {
-          const local = estimateLocal(scanNote);
           setVisionResult({ source: 'Hors ligne', ...local });
+          ping('Repli hors ligne');
         } finally {
           setAnalyzing(false);
         }
       };
 
-      const scanBase = visionResult || estimateLocal(scanNote);
+      const scanBase = visionResult || estimateLocal(scanNote, Boolean(scanImg));
 
       return (
         <div className="min-h-screen pb-24">
@@ -641,10 +636,31 @@
                   {scanImg ? <img src={scanImg} alt="" className="max-h-56 mx-auto rounded-xl object-cover" /> : 'Choisir ou prendre une photo (plat, canette, soda...)'}
                   <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => {
                     const f = e.target.files?.[0]; if (!f) return;
-                    const r = new FileReader(); r.onload = () => setScanImg(r.result); r.readAsDataURL(f);
+                    const r = new FileReader(); r.onload = () => { setScanImg(r.result); setVisionResult(null); }; r.readAsDataURL(f);
                   }} />
                 </div>
-                <input value={scanNote} onChange={e => { setScanNote(e.target.value); setVisionResult(null); }} placeholder="Ex. coca, soda, boisson gazeuse, mataba, pilaou..." className="w-full px-4 py-3 rounded-xl ns-input text-base" />
+                <input
+                  value={scanNote}
+                  onChange={e => { setScanNote(e.target.value); setVisionResult(null); }}
+                  placeholder="Ex. coca, soda, boisson gazeuse, mataba, pilaou..."
+                  className="w-full px-4 py-3 rounded-xl ns-input text-base"
+                />
+                <div className="flex flex-wrap gap-1.5">
+                  {['Coca', 'Coca Zéro', 'Boisson gazeuse', 'Mataba', 'Pilaou'].map(preset => (
+                    <button
+                      key={preset}
+                      type="button"
+                      onClick={() => {
+                        setScanNote(preset);
+                        const res = estimateLocal(preset, Boolean(scanImg));
+                        setVisionResult({ source: navigator.onLine ? 'Base locale' : 'Hors ligne', ...res });
+                      }}
+                      className="px-2.5 py-1 rounded-lg ns-soft text-xs font-bold"
+                    >
+                      {preset}
+                    </button>
+                  ))}
+                </div>
                 <button type="button" onClick={runVisionScan} disabled={analyzing} className="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">
                   {analyzing ? 'Analyse...' : 'Analyser'}
                 </button>
