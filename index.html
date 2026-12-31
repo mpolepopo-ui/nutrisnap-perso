@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#10B981" />
-  <title>NutriSnap v3</title>
+  <title>NutriSnap</title>
   <script>
     window.tailwind = { config: { darkMode: 'class' } };
   </script>
@@ -139,42 +139,111 @@
 
     const RECIPES = [
       {
-        id: 101, name: 'Mataba au lait de coco', altNames: 'Cassava Leaves Coconut Stew',
-        region: 'Mayotte', goals: ['gain', 'fit'], time: '45 min', pantry: true,
+        id: 101,
+        name: 'Mataba au lait de coco',
+        altNames: 'Cassava Leaves Coconut Stew · Base poisson (options poulet / blanc de poulet)',
+        region: 'Mayotte',
+        goals: ['gain', 'fit'],
+        time: '45 min',
+        pantry: true,
         img: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=70',
-        kcal: 560, p: 24, g: 52, l: 28,
-        items: [{ name: 'Feuilles de manioc', amt: 200, unit: 'g' }, { name: 'Lait de coco', amt: 120, unit: 'ml' }, { name: 'Poisson ou viande', amt: 90, unit: 'g' }],
-        prep: ['Fais mijoter les feuilles de manioc pilées avec ail et oignon.', 'Ajoute le lait de coco et la protéine jusqu’à texture fondante.']
+        kcal: 560, p: 28, g: 52, l: 27,
+        proteinOptions: 'Classique : poisson fumé ou frais. Alternatives : poulet fermier ou blanc de poulet (plus maigre en sèche).',
+        bonus: 'Ndjari (mangue dure/verte + piment + sel) ou citron vert frais en accompagnement.',
+        items: [
+          { name: 'Feuilles de manioc pilées', amt: 200, unit: 'g' },
+          { name: 'Lait de coco', amt: 120, unit: 'ml' },
+          { name: 'Poisson (base) ou blanc de poulet', amt: 110, unit: 'g' },
+          { name: 'Ail, oignon & sel', amt: 15, unit: 'g' }
+        ],
+        prep: [
+          'Fais mijoter les feuilles de manioc avec ail, oignon et sel.',
+          'Ajoute le lait de coco et le poisson (ou poulet / blanc de poulet) jusqu’à texture fondante.',
+          'Sers avec un peu de ndjari (mangue verte, piment, sel) si souhaité.'
+        ]
       },
       {
-        id: 102, name: 'Pilaou poulet épicé', altNames: 'Spiced Chicken Pilao',
-        region: 'Comores', goals: ['loss', 'gain', 'fit'], time: '35 min', pantry: true,
+        id: 102,
+        name: 'Pilaou poulet épicé',
+        altNames: 'Spiced Chicken Pilao · Options blanc de poulet, crevettes ou tofu',
+        region: 'Comores',
+        goals: ['loss', 'gain', 'fit'],
+        time: '35 min',
+        pantry: true,
         img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=70',
-        kcal: 620, p: 33, g: 76, l: 20,
-        items: [{ name: 'Riz basmati', amt: 180, unit: 'g' }, { name: 'Poulet', amt: 140, unit: 'g' }],
-        prep: ['Fais revenir oignons, épices et poulet.', 'Ajoute riz et bouillon jusqu’à absorption complète.']
+        kcal: 620, p: 35, g: 76, l: 19,
+        proteinOptions: 'Base : poulet. Alternatives : blanc de poulet (sèche), poisson ou pois chiches.',
+        bonus: 'Ndjari (mangue dure, piment, sel) ou salade concombre-citron.',
+        items: [
+          { name: 'Riz basmati', amt: 180, unit: 'g' },
+          { name: 'Poulet ou blanc de poulet', amt: 150, unit: 'g' },
+          { name: 'Épices (cardamome, cannelle, cumin)', amt: 8, unit: 'g' }
+        ],
+        prep: [
+          'Fais revenir oignons, épices et viande.',
+          'Ajoute le riz et le bouillon, couvre jusqu’à absorption complète.'
+        ]
       },
       {
-        id: 103, name: 'Brochettes & maïs grillé (Maï)', altNames: 'Grilled Skewers & Corn',
-        region: 'Mayotte', goals: ['loss', 'fit'], time: '20 min', pantry: false,
+        id: 103,
+        name: 'Brochettes & maïs grillé (Maï)',
+        altNames: 'Grilled Skewers & Corn · Options bœuf, poulet ou poisson',
+        region: 'Mayotte',
+        goals: ['loss', 'fit'],
+        time: '20 min',
+        pantry: false,
         img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=70',
-        kcal: 490, p: 31, g: 56, l: 15,
-        items: [{ name: 'Viande/poisson mariné', amt: 140, unit: 'g' }, { name: 'Maïs grillé', amt: 160, unit: 'g' }],
-        prep: ['Marine au citron et ail.', 'Grille à la poêle ou braise avec le maïs.']
+        kcal: 490, p: 34, g: 56, l: 14,
+        proteinOptions: 'Alternatives : blanc de poulet mariné, thon frais ou bœuf maigre.',
+        bonus: 'Ndjari (mangue dure + piment + sel) pour relever sans sauce lourde.',
+        items: [
+          { name: 'Brochettes (poulet, poisson ou bœuf)', amt: 150, unit: 'g' },
+          { name: 'Maïs grillé', amt: 160, unit: 'g' }
+        ],
+        prep: [
+          'Marine au citron, ail et piment doux.',
+          'Grille à la poêle ou braise avec le maïs.'
+        ]
       },
       {
-        id: 201, name: 'Poulet rôti & haricots verts', altNames: 'French Roast Chicken',
+        id: 105,
+        name: 'Ndjari (mangue dure, piment & sel)',
+        altNames: 'Green Mango Condiment · Bonus local Mayotte / Comores',
+        region: 'Comores',
+        goals: ['loss', 'fit'],
+        time: '5 min',
+        pantry: true,
+        img: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=70',
+        kcal: 85, p: 1, g: 21, l: 0,
+        proteinOptions: 'À associer à un plat protéiné (poisson grillé, blanc de poulet, œufs).',
+        bonus: 'Option : filet de citron vert ou pointe d’huile d’olive si prise de poids.',
+        items: [
+          { name: 'Mangue dure / verte', amt: 140, unit: 'g' },
+          { name: 'Piment frais', amt: 5, unit: 'g' },
+          { name: 'Sel', amt: 2, unit: 'g' }
+        ],
+        prep: [
+          'Coupe la mangue dure en fines lamelles ou dés.',
+          'Assaisonne avec le piment et le sel.'
+        ]
+      },
+      {
+        id: 201, name: 'Poulet rôti & haricots verts', altNames: 'French Roast Chicken · Option dinde ou poisson',
         region: 'France', goals: ['loss', 'fit'], time: '30 min', pantry: false,
         img: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=600&q=70',
         kcal: 460, p: 42, g: 24, l: 18,
+        proteinOptions: 'Alternatives : blanc de poulet sans peau, cabillaud ou tofu ferme.',
+        bonus: 'Moutarde douce ou herbes fraîches (faible en calories).',
         items: [{ name: 'Blanc de poulet', amt: 170, unit: 'g' }, { name: 'Haricots verts', amt: 200, unit: 'g' }],
         prep: ['Rôtis le poulet avec herbes de Provence.', 'Sers avec les haricots verts vapeur.']
       },
       {
-        id: 202, name: 'Saumon teriyaki & riz', altNames: 'Japanese Teriyaki Salmon Bowl',
+        id: 202, name: 'Saumon teriyaki & riz', altNames: 'Japanese Teriyaki Salmon Bowl · Option poulet',
         region: 'Japon', goals: ['gain', 'fit'], time: '20 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=70',
         kcal: 610, p: 36, g: 62, l: 22,
+        proteinOptions: 'Alternatives : blanc de poulet teriyaki ou crevettes.',
+        bonus: 'Graines de sésame ou gingembre mariné.',
         items: [{ name: 'Saumon', amt: 140, unit: 'g' }, { name: 'Riz japonais', amt: 180, unit: 'g' }],
         prep: ['Grille le saumon avec un filet de sauce soja/teriyaki.', 'Dresse sur le riz chaud avec sésame.']
       },
@@ -183,6 +252,8 @@
         region: 'USA', goals: ['loss', 'gain', 'fit'], time: '22 min', pantry: false,
         img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=70',
         kcal: 540, p: 38, g: 54, l: 18,
+        proteinOptions: 'Alternatives : blanc de poulet ou bœuf haché 5%.',
+        bonus: 'Citron vert et coriandre.',
         items: [{ name: 'Dinde hachée', amt: 150, unit: 'g' }, { name: 'Patate douce', amt: 180, unit: 'g' }],
         prep: ['Cuis la patate douce au four.', 'Assemble avec dinde grillée et avocat.']
       },
@@ -191,6 +262,8 @@
         region: 'Angleterre', goals: ['gain', 'fit'], time: '8 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=600&q=70',
         kcal: 430, p: 24, g: 62, l: 8,
+        proteinOptions: 'Ajoute 150 g de skyr/yaourt grec ou 1 dose de whey.',
+        bonus: 'Cannelle ou graines de chia.',
         items: [{ name: 'Flocons d’avoine', amt: 80, unit: 'g' }, { name: 'Lait / yaourt', amt: 200, unit: 'ml' }],
         prep: ['Fais cuire l’avoine dans le lait.', 'Ajoute fruits rouges ou banane.']
       },
@@ -199,6 +272,8 @@
         region: 'Russie', goals: ['loss', 'gain', 'fit'], time: '25 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=70',
         kcal: 520, p: 36, g: 58, l: 14,
+        proteinOptions: 'Alternatives : blanc de poulet ou poisson blanc.',
+        bonus: 'Aneth frais et cornichons.',
         items: [{ name: 'Sarrasin cuit', amt: 180, unit: 'g' }, { name: 'Bœuf maigre', amt: 140, unit: 'g' }],
         prep: ['Cuis le sarrasin à l’eau salée.', 'Ajoute le bœuf poêlé avec oignons.']
       },
@@ -207,6 +282,8 @@
         region: 'Maroc', goals: ['gain', 'fit'], time: '30 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=600&q=70',
         kcal: 640, p: 39, g: 76, l: 18,
+        proteinOptions: 'Alternatives : blanc de poulet, agneau maigre ou poisson.',
+        bonus: 'Harissa douce ou citron confit.',
         items: [{ name: 'Semoule cuite', amt: 200, unit: 'g' }, { name: 'Poulet & pois chiches', amt: 170, unit: 'g' }],
         prep: ['Hydrate la semoule.', 'Sers avec bouillon épicé et légumes.']
       },
@@ -215,6 +292,8 @@
         region: 'Corée', goals: ['fit', 'gain'], time: '25 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1553163147-622ab57be1c7?auto=format&fit=crop&w=600&q=70',
         kcal: 590, p: 34, g: 68, l: 18,
+        proteinOptions: 'Alternatives : blanc de poulet ou tofu.',
+        bonus: 'Kimchi pour les fibres et probiotiques.',
         items: [{ name: 'Riz', amt: 170, unit: 'g' }, { name: 'Bœuf + œuf', amt: 150, unit: 'g' }],
         prep: ['Dispose légumes sautés et bœuf sur le riz.', 'Ajoute l’œuf et un peu de sauce piquante.']
       },
@@ -223,6 +302,8 @@
         region: 'Inde', goals: ['loss', 'fit'], time: '25 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=600&q=70',
         kcal: 470, p: 24, g: 72, l: 8,
+        proteinOptions: 'Ajoute du paneer léger, du yaourt nature ou du poulet tandoori.',
+        bonus: 'Coriandre fraîche et citron.',
         items: [{ name: 'Lentilles corail', amt: 100, unit: 'g' }, { name: 'Riz basmati', amt: 140, unit: 'g' }],
         prep: ['Cuis les lentilles avec curcuma, ail et tomates.', 'Sers avec le riz.']
       },
@@ -231,6 +312,8 @@
         region: 'Mexique', goals: ['loss', 'fit', 'gain'], time: '18 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=600&q=70',
         kcal: 510, p: 36, g: 56, l: 14,
+        proteinOptions: 'Alternatives : blanc de poulet, bœuf maigre ou crevettes.',
+        bonus: 'Pico de gallo (tomate, oignon, citron vert).',
         items: [{ name: 'Poulet grillé', amt: 140, unit: 'g' }, { name: 'Haricots noirs', amt: 120, unit: 'g' }],
         prep: ['Assaisonne le poulet au paprika.', 'Assemble dans des tortillas ou en bowl.']
       },
@@ -239,6 +322,8 @@
         region: 'Italie', goals: ['gain', 'fit'], time: '22 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1563379926898-05f4575a45d8?auto=format&fit=crop&w=600&q=70',
         kcal: 620, p: 38, g: 78, l: 15,
+        proteinOptions: 'Alternatives : dinde hachée ou lentilles vertes.',
+        bonus: 'Basilic frais et parmesan râpé (10 g).',
         items: [{ name: 'Pâtes complètes', amt: 110, unit: 'g' }, { name: 'Viande hachée 5%', amt: 130, unit: 'g' }],
         prep: ['Mijote la viande avec sauce tomate.', 'Mélange avec les pâtes al dente.']
       },
@@ -247,6 +332,8 @@
         region: 'Chine', goals: ['loss', 'fit'], time: '15 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=600&q=70',
         kcal: 480, p: 37, g: 52, l: 11,
+        proteinOptions: 'Base : blanc de poulet. Alternatives : crevettes ou tofu.',
+        bonus: 'Ail, gingembre et sauce soja allégée.',
         items: [{ name: 'Poulet', amt: 150, unit: 'g' }, { name: 'Brocoli & nouilles', amt: 200, unit: 'g' }],
         prep: ['Saisis le poulet au wok avec gingembre et ail.', 'Ajoute brocoli et nouilles.']
       },
@@ -255,6 +342,8 @@
         region: 'Brésil', goals: ['gain', 'fit'], time: '25 min', pantry: true,
         img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=70',
         kcal: 650, p: 42, g: 70, l: 20,
+        proteinOptions: 'Alternatives : blanc de poulet grillé.',
+        bonus: 'Vinaigrette tomate-oignon-citron.',
         items: [{ name: 'Riz & haricots noirs', amt: 220, unit: 'g' }, { name: 'Bœuf grillé', amt: 150, unit: 'g' }],
         prep: ['Grille le bœuf.', 'Sers avec riz et haricots noirs.']
       },
@@ -263,6 +352,8 @@
         region: 'Belgique', goals: ['fit', 'gain'], time: '35 min', pantry: false,
         img: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=70',
         kcal: 570, p: 36, g: 60, l: 18,
+        proteinOptions: 'Alternatives : bœuf maigre ou blanc de poulet.',
+        bonus: 'Persil frais.',
         items: [{ name: 'Bœuf maigre', amt: 150, unit: 'g' }, { name: 'Pommes de terre', amt: 220, unit: 'g' }],
         prep: ['Mijote le bœuf doucement avec oignons.', 'Accompagne de pommes de terre vapeur.']
       },
@@ -271,6 +362,8 @@
         region: 'Allemagne', goals: ['loss', 'fit'], time: '5 min', pantry: false,
         img: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=600&q=70',
         kcal: 340, p: 30, g: 28, l: 11,
+        proteinOptions: 'Alternatives : fromage blanc 0% ou skyr.',
+        bonus: 'Cannelle.',
         items: [{ name: 'Fromage blanc / Quark', amt: 250, unit: 'g' }, { name: 'Pomme & noix', amt: 100, unit: 'g' }],
         prep: ['Mélange le fromage blanc avec la pomme en dés.', 'Parsème de noix concassées.']
       }
@@ -398,11 +491,14 @@
       }
     ];
 
-    const WORLD_FOOD_DB = RECIPES.map(r => ({
-      keys: [r.name.toLowerCase(), (r.altNames || '').toLowerCase(), r.region.toLowerCase()],
-      label: `${r.name} (${r.region})`,
-      kcal: r.kcal, p: r.p, g: r.g, l: r.l
-    }));
+    const WORLD_FOOD_DB = [
+      ...RECIPES.map(r => ({
+        keys: [r.name.toLowerCase(), (r.altNames || '').toLowerCase(), r.region.toLowerCase()],
+        label: `${r.name} (${r.region})`,
+        kcal: r.kcal, p: r.p, g: r.g, l: r.l
+      })),
+      { keys: ['ndjari', 'mangue dure', 'mangue verte'], label: 'Ndjari (mangue dure, piment, sel)', kcal: 85, p: 1, g: 21, l: 0 }
+    ];
 
     const todayKey = () => new Date().toISOString().slice(0, 10);
     const shiftDate = (key, delta) => {
@@ -423,14 +519,7 @@
       return {
         bmi,
         redirectedFromDeficit: effectiveProgram !== selectedProgram,
-        effectiveProgram,
-        tip: effectiveProgram === 'underweight_gain'
-          ? 'Ajoute 2 collations denses par jour.'
-          : effectiveProgram === 'weight_loss'
-            ? 'Déficit modéré + protéines + légumes.'
-            : effectiveProgram === 'lean_bulk'
-              ? 'Léger surplus calorique + progression.'
-              : 'Rythme équilibré.'
+        effectiveProgram
       };
     }
 
@@ -438,13 +527,13 @@
       return (
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" className="w-9 h-9 rounded-xl shrink-0" aria-label="NutriSnap">
           <rect width="64" height="64" rx="16" fill="#10B981" />
-          <path d="M16 25V20C16 17.7909 17.7909 16 20 16H25" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M48 25V20C48 17.7909 46.2091 16 44 16H39" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M16 39V44C16 46.2091 17.7909 48 20 48H25" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M48 39V44C48 46.2091 46.2091 48 44 48H39" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="22.5" cy="22.5" r="2.2" fill="white" fillOpacity="0.9" />
+          <path d="M16 25V20C16 17.7909 17.7909 16 20 16H25" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M48 25V20C48 17.7909 46.2091 16 44 16H39" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M16 39V44C16 46.2091 17.7909 48 20 48H25" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M48 39V44C48 46.2091 46.2091 48 44 48H39" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="22.5" cy="22.5" r="2.2" fill="white" fill-opacity="0.9" />
           <path d="M23 41C23 30 30 23 41 23C41 34 34 41 23 41Z" fill="white" />
-          <path d="M23 41L33 31" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M23 41L33 31" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" />
         </svg>
       );
     }
@@ -525,12 +614,7 @@
         const p = Math.round(w * prog.proteinPerKg);
         const l = Math.round((kcal * 0.27) / 9);
         const g = Math.max(60, Math.round((kcal - p * 4 - l * 9) / 4));
-        const goalTag = (advice.effectiveProgram === 'weight_loss' || advice.effectiveProgram === 'cut')
-          ? 'loss'
-          : (advice.effectiveProgram === 'lean_bulk' || advice.effectiveProgram === 'underweight_gain')
-            ? 'gain'
-            : 'fit';
-        return { imc: advice.bmi, advice, prog, goalTag, kcal, p, g, l };
+        return { imc: advice.bmi, advice, prog, kcal, p, g, l };
       }, [body]);
 
       const countries = useMemo(() => ['all', ...Array.from(new Set(RECIPES.map(r => r.region)))], []);
@@ -539,7 +623,7 @@
         (!pantryOnly || r.pantry) &&
         (regionFilter === 'all' || r.region === regionFilter) &&
         (goalFilter === 'all' || (r.goals || []).includes(goalFilter)) &&
-        (!query.trim() || `${r.name} ${r.altNames || ''} ${r.region}`.toLowerCase().includes(query.trim().toLowerCase()))
+        (!query.trim() || `${r.name} ${r.altNames || ''} ${r.proteinOptions || ''} ${r.bonus || ''} ${r.region}`.toLowerCase().includes(query.trim().toLowerCase()))
       );
 
       const filteredDrinks = DRINKS_CATALOG.filter(d => drinkGoalFilter === 'all' || d.goalType === drinkGoalFilter);
@@ -611,7 +695,7 @@
               <div className="flex items-center gap-2.5 min-w-0">
                 <Logo />
                 <div className="min-w-0">
-                  <div className="text-lg font-extrabold leading-none">NutriSnap <span className="text-xs text-emerald-500">v3</span></div>
+                  <div className="text-lg font-extrabold leading-none">NutriSnap</div>
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">IMC {plan.imc} • {plan.prog.label} • {plan.kcal} kcal</div>
                 </div>
               </div>
@@ -794,7 +878,7 @@
                     const r = new FileReader(); r.onload = () => setScanImg(r.result); r.readAsDataURL(f);
                   }} />
                 </div>
-                <input value={scanNote} onChange={e => { setScanNote(e.target.value); setVisionResult(null); }} placeholder="Ex. mataba, pilaou, ramen, couscous..." className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base" />
+                <input value={scanNote} onChange={e => { setScanNote(e.target.value); setVisionResult(null); }} placeholder="Ex. mataba, ndjari, pilaou, ramen..." className="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-base" />
                 <button type="button" onClick={runVisionScan} disabled={analyzing} className="w-full py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-sm font-bold">
                   {analyzing ? 'Analyse...' : 'Analyser le plat'}
                 </button>
@@ -808,7 +892,6 @@
             )}
           </main>
 
-          {/* Modale Réglages (Rouage) : Mode Clair/Sombre + Multilingue */}
           {settingsOpen && (
             <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
               <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-4">
@@ -860,6 +943,16 @@
                 <div className="grid grid-cols-4 gap-2">
                   {[0.5, 1, 1.5, 2].map(x => <button key={x} onClick={() => setMult(x)} className={`py-2 rounded-xl text-sm font-bold ${mult === x ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>{x}x</button>)}
                 </div>
+                {pickedRecipe.proteinOptions && (
+                  <div className="rounded-2xl bg-slate-100 dark:bg-slate-800 p-3 text-sm">
+                    <b>Protéines / alternatives :</b> {pickedRecipe.proteinOptions}
+                  </div>
+                )}
+                {pickedRecipe.bonus && (
+                  <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-sm text-emerald-800 dark:text-emerald-300">
+                    <b>Bonus :</b> {pickedRecipe.bonus}
+                  </div>
+                )}
                 <ul className="text-base space-y-1">
                   {pickedRecipe.items.map((it, i) => <li key={i} className="flex justify-between"><span>{it.name}</span><b>{Math.round(it.amt * mult)} {it.unit}</b></li>)}
                 </ul>
