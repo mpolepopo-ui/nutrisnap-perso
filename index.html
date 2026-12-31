@@ -9,8 +9,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@zxing/browser@0.1.5/umd/zxing-browser.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>
     :root, [data-theme="light"] {
       --bg: #f4f6f8;
@@ -62,27 +61,27 @@
     };
 
     const LANGS = [
-      { code: 'fr', label: 'Français' },
+      { code: 'fr', label: 'Francais' },
       { code: 'en', label: 'English' },
-      { code: 'ar', label: 'العربية (Arabe)', dir: 'rtl' },
-      { code: 'ja', label: '日本語 (Japonais)' },
-      { code: 'ko', label: '한국어 (Coréen)' },
-      { code: 'zh', label: '中文 (Chinois)' },
-      { code: 'ru', label: 'Русский (Russe)' },
-      { code: 'de', label: 'Deutsch (Allemand)' },
-      { code: 'es', label: 'Español' },
-      { code: 'pt', label: 'Português' },
-      { code: 'nl', label: 'Nederlands (Belgique/NL)' },
-      { code: 'it', label: 'Italiano' }
+      { code: 'ar', label: 'Arabe', dir: 'rtl' },
+      { code: 'ja', label: 'Japonais' },
+      { code: 'ko', label: 'Coreen' },
+      { code: 'zh', label: 'Chinois' },
+      { code: 'ru', label: 'Russe' },
+      { code: 'de', label: 'Allemand' },
+      { code: 'es', label: 'Espanol' },
+      { code: 'pt', label: 'Portugais' },
+      { code: 'nl', label: 'Neerlandais' },
+      { code: 'it', label: 'Italien' }
     ];
 
     const I18N = {
       fr: {
         coach: 'Coach', journal: 'Journal', recipes: 'Recettes', scan: 'Scan', sport: 'Sport',
-        settings: 'Réglages', theme: 'Apparence', dark: 'Sombre', light: 'Clair', auto: 'Auto',
+        settings: 'Reglages', theme: 'Apparence', dark: 'Sombre', light: 'Clair', auto: 'Auto',
         lang: 'Langue', allCountries: 'Tous pays', allGoals: 'Tous objectifs',
-        loss: 'Maigrir / Sèche', gain: 'Prise de poids', fit: 'Garder la forme',
-        drinks: 'Boissons protéinées & endurance', search: 'Rechercher un plat, un pays...',
+        loss: 'Maigrir / Seche', gain: 'Prise de poids', fit: 'Garder la forme',
+        drinks: 'Boissons proteinees & endurance', search: 'Rechercher un plat, un pays...',
         addJournal: 'Ajouter au journal', close: 'Fermer', pantry: 'Placard', rest: 'Repos'
       },
       en: {
@@ -94,16 +93,6 @@
         addJournal: 'Add to journal', close: 'Close', pantry: 'Pantry', rest: 'Rest'
       }
     };
-    I18N.ar = {'coach': 'المدرب', 'journal': 'اليوميات', 'recipes': 'الوصفات', 'scan': 'مسح', 'sport': 'رياضة', 'settings': 'الإعدادات', 'theme': 'المظهر', 'dark': 'داكن', 'light': 'فاتح', 'auto': 'تلقائي', 'lang': 'اللغة', 'allCountries': 'كل البلدان', 'allGoals': 'كل الأهداف', 'loss': 'إنقاص الوزن', 'gain': 'زيادة الوزن', 'fit': 'الحفاظ على اللياقة', 'drinks': 'مشروبات البروتين والتحمل', 'search': 'ابحث عن طبق أو بلد...', 'addJournal': 'أضف إلى اليوميات', 'close': 'إغلاق', 'pantry': 'المؤونة', 'rest': 'راحة'};
-    I18N.ja = {'coach': 'コーチ', 'journal': '記録', 'recipes': 'レシピ', 'scan': 'スキャン', 'sport': '運動', 'settings': '設定', 'theme': 'テーマ', 'dark': 'ダーク', 'light': 'ライト', 'auto': '自動', 'lang': '言語', 'allCountries': 'すべての国', 'allGoals': 'すべての目標', 'loss': '減量', 'gain': '増量', 'fit': '健康維持', 'drinks': 'プロテイン・持久力ドリンク', 'search': '料理や国を検索...', 'addJournal': '記録に追加', 'close': '閉じる', 'pantry': '常備食材', 'rest': '休憩'};
-    I18N.ko = {'coach': '코치', 'journal': '기록', 'recipes': '레시피', 'scan': '스캔', 'sport': '운동', 'settings': '설정', 'theme': '테마', 'dark': '다크', 'light': '라이트', 'auto': '자동', 'lang': '언어', 'allCountries': '모든 국가', 'allGoals': '모든 목표', 'loss': '체중 감량', 'gain': '체중 증가', 'fit': '건강 유지', 'drinks': '단백질·지구력 음료', 'search': '요리, 국가 검색...', 'addJournal': '기록에 추가', 'close': '닫기', 'pantry': '식료품', 'rest': '휴식'};
-    I18N.zh = {'coach': '教练', 'journal': '日记', 'recipes': '食谱', 'scan': '扫描', 'sport': '运动', 'settings': '设置', 'theme': '外观', 'dark': '深色', 'light': '浅色', 'auto': '自动', 'lang': '语言', 'allCountries': '所有国家', 'allGoals': '所有目标', 'loss': '减重', 'gain': '增重', 'fit': '保持健康', 'drinks': '蛋白与耐力饮品', 'search': '搜索菜肴、国家...', 'addJournal': '添加到日记', 'close': '关闭', 'pantry': '储藏食材', 'rest': '休息'};
-    I18N.ru = {'coach': 'Тренер', 'journal': 'Дневник', 'recipes': 'Рецепты', 'scan': 'Скан', 'sport': 'Спорт', 'settings': 'Настройки', 'theme': 'Тема', 'dark': 'Тёмная', 'light': 'Светлая', 'auto': 'Авто', 'lang': 'Язык', 'allCountries': 'Все страны', 'allGoals': 'Все цели', 'loss': 'Похудение', 'gain': 'Набор веса', 'fit': 'Поддержание формы', 'drinks': 'Белковые напитки и выносливость', 'search': 'Поиск блюда, страны...', 'addJournal': 'Добавить в дневник', 'close': 'Закрыть', 'pantry': 'Запасы', 'rest': 'Отдых'};
-    I18N.de = {'coach': 'Coach', 'journal': 'Tagebuch', 'recipes': 'Rezepte', 'scan': 'Scan', 'sport': 'Sport', 'settings': 'Einstellungen', 'theme': 'Design', 'dark': 'Dunkel', 'light': 'Hell', 'auto': 'Auto', 'lang': 'Sprache', 'allCountries': 'Alle Länder', 'allGoals': 'Alle Ziele', 'loss': 'Abnehmen', 'gain': 'Zunehmen', 'fit': 'Fit bleiben', 'drinks': 'Protein- & Ausdauergetränke', 'search': 'Gericht, Land suchen...', 'addJournal': 'Zum Tagebuch', 'close': 'Schließen', 'pantry': 'Vorrat', 'rest': 'Pause'};
-    I18N.es = {'coach': 'Coach', 'journal': 'Diario', 'recipes': 'Recetas', 'scan': 'Escanear', 'sport': 'Deporte', 'settings': 'Ajustes', 'theme': 'Apariencia', 'dark': 'Oscuro', 'light': 'Claro', 'auto': 'Auto', 'lang': 'Idioma', 'allCountries': 'Todos los países', 'allGoals': 'Todos los objetivos', 'loss': 'Adelgazar', 'gain': 'Ganar peso', 'fit': 'Mantenerse en forma', 'drinks': 'Bebidas de proteína y resistencia', 'search': 'Buscar plato, país...', 'addJournal': 'Añadir al diario', 'close': 'Cerrar', 'pantry': 'Despensa', 'rest': 'Descanso'};
-    I18N.pt = {'coach': 'Coach', 'journal': 'Diário', 'recipes': 'Receitas', 'scan': 'Scan', 'sport': 'Desporto', 'settings': 'Definições', 'theme': 'Aparência', 'dark': 'Escuro', 'light': 'Claro', 'auto': 'Auto', 'lang': 'Idioma', 'allCountries': 'Todos os países', 'allGoals': 'Todos os objetivos', 'loss': 'Emagrecer', 'gain': 'Ganhar peso', 'fit': 'Manter a forma', 'drinks': 'Bebidas proteicas e resistência', 'search': 'Procurar prato, país...', 'addJournal': 'Adicionar ao diário', 'close': 'Fechar', 'pantry': 'Despensa', 'rest': 'Descanso'};
-    I18N.nl = {'coach': 'Coach', 'journal': 'Dagboek', 'recipes': 'Recepten', 'scan': 'Scan', 'sport': 'Sport', 'settings': 'Instellingen', 'theme': 'Weergave', 'dark': 'Donker', 'light': 'Licht', 'auto': 'Auto', 'lang': 'Taal', 'allCountries': 'Alle landen', 'allGoals': 'Alle doelen', 'loss': 'Afvallen', 'gain': 'Aankomen', 'fit': 'Fit blijven', 'drinks': 'Eiwit- & duurdranken', 'search': 'Zoek gerecht, land...', 'addJournal': 'Toevoegen aan dagboek', 'close': 'Sluiten', 'pantry': 'Voorraad', 'rest': 'Rust'};
-    I18N.it = {'coach': 'Coach', 'journal': 'Diario', 'recipes': 'Ricette', 'scan': 'Scansione', 'sport': 'Sport', 'settings': 'Impostazioni', 'theme': 'Aspetto', 'dark': 'Scuro', 'light': 'Chiaro', 'auto': 'Auto', 'lang': 'Lingua', 'allCountries': 'Tutti i paesi', 'allGoals': 'Tutti gli obiettivi', 'loss': 'Dimagrire', 'gain': 'Aumentare di peso', 'fit': 'Restare in forma', 'drinks': 'Bevande proteiche e resistenza', 'search': 'Cerca piatto, paese...', 'addJournal': 'Aggiungi al diario', 'close': 'Chiudi', 'pantry': 'Dispensa', 'rest': 'Riposo'};
     const getT = (lang) => I18N[lang] || I18N.fr;
 
     const DEFAULT_BODY = { sex: 'h', age: 25, weightKg: 72, heightCm: 175, goalMode: 'maintain', level: 'debutant' };
@@ -111,7 +100,7 @@
 
     const PROGRAMS = [
       { id: 'weight_loss', label: 'Perte de poids', kcalFactor: 0.82, proteinPerKg: 1.6 },
-      { id: 'cut', label: 'Sèche', kcalFactor: 0.88, proteinPerKg: 2.0 },
+      { id: 'cut', label: 'Seche', kcalFactor: 0.88, proteinPerKg: 2.0 },
       { id: 'maintain', label: 'Maintien', kcalFactor: 1.0, proteinPerKg: 1.6 },
       { id: 'lean_bulk', label: 'Prise de muscles', kcalFactor: 1.12, proteinPerKg: 2.0 },
       { id: 'underweight_gain', label: 'Prise de poids (sous-poids)', kcalFactor: 1.25, proteinPerKg: 1.8 }
@@ -152,79 +141,70 @@
         id: 101, name: 'Mataba au lait de coco',
         altNames: 'Cassava Leaves Coconut Stew · Base poisson (options poulet / blanc de poulet)',
         region: 'Mayotte', goals: ['gain', 'fit'], time: '45 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=70',
+        img: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80',
         kcal: 560, p: 28, g: 52, l: 27,
-        proteinOptions: 'Base : poisson fumé ou frais. Alternatives : poulet ou blanc de poulet.',
+        proteinOptions: 'Base : poisson fume ou frais. Alternatives : poulet ou blanc de poulet.',
         bonus: 'Ndjari (mangue dure + piment + sel) en accompagnement.',
-        items: [{ name: 'Ail', amt: 5, unit: 'g' }, { name: 'Oignon', amt: 60, unit: 'g' }, { name: 'Sel', amt: 2, unit: 'g' }, { name: 'Feuilles de manioc', amt: 200, unit: 'g' }, { name: 'Lait de coco', amt: 120, unit: 'ml' }, { name: 'Poisson / blanc de poulet', amt: 110, unit: 'g' }],
-        prep: ['Fais mijoter les feuilles de manioc avec ail, oignon et sel.', 'Ajoute lait de coco et protéine.']
+        items: [{ name: 'Feuilles de manioc', amt: 200, unit: 'g' }, { name: 'Lait de coco', amt: 120, unit: 'ml' }, { name: 'Poisson / blanc de poulet', amt: 110, unit: 'g' }],
+        prep: ['Fais mijoter les feuilles de manioc avec ail, oignon et sel.', 'Ajoute lait de coco et proteine.']
       },
       {
-        id: 102, name: 'Pilaou poulet épicé',
+        id: 102, name: 'Pilaou poulet epice',
         altNames: 'Spiced Chicken Pilao · Options blanc de poulet ou poisson',
         region: 'Comores', goals: ['loss', 'gain', 'fit'], time: '35 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=600&q=70',
+        img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
         kcal: 620, p: 35, g: 76, l: 19,
         proteinOptions: 'Base : poulet. Alternatives : blanc de poulet ou poisson.',
-        bonus: 'Ndjari (mangue dure, piment, sel) ou concombre citronné.',
-        items: [{ name: 'Épices pilaou', amt: 5, unit: 'g' }, { name: 'Bouillon', amt: 360, unit: 'ml' }, { name: 'Oignon', amt: 60, unit: 'g' }, { name: 'Riz basmati', amt: 180, unit: 'g' }, { name: 'Poulet / blanc de poulet', amt: 150, unit: 'g' }],
-        prep: ['Fais revenir épices et viande.', 'Ajoute riz et bouillon jusqu’à absorption.']
+        bonus: 'Ndjari (mangue dure, piment, sel) ou concombre citronne.',
+        items: [{ name: 'Riz basmati', amt: 180, unit: 'g' }, { name: 'Poulet / blanc de poulet', amt: 150, unit: 'g' }],
+        prep: ['Fais revenir epices et viande.', 'Ajoute riz et bouillon jusqu a absorption.']
       },
       {
-        id: 103, name: 'Brochettes & maïs grillé (Maï)',
+        id: 103, name: 'Brochettes & mais grille (Mai)',
         altNames: 'Grilled Skewers & Corn',
         region: 'Mayotte', goals: ['loss', 'fit'], time: '20 min', pantry: false,
-        img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=70',
+        img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80',
         kcal: 490, p: 34, g: 56, l: 14,
-        proteinOptions: 'Alternatives : blanc de poulet, poisson ou bœuf maigre.',
+        proteinOptions: 'Alternatives : blanc de poulet, poisson ou boeuf maigre.',
         bonus: 'Ndjari (mangue dure + piment + sel).',
-        items: [{ name: 'Jus de citron', amt: 15, unit: 'ml' }, { name: 'Ail', amt: 5, unit: 'g' }, { name: 'Brochettes', amt: 150, unit: 'g' }, { name: 'Maïs grillé', amt: 160, unit: 'g' }],
-        prep: ['Marine au citron et ail.', 'Grille avec le maïs.']
+        items: [{ name: 'Brochettes', amt: 150, unit: 'g' }, { name: 'Mais grille', amt: 160, unit: 'g' }],
+        prep: ['Marine au citron et ail.', 'Grille avec le mais.']
       },
       {
         id: 105, name: 'Ndjari (mangue dure, piment & sel)',
         altNames: 'Green Mango Condiment · Bonus local',
         region: 'Comores', goals: ['loss', 'fit'], time: '5 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=600&q=70',
+        img: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80',
         kcal: 85, p: 1, g: 21, l: 0,
-        proteinOptions: 'À associer à du poisson grillé, blanc de poulet ou œufs.',
+        proteinOptions: 'A associer a du poisson grille, blanc de poulet ou oeufs.',
         bonus: 'Option : citron vert.',
         items: [{ name: 'Mangue dure', amt: 140, unit: 'g' }, { name: 'Piment', amt: 5, unit: 'g' }, { name: 'Sel', amt: 2, unit: 'g' }],
         prep: ['Coupe la mangue dure en lamelles.', 'Assaisonne avec piment et sel.']
       },
       {
-        id: 104, name: 'Salade grecque au poulet', altNames: 'Greek Chicken Salad',
-        region: 'Grèce', goals: ['fit'], time: '20 min', pantry: false,
-        kcal: 390, p: 38, g: 12, l: 21,
-        proteinOptions: 'Alternatives : thon, œufs ou pois chiches.',
-        bonus: 'Origan et citron.',
-        items: [{ name: 'Blanc de poulet', amt: 130, unit: 'g' }, { name: 'Tomates', amt: 150, unit: 'g' }, { name: 'Concombre', amt: 150, unit: 'g' }, { name: 'Feta', amt: 30, unit: 'g' }, { name: 'Huile d’olive', amt: 10, unit: 'ml' }],
-        prep: ['Cuis le poulet à cœur et tranche-le.', 'Coupe les légumes, ajoute feta, huile et poulet.']
-      },
-      {
-        id: 201, name: 'Poulet rôti & haricots verts', altNames: 'French Roast Chicken',
+        id: 201, name: 'Poulet roti & haricots verts', altNames: 'French Roast Chicken',
         region: 'France', goals: ['loss', 'fit'], time: '30 min', pantry: false,
-        img: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=600&q=70',
+        img: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80',
         kcal: 460, p: 42, g: 24, l: 18,
         proteinOptions: 'Alternatives : blanc de poulet ou cabillaud.',
         bonus: 'Herbes de Provence.',
         items: [{ name: 'Blanc de poulet', amt: 170, unit: 'g' }, { name: 'Haricots verts', amt: 200, unit: 'g' }],
-        prep: ['Rôtis le poulet.', 'Sers avec haricots verts.']
+        prep: ['Rotis le poulet.', 'Sers avec haricots verts.']
       },
       {
         id: 202, name: 'Saumon teriyaki & riz', altNames: 'Japanese Teriyaki Salmon',
         region: 'Japon', goals: ['gain', 'fit'], time: '20 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=70',
+        img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
         kcal: 610, p: 36, g: 62, l: 22,
         proteinOptions: 'Alternatives : blanc de poulet ou crevettes.',
-        bonus: 'Sésame.',
+        bonus: 'Sesame.',
         items: [{ name: 'Saumon', amt: 140, unit: 'g' }, { name: 'Riz', amt: 180, unit: 'g' }],
         prep: ['Grille le saumon.', 'Sers sur le riz.']
       },
       {
         id: 203, name: 'Bowl dinde, patate douce & avocat', altNames: 'American Turkey Bowl',
         region: 'USA', goals: ['loss', 'gain', 'fit'], time: '22 min', pantry: false,
-        img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=70',
+        img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80',
         kcal: 540, p: 38, g: 54, l: 18,
         proteinOptions: 'Alternatives : blanc de poulet.',
         bonus: 'Citron vert.',
@@ -232,23 +212,23 @@
         prep: ['Cuis au four et assemble.']
       },
       {
-        id: 204, name: 'Porridge protéiné & baies', altNames: 'British Protein Porridge',
+        id: 204, name: 'Porridge proteine & baies', altNames: 'British Protein Porridge',
         region: 'Angleterre', goals: ['gain', 'fit'], time: '8 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=600&q=70',
+        img: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=800&q=80',
         kcal: 430, p: 24, g: 62, l: 8,
         proteinOptions: 'Ajoute skyr ou yaourt grec.',
         bonus: 'Cannelle.',
-        items: [{ name: 'Flocons d’avoine', amt: 80, unit: 'g' }, { name: 'Lait', amt: 200, unit: 'ml' }],
-        prep: ['Cuis l’avoine et ajoute les baies.']
+        items: [{ name: 'Flocons d avoine', amt: 80, unit: 'g' }, { name: 'Lait', amt: 200, unit: 'ml' }],
+        prep: ['Cuis l avoine et ajoute les baies.']
       },
       {
-        id: 205, name: 'Sarrasin & bœuf maigre', altNames: 'Russian Buckwheat & Beef',
+        id: 205, name: 'Sarrasin & boeuf maigre', altNames: 'Russian Buckwheat & Beef',
         region: 'Russie', goals: ['loss', 'gain', 'fit'], time: '25 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=70',
+        img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
         kcal: 520, p: 36, g: 58, l: 14,
         proteinOptions: 'Alternatives : blanc de poulet.',
         bonus: 'Aneth.',
-        items: [{ name: 'Sarrasin', amt: 180, unit: 'g' }, { name: 'Bœuf maigre', amt: 140, unit: 'g' }],
+        items: [{ name: 'Sarrasin', amt: 180, unit: 'g' }, { name: 'Boeuf maigre', amt: 140, unit: 'g' }],
         prep: ['Cuis et assemble.']
       }
     ];
@@ -257,95 +237,94 @@
       {
         id: 'd_electro', name: 'Boisson endurance citron-sel-miel (500 ml)', region: 'Monde', goalType: 'fit',
         kcal: 95, p: 0, g: 25, l: 0,
-        img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=70',
-        ingredients: ['500 ml eau fraîche', '1/2 citron', '1 pincée de sel', '1 c. à café miel'],
-        prep: ['Mélange dans ta gourde.', 'À boire pendant ou après l’effort.']
+        img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80',
+        ingredients: ['500 ml eau fraiche', '1/2 citron', '1 pincee de sel', '1 c. a cafe miel'],
+        prep: ['Melange dans ta gourde.', 'A boire pendant ou apres l effort.']
       },
       {
-        id: 'd_shake_gain', name: 'Gainer maison avoine, lait & cacahuète', region: 'USA', goalType: 'gain',
+        id: 'd_shake_gain', name: 'Gainer maison avoine, lait & cacahuete', region: 'USA', goalType: 'gain',
         kcal: 560, p: 26, g: 68, l: 20,
-        img: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=600&q=70',
-        ingredients: ['300 ml lait', '70 g avoine', '1 banane', '1 c. à soupe cacahuète'],
-        prep: ['Mixe 30 s.', 'Idéal en prise de masse.']
+        img: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=800&q=80',
+        ingredients: ['300 ml lait', '70 g avoine', '1 banane', '1 c. a soupe cacahuete'],
+        prep: ['Mixe 30 s.', 'Ideal en prise de masse.']
       },
       {
-        id: 'd_matcha', name: 'Thé vert matcha léger', region: 'Japon', goalType: 'loss',
+        id: 'd_matcha', name: 'The vert matcha leger', region: 'Japon', goalType: 'loss',
         kcal: 25, p: 2, g: 3, l: 0,
-        img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=70',
-        ingredients: ['250 ml eau', '1 c. à café matcha'],
+        img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=800&q=80',
+        ingredients: ['250 ml eau', '1 c. a cafe matcha'],
         prep: ['Fouette sans sucre.']
       }
     ];
 
     const EXERCISES_CATALOG = [
       {
-        id: 'push', name: 'Pompes', goal: 'muscle', level: 'debutant', sets: '3–4 x 8–15', rest: 60,
-        cue: 'Corps gainé, descente contrôlée.',
+        id: 'push', name: 'Pompes', goal: 'muscle', level: 'debutant', sets: '3-4 x 8-15', rest: 60,
+        cue: 'Corps gaine, descente controlee.',
         variants: [
-          { name: 'Pompes sur genoux / inclinées', focus: 'Apprentissage', reps: '3 x 10–15' },
-          { name: 'Pompes classiques', focus: 'Pectoraux / triceps', reps: '4 x 8–15' },
-          { name: 'Pompes diamant', focus: 'Triceps', reps: '3 x 6–12' },
-          { name: 'Pompes écartées (larges)', focus: 'Pectoraux externes', reps: '3 x 8–14' },
-          { name: 'Pompes déclinées', focus: 'Haut pecs / épaules', reps: '3 x 6–12' }
+          { name: 'Pompes sur genoux / inclinees', focus: 'Apprentissage', reps: '3 x 10-15' },
+          { name: 'Pompes classiques', focus: 'Pectoraux / triceps', reps: '4 x 8-15' },
+          { name: 'Pompes diamant', focus: 'Triceps', reps: '3 x 6-12' },
+          { name: 'Pompes ecartees (larges)', focus: 'Pectoraux externes', reps: '3 x 8-14' },
+          { name: 'Pompes declinees', focus: 'Haut pecs / epaules', reps: '3 x 6-12' }
         ]
       },
       {
-        id: 'squat', name: 'Squats', goal: 'loss', level: 'debutant', sets: '4 x 15–20', rest: 60,
+        id: 'squat', name: 'Squats', goal: 'loss', level: 'debutant', sets: '4 x 15-20', rest: 60,
         cue: 'Talons au sol, dos droit.',
         variants: [
-          { name: 'Squat au poids du corps', focus: 'Base jambes', reps: '4 x 15–20' },
-          { name: 'Squat sauté', focus: 'Cardio', reps: '3 x 10–12' },
-          { name: 'Squat bulgare / fentes', focus: 'Équilibre & fessiers', reps: '3 x 10/jambe' }
+          { name: 'Squat au poids du corps', focus: 'Base jambes', reps: '4 x 15-20' },
+          { name: 'Squat saute', focus: 'Cardio', reps: '3 x 10-12' },
+          { name: 'Squat bulgare / fentes', focus: 'Equilibre & fessiers', reps: '3 x 10/jambe' }
         ]
       },
       {
-        id: 'plank', name: 'Gainage', goal: 'cut', level: 'debutant', sets: '3 x 30–60 s', rest: 45,
-        cue: 'Bassin aligné.',
+        id: 'plank', name: 'Gainage', goal: 'cut', level: 'debutant', sets: '3 x 30-60 s', rest: 45,
+        cue: 'Bassin aligne.',
         variants: [
-          { name: 'Planche avant-bras', focus: 'Abdos profonds', reps: '3 x 30–60 s' },
-          { name: 'Planche latérale', focus: 'Obliques', reps: '3 x 25–40 s' },
-          { name: 'Planche shoulder taps', focus: 'Gainage dynamique', reps: '3 x 16–20' }
+          { name: 'Planche avant-bras', focus: 'Abdos profonds', reps: '3 x 30-60 s' },
+          { name: 'Planche laterale', focus: 'Obliques', reps: '3 x 25-40 s' },
+          { name: 'Planche shoulder taps', focus: 'Gainage dynamique', reps: '3 x 16-20' }
         ]
       },
       {
-        id: 'abs', name: 'Abdos', goal: 'cut', level: 'debutant', sets: '3–4 x 12–20', rest: 45,
-        cue: 'Contrôle sans tirer sur la nuque.',
+        id: 'abs', name: 'Abdos', goal: 'cut', level: 'debutant', sets: '3-4 x 12-20', rest: 45,
+        cue: 'Controle sans tirer sur la nuque.',
         variants: [
-          { name: 'Crunch contrôlé', focus: 'Grand droit', reps: '3 x 15–20' },
-          { name: 'Relevés de jambes', focus: 'Bas des abdos', reps: '3 x 10–15' },
+          { name: 'Crunch controle', focus: 'Grand droit', reps: '3 x 15-20' },
+          { name: 'Releves de jambes', focus: 'Bas des abdos', reps: '3 x 10-15' },
           { name: 'Mountain climbers', focus: 'Cardio & sangle', reps: '3 x 30 s' },
           { name: 'Russian twist', focus: 'Obliques', reps: '3 x 20' }
         ]
       },
       {
-        id: 'pullups', name: 'Tractions', goal: 'muscle', level: 'intermediaire', sets: '3–4 x 5–12', rest: 90,
-        cue: 'Tire avec le dos, évite l’élan excessif.',
+        id: 'pullups', name: 'Tractions', goal: 'muscle', level: 'intermediaire', sets: '3-4 x 5-12', rest: 90,
+        cue: 'Tire avec le dos, evite l elan excessif.',
         variants: [
-          { name: 'Tractions australiennes (barre basse)', focus: 'Apprentissage dos', reps: '3 x 8–12' },
-          { name: 'Chin-ups (supination)', focus: 'Dos & biceps', reps: '3 x 5–10' },
-          { name: 'Pull-ups (pronation)', focus: 'Grand dorsal', reps: '4 x 5–10' }
+          { name: 'Tractions australiennes (barre basse)', focus: 'Apprentissage dos', reps: '3 x 8-12' },
+          { name: 'Chin-ups (supination)', focus: 'Dos & biceps', reps: '3 x 5-10' },
+          { name: 'Pull-ups (pronation)', focus: 'Grand dorsal', reps: '4 x 5-10' }
         ]
       },
       {
-        id: 'dips', name: 'Dips', goal: 'muscle', level: 'intermediaire', sets: '3–4 x 6–12', rest: 75,
-        cue: 'Épaules basses, descente confortable.',
+        id: 'dips', name: 'Dips', goal: 'muscle', level: 'intermediaire', sets: '3-4 x 6-12', rest: 75,
+        cue: 'Epaules basses, descente confortable.',
         variants: [
-          { name: 'Dips sur banc / chaise', focus: 'Triceps débutant', reps: '3 x 10–15' },
-          { name: 'Dips barres parallèles (buste droit)', focus: 'Triceps', reps: '3 x 6–12' },
-          { name: 'Dips barres parallèles (buste incliné)', focus: 'Bas pectoraux', reps: '3 x 6–12' }
+          { name: 'Dips sur banc / chaise', focus: 'Triceps debutant', reps: '3 x 10-15' },
+          { name: 'Dips barres paralleles (buste droit)', focus: 'Triceps', reps: '3 x 6-12' },
+          { name: 'Dips barres paralleles (buste incline)', focus: 'Bas pectoraux', reps: '3 x 6-12' }
         ]
       }
     ];
 
     const SCAN_DB = [
-      { keys: ['eau', 'water'], label: 'Eau', kcal: 0, p: 0, g: 0, l: 0, maxAdvice: 'L’eau reste la base.' },
-      { keys: ['coca', 'soda', 'cola', 'fanta', 'sprite', 'boisson gazeuse', 'gazeuse', 'canette'], label: 'Boisson gazeuse sucrée (estimation 330 ml)', kcal: 140, p: 0, g: 35, l: 0, maxAdvice: 'Repère général : à limiter selon ton profil (diabète, âge, objectif). L’eau reste la base.' },
-      { keys: ['coca zero', 'zero', 'light', 'diet'], label: 'Soda zéro / light (estimation 330 ml)', kcal: 2, p: 0, g: 0, l: 0, maxAdvice: 'Repère général : usage occasionnel possible ; vérifie la caféine si sensible.' },
-      { keys: ['red bull', 'monster', 'energie', 'energetique'], label: 'Boisson énergétique (estimation 250 ml)', kcal: 115, p: 0, g: 28, l: 0, maxAdvice: 'Repère général : vigilance caféine et sucres ; avis médical si palpitations ou grossesse.' },
-      { keys: ['citron miel', 'endurance'], label: 'Eau / Boisson endurance (500 ml)', kcal: 95, p: 0, g: 25, l: 0, maxAdvice: 'Utile lors d’efforts prolongés ; adapte le sel si hypertension.' },
-      { keys: ['ndjari', 'mangue dure'], label: 'Ndjari (mangue dure, piment, sel)', kcal: 85, p: 1, g: 21, l: 0, maxAdvice: 'Bon accompagnement en portion modérée avec une protéine.' },
+      { keys: ['coca', 'soda', 'cola', 'fanta', 'sprite', 'boisson gazeuse', 'gazeuse', 'canette'], label: 'Boisson gazeuse sucree (estimation 330 ml)', kcal: 140, p: 0, g: 35, l: 0, maxAdvice: 'Repere general : a limiter selon ton profil (diabete, age, objectif). L eau reste la base.' },
+      { keys: ['coca zero', 'zero', 'light', 'diet'], label: 'Soda zero / light (estimation 330 ml)', kcal: 2, p: 0, g: 0, l: 0, maxAdvice: 'Repere general : usage occasionnel possible ; verifie la cafeine si sensible.' },
+      { keys: ['red bull', 'monster', 'energie', 'energetique'], label: 'Boisson energetique (estimation 250 ml)', kcal: 115, p: 0, g: 28, l: 0, maxAdvice: 'Repere general : vigilance cafeine et sucres ; avis medical si palpitations ou grossesse.' },
+      { keys: ['eau', 'water', 'citron miel', 'endurance'], label: 'Eau / Boisson endurance (500 ml)', kcal: 95, p: 0, g: 25, l: 0, maxAdvice: 'Utile lors d efforts prolonges ; adapte le sel si hypertension.' },
+      { keys: ['ndjari', 'mangue dure'], label: 'Ndjari (mangue dure, piment, sel)', kcal: 85, p: 1, g: 21, l: 0, maxAdvice: 'Bon accompagnement en portion moderee avec une proteine.' },
       ...RECIPES.map(r => ({
-        keys: [r.name.toLowerCase(), (r.altNames || '').toLowerCase()],
+        keys: [r.name.toLowerCase(), (r.altNames || '').toLowerCase(), r.region.toLowerCase()],
         label: `${r.name} (${r.region})`,
         kcal: r.kcal, p: r.p, g: r.g, l: r.l,
         maxAdvice: 'Estimation locale : ajuste la portion selon ton objectif et tes apports journaliers.'
@@ -353,7 +332,7 @@
     ];
 
     const normText = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-    const todayKey = () => new Date().toLocaleDateString('en-CA');
+    const todayKey = () => new Date().toISOString().slice(0, 10);
     const shiftDate = (key, delta) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() + delta); return d.toISOString().slice(0, 10); };
     const fmtDate = (key) => new Date(key + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
 
@@ -374,7 +353,7 @@
 
     function App() {
       const [theme, setTheme] = useState(() => localStorage.getItem(KEYS.THEME) || 'light');
-      const [lang, setLang] = useState(() => (LANGS.some(l => l.code === localStorage.getItem(KEYS.LANG)) ? localStorage.getItem(KEYS.LANG) : 'fr'));
+      const [lang, setLang] = useState(() => localStorage.getItem(KEYS.LANG) || 'fr');
       const [settingsOpen, setSettingsOpen] = useState(false);
 
       const [tab, setTab] = useState('recipes');
@@ -402,7 +381,6 @@
       const [visionResult, setVisionResult] = useState(null);
       const [camOpen, setCamOpen] = useState(false);
       const [restLeft, setRestLeft] = useState(0);
-      const [editId, setEditId] = useState(null);
 
       const fileRef = useRef(null);
       const videoRef = useRef(null);
@@ -452,7 +430,7 @@
 
       useEffect(() => { localStorage.setItem(KEYS.BODY, JSON.stringify(body)); }, [body]);
       useEffect(() => { localStorage.setItem(KEYS.GOALS, JSON.stringify(goals)); }, [goals]);
-      useEffect(() => { try { localStorage.setItem(KEYS.MEALS, JSON.stringify(meals)); } catch { ping('Stockage plein : journal non sauvegardé'); } }, [meals]);
+      useEffect(() => { try { localStorage.setItem(KEYS.MEALS, JSON.stringify(meals)); } catch {} }, [meals]);
       useEffect(() => { try { localStorage.setItem(KEYS.WORKOUTS, JSON.stringify(workouts)); } catch {} }, [workouts]);
 
       useEffect(() => {
@@ -468,17 +446,15 @@
       const plan = useMemo(() => {
         const w = clampNum(body.weightKg, 20, 250, 72);
         const hCm = clampNum(body.heightCm, 120, 230, 175);
-        const age = clampNum(body.age, 15, 100, 25);
+        const age = clampNum(body.age, 14, 100, 25);
         const bmi = Number((w / ((hCm / 100) ** 2)).toFixed(1));
-        const restricted = age < 18 || bmi < 18.5;
-        let prog = PROGRAMS.find(p => p.id === body.goalMode) || PROGRAMS[2];
-        if (restricted && prog.kcalFactor < 1) prog = PROGRAMS[2];
+        const prog = PROGRAMS.find(p => p.id === body.goalMode) || PROGRAMS[2];
         const bmr = 10 * w + 6.25 * hCm - 5 * age + (body.sex === 'f' ? -161 : 5);
         const kcal = Math.round(bmr * 1.45 * prog.kcalFactor);
         const p = Math.round(w * prog.proteinPerKg);
         const l = Math.round((kcal * 0.27) / 9);
         const g = Math.max(60, Math.round((kcal - p * 4 - l * 9) / 4));
-        return { restricted, imc: bmi, prog, kcal, p, g, l };
+        return { imc: bmi, prog, kcal, p, g, l };
       }, [body]);
 
       const countries = useMemo(() => ['all', ...Array.from(new Set(RECIPES.map(r => r.region)))], []);
@@ -508,18 +484,22 @@
       const addMeal = (item) => {
         setMeals(prev => [{ id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), date, ...item }, ...prev]);
         setTab('journal');
-        ping('Ajouté !');
+        ping('Ajoute !');
       };
 
       const estimateLocal = (text, hasImg = false) => {
-        const q = ' ' + normText(text).replace(/[^a-z0-9]+/g, ' ') + ' ';
-        let hit = null, best = 0;
-        SCAN_DB.forEach(e => e.keys.forEach(k => {
-          const nk = normText(k).replace(/[^a-z0-9]+/g, ' ').trim();
-          if (nk && nk.length > best && q.includes(' ' + nk + ' ')) { hit = e; best = nk.length; }
+        const q = normText(text);
+        if (!q) {
+          return hasImg
+            ? { label: 'Photo (estimation locale)', kcal: 140, p: 0, g: 35, l: 0, maxAdvice: 'Sans Proxy Vision actif, verifie le code-barres, le QR code ou le nom.' }
+            : { label: 'Repas / boisson (estimation)', kcal: 300, p: 12, g: 35, l: 10, maxAdvice: 'Entre un nom, un code-barres ou un QR code.' };
+        }
+        const hit = SCAN_DB.find(entry => entry.keys.some(k => {
+          const nk = normText(k);
+          return nk && (q.includes(nk) || nk.includes(q));
         }));
         if (hit) return { ...hit };
-        return { label: text.trim().slice(0, 80) || (hasImg ? 'Photo' : 'Repas'), kcal: 0, p: 0, g: 0, l: 0, unknown: true, maxAdvice: 'Valeurs inconnues : saisis-les d’après l’étiquette.' };
+        return { label: text.trim().slice(0, 80), kcal: 420, p: 20, g: 48, l: 14, maxAdvice: 'Estimation locale : verifie l etiquette.' };
       };
 
       const lookupCode = async (rawCode) => {
@@ -535,20 +515,18 @@
             const data = await res.json();
             const prod = data?.product;
             const nut = prod?.nutriments || {};
-            if (!prod || data.status !== 1) { ping('Produit non trouvé'); return; }
-            const sfx = ['energy-kcal', 'proteins', 'carbohydrates', 'fat'].every(k => nut[k + '_serving'] != null) ? '_serving' : '_100g';
-            if (nut['energy-kcal' + sfx] == null) { ping('Valeurs absentes : saisis-les'); return; }
-            const kcal = clampNum(nut['energy-kcal' + sfx], 0, 1500, 0);
+            if (!prod || data.status !== 1) { ping('Produit non trouve'); return; }
+            const kcal = clampNum(nut['energy-kcal_serving'] ?? nut['energy-kcal_100g'], 0, 1500, 0);
             setVisionResult({
               source: 'Open Food Facts',
               label: String(prod.product_name || digits).slice(0, 80),
               kcal,
-              p: clampNum(nut['proteins' + sfx], 0, 200, 0),
-              g: clampNum(nut['carbohydrates' + sfx], 0, 300, 0),
-              l: clampNum(nut['fat' + sfx], 0, 200, 0),
-              maxAdvice: sfx === '_serving' ? 'Valeurs par portion.' : 'Valeurs pour 100 g ou 100 ml.'
+              p: clampNum(nut.proteins_serving ?? nut.proteins_100g, 0, 200, 0),
+              g: clampNum(nut.carbohydrates_serving ?? nut.carbohydrates_100g, 0, 300, 0),
+              l: clampNum(nut.fat_serving ?? nut.fat_100g, 0, 200, 0),
+              maxAdvice: 'Donnees etiquette (verifie si la valeur est pour 100 ml/g ou par portion).'
             });
-            ping('Produit trouvé');
+            ping('Produit trouve');
             return;
           } catch {
             ping('Erreur code-barres');
@@ -562,14 +540,14 @@
           source: 'QR code',
           ...local,
           label: `QR : ${raw.slice(0, 70)}`,
-          maxAdvice: 'QR code lu (pas de base EAN). Vérifie l’étiquette si c’est une boisson.'
+          maxAdvice: 'QR code lu (pas de base EAN). Verifie l etiquette si c est une boisson.'
         });
         ping('QR code lu');
       };
 
       const startLiveScanner = async () => {
         if (!navigator.mediaDevices?.getUserMedia) {
-          ping('Caméra indisponible ici');
+          ping('Camera indisponible ici');
           return;
         }
         camCancelledRef.current = false;
@@ -588,12 +566,7 @@
               await videoRef.current.play().catch(() => {});
             }
             if (!('BarcodeDetector' in window)) {
-              try {
-                await new window.ZXingBrowser.BrowserMultiFormatReader().decodeFromStream(stream, videoRef.current, (res, err, controls) => {
-                  if (camCancelledRef.current || !streamRef.current) { controls.stop(); return; }
-                  if (res) { controls.stop(); const val = res.getText(); setBarcode(val); stopCamera(); lookupCode(val); }
-                });
-              } catch { ping('Scan auto indisponible : saisis le code'); }
+              ping('Scan auto non supporte : saisis le code');
               return;
             }
             try {
@@ -616,11 +589,11 @@
               };
               requestAnimationFrame(tick);
             } catch {
-              ping('Détecteur indisponible');
+              ping('Detecteur indisponible');
             }
           }, 120);
         } catch {
-          ping('Permission caméra refusée');
+          ping('Permission camera refusee');
         }
       };
 
@@ -648,13 +621,13 @@
                   l: clampNum(parsed.fat ?? parsed.l, 0, 300, local.l),
                   maxAdvice: String(parsed.advice || local.maxAdvice).slice(0, 200)
                 });
-                ping('Analyse terminée');
+                ping('Analyse terminee');
                 return;
               }
             }
           }
           setVisionResult({ source: navigator.onLine ? 'Base locale' : 'Hors ligne', ...local });
-          ping('Analyse locale prête');
+          ping('Analyse locale prete');
         } catch {
           setVisionResult({ source: 'Hors ligne', ...local });
           ping('Repli hors ligne');
@@ -684,10 +657,10 @@
                 <Logo />
                 <div className="min-w-0">
                   <div className="text-lg font-extrabold leading-none">NutriSnap</div>
-                  <div className="text-[11px] ns-muted truncate">IMC {plan.imc} • {plan.prog.label} • {plan.kcal} kcal</div>
+                  <div className="text-[11px] ns-muted truncate">IMC {plan.imc} · {plan.prog.label} · {plan.kcal} kcal</div>
                 </div>
               </div>
-              <button type="button" onClick={() => setSettingsOpen(true)} className="w-10 h-10 rounded-xl ns-soft flex items-center justify-center text-lg" aria-label={t.settings}>⚙️</button>
+              <button type="button" onClick={() => setSettingsOpen(true)} className="px-3 h-10 rounded-xl ns-soft flex items-center justify-center text-xs font-bold" aria-label={t.settings}>{t.settings}</button>
             </div>
           </header>
 
@@ -700,28 +673,28 @@
                   <h2 className="text-lg font-extrabold">Mini-IA Corps & Programme</h2>
                   <span className="px-3 py-1 rounded-full text-xs font-bold text-emerald-600" style={{ background: 'var(--accent-soft)' }}>IMC {plan.imc}</span>
                 </div>
-                {plan.restricted && (
+                {plan.imc < 18.5 && (
                   <div className="rounded-2xl ns-soft p-3 text-xs font-semibold">
-                    Dès 15 ans, tu peux suivre le sport et les recettes. Avant 18 ans ou avec un IMC sous 18,5, les régimes en déficit restent désactivés ; les chiffres sont indicatifs. Demande conseil à un médecin ou à un coach.
+                    Repere : IMC inferieur a 18,5. Un avis medical est conseille avant tout deficit calorique.
                   </div>
                 )}
                 <div className="grid grid-cols-2 gap-3 text-sm font-bold">
-                  <label>Âge<input type="number" min="15" value={body.age} onChange={e => setBody({ ...body, age: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl ns-input" /></label>
+                  <label>Age<input type="number" value={body.age} onChange={e => setBody({ ...body, age: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl ns-input" /></label>
                   <label>Sexe<select value={body.sex} onChange={e => setBody({ ...body, sex: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl ns-input"><option value="h">Homme</option><option value="f">Femme</option></select></label>
                   <label>Poids (kg)<input type="number" value={body.weightKg} onChange={e => setBody({ ...body, weightKg: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl ns-input" /></label>
                   <label>Taille (cm)<input type="number" value={body.heightCm} onChange={e => setBody({ ...body, heightCm: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl ns-input" /></label>
                 </div>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {PROGRAMS.map(p => (
-                    <button key={p.id} type="button" disabled={plan.restricted && p.kcalFactor < 1} onClick={() => setBody({ ...body, goalMode: p.id })} className={`rounded-2xl p-3.5 text-left text-sm font-bold ${plan.prog.id === p.id ? 'bg-emerald-600 text-white' : 'ns-soft'} disabled:opacity-40`}>
+                    <button key={p.id} type="button" onClick={() => setBody({ ...body, goalMode: p.id })} className={`rounded-2xl p-3.5 text-left text-sm font-bold ${body.goalMode === p.id ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>
                       {p.label}
                     </button>
                   ))}
                 </div>
                 <div className="rounded-2xl p-4 text-sm font-bold text-emerald-600" style={{ background: 'var(--accent-soft)' }}>
-                  {plan.kcal} kcal/j • P {plan.p}g • G {plan.g}g • L {plan.l}g
+                  {plan.kcal} kcal/j · P {plan.p}g · G {plan.g}g · L {plan.l}g
                 </div>
-                <button type="button" onClick={() => { setGoals({ calories: plan.kcal, protein: plan.p, carbs: plan.g, fat: plan.l }); setTab('journal'); ping('Objectifs appliqués !'); }} className="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-base font-bold">
+                <button type="button" onClick={() => { setGoals({ calories: plan.kcal, protein: plan.p, carbs: plan.g, fat: plan.l }); setTab('journal'); ping('Objectifs appliques !'); }} className="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-base font-bold">
                   Appliquer au journal
                 </button>
               </div>
@@ -730,39 +703,31 @@
             {tab === 'journal' && (
               <div className="space-y-3">
                 <div className="flex items-center justify-between ns-card rounded-2xl p-2.5">
-                  <button onClick={() => setDate(d => shiftDate(d, -1))} className="px-3 py-1.5 font-bold text-lg">‹</button>
+                  <button onClick={() => setDate(d => shiftDate(d, -1))} className="px-3 py-1.5 font-bold text-lg">&lt;</button>
                   <button onClick={() => setDate(todayKey())} className="text-base font-bold capitalize">{fmtDate(date)}</button>
-                  <button onClick={() => setDate(d => shiftDate(d, 1))} className="px-3 py-1.5 font-bold text-lg">›</button>
+                  <button onClick={() => setDate(d => shiftDate(d, 1))} className="px-3 py-1.5 font-bold text-lg">&gt;</button>
                 </div>
                 <div className="ns-card rounded-3xl p-5 space-y-3">
-                  <div className="text-2xl font-extrabold">{totals.kcal} <span className="text-base ns-muted">/ {plan.restricted ? Math.max(goals.calories, plan.kcal) : goals.calories} kcal</span></div>
+                  <div className="text-2xl font-extrabold">{totals.kcal} <span className="text-base ns-muted">/ {goals.calories} kcal</span></div>
                   <div className="grid grid-cols-3 gap-2 text-sm">
-                    <div className="ns-soft rounded-2xl p-3">P: <b>{totals.p}/{goals.protein}g</b></div>
-                    <div className="ns-soft rounded-2xl p-3">G: <b>{totals.g}/{goals.carbs}g</b></div>
-                    <div className="ns-soft rounded-2xl p-3">L: <b>{totals.l}/{goals.fat}g</b></div>
+                    <div className="ns-soft rounded-2xl p-3">P: <b>{totals.p}g</b></div>
+                    <div className="ns-soft rounded-2xl p-3">G: <b>{totals.g}g</b></div>
+                    <div className="ns-soft rounded-2xl p-3">L: <b>{totals.l}g</b></div>
                   </div>
                 </div>
                 {dayMeals.map(m => (
-                  <div key={m.id} className="ns-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div key={m.id} className="ns-card rounded-2xl p-4 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       {m.img && <img src={safeImgSrc(m.img, 'PLAT')} onError={e => { e.currentTarget.src = fallbackImg('PLAT'); }} alt="" className="w-16 h-12 rounded-xl object-cover shrink-0" />}
                       <div className="min-w-0">
                         <div className="text-base font-bold truncate">{m.name}</div>
-                        <div className="text-xs ns-muted">P {m.p}g • G {m.g}g • L {m.l}g</div>
+                        <div className="text-xs ns-muted">P {m.p}g · G {m.g}g · L {m.l}g</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-base font-extrabold text-emerald-600">{m.kcal} kcal</span>
-                      <button onClick={() => setEditId(editId === m.id ? null : m.id)} className="text-lg ns-muted" aria-label="Modifier">✎</button>
-                      <button onClick={() => setMeals(prev => prev.filter(x => x.id !== m.id))} className="text-xl ns-muted">×</button>
+                      <button onClick={() => setMeals(prev => prev.filter(x => x.id !== m.id))} className="text-xl ns-muted">x</button>
                     </div>
-                    {editId === m.id && (
-                      <div className="w-full grid grid-cols-4 gap-2 text-xs">
-                        {[['kcal', 'kcal'], ['p', 'P'], ['g', 'G'], ['l', 'L']].map(([k, label]) => (
-                          <label key={k}>{label}<input type="number" min="0" value={m[k]} onChange={e => setMeals(prev => prev.map(x => x.id === m.id ? { ...x, [k]: Math.max(0, Number(e.target.value)) } : x))} className="w-full px-2 py-1 rounded-lg ns-input" /></label>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>
@@ -797,8 +762,8 @@
                       <img src={safeImgSrc(r.img, r.region)} onError={e => { e.currentTarget.src = fallbackImg(r.region); }} alt={r.name} className="w-24 h-20 rounded-2xl object-cover shrink-0" />
                       <div className="min-w-0 flex-1">
                         <div className="text-base font-extrabold leading-snug">{r.name}</div>
-                        <div className="text-xs font-semibold text-emerald-600">{r.region} • {r.time}</div>
-                        <div className="text-sm ns-muted mt-0.5"><b>{r.kcal} kcal</b> • P {r.p}g • G {r.g}g • L {r.l}g</div>
+                        <div className="text-xs font-semibold text-emerald-600">{r.region} · {r.time}</div>
+                        <div className="text-sm ns-muted mt-0.5"><b>{r.kcal} kcal</b> · P {r.p}g · G {r.g}g · L {r.l}g</div>
                       </div>
                     </div>
                   ))}
@@ -819,7 +784,7 @@
                         <img src={safeImgSrc(d.img, 'DRINK')} onError={e => { e.currentTarget.src = fallbackImg('DRINK'); }} alt={d.name} className="w-20 h-16 rounded-xl object-cover shrink-0" />
                         <div className="min-w-0 flex-1">
                           <div className="text-base font-extrabold leading-snug">{d.name}</div>
-                          <div className="text-xs ns-muted">{d.region} • {d.kcal} kcal</div>
+                          <div className="text-xs ns-muted">{d.region} · {d.kcal} kcal</div>
                         </div>
                       </div>
                     ))}
@@ -833,7 +798,7 @@
                 <div className="ns-card rounded-3xl p-4 flex items-center justify-between">
                   <div>
                     <h2 className="text-lg font-extrabold">{t.sport} ({EXERCISES_CATALOG.length})</h2>
-                    <p className="text-sm ns-muted">{doneIds.length}/{EXERCISES_CATALOG.length} validés</p>
+                    <p className="text-sm ns-muted">{doneIds.length}/{EXERCISES_CATALOG.length} valides</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {restLeft > 0 && <span className="px-3 py-1 rounded-xl text-emerald-600 text-sm font-extrabold" style={{ background: 'var(--accent-soft)' }}>{restLeft}s</span>}
@@ -846,11 +811,11 @@
                     <div key={ex.id} onClick={() => setPickedExercise(ex)} className="cursor-pointer ns-card rounded-3xl p-4 flex items-center justify-between gap-3">
                       <div>
                         <div className="text-lg font-extrabold">{ex.name}</div>
-                        <div className="text-sm text-emerald-600 font-semibold">{ex.level === 'debutant' ? 'Débutant' : 'Intermédiaire'} • {ex.sets} • {ex.variants.length} variantes</div>
+                        <div className="text-sm text-emerald-600 font-semibold">{ex.sets} · {ex.variants.length} variantes</div>
                         <div className="text-sm ns-muted">{ex.cue}</div>
                       </div>
                       <button type="button" onClick={e => { e.stopPropagation(); toggleDone(ex.id); }} className={`px-3.5 py-2 rounded-xl text-sm font-bold ${ok ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>
-                        {ok ? 'Fait ✓' : 'Valider'}
+                        {ok ? 'Fait' : 'Valider'}
                       </button>
                     </div>
                   );
@@ -882,18 +847,7 @@
                   {scanImg ? <img src={safeImgSrc(scanImg, 'SCAN')} alt="" className="max-h-56 mx-auto rounded-xl object-cover" /> : 'Choisir ou prendre une photo'}
                   <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => {
                     const f = e.target.files?.[0]; if (!f) return;
-                    const r = new FileReader(); r.onload = () => {
-                      const im = new Image();
-                      im.onload = () => {
-                        const k = Math.min(1, 640 / Math.max(im.width, im.height));
-                        const c = document.createElement('canvas');
-                        c.width = im.width * k; c.height = im.height * k;
-                        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-                        setScanImg(c.toDataURL('image/jpeg', 0.7)); setVisionResult(null);
-                      };
-                      im.onerror = () => ping('Format photo non lisible');
-                      im.src = r.result;
-                    }; r.readAsDataURL(f);
+                    const r = new FileReader(); r.onload = () => { setScanImg(r.result); setVisionResult(null); }; r.readAsDataURL(f);
                   }} />
                 </div>
                 <input value={scanNote} onChange={e => { setScanNote(e.target.value); setVisionResult(null); }} placeholder="Ex. coca, soda, mataba, pilaou..." className="w-full px-4 py-3 rounded-xl ns-input text-base" />
@@ -902,15 +856,10 @@
                 </button>
                 <div className="rounded-2xl ns-soft p-4 space-y-1.5 text-sm">
                   <div className="flex justify-between font-bold"><b>{scanBase.label}</b><span>{scanKcal} kcal</span></div>
-                  <div className="text-xs ns-muted">P {scanP}g • G {scanG}g • L {scanL}g</div>
-                  <div className="text-xs font-semibold pt-1">Repère : {scanBase.maxAdvice}</div>
-                  <div className="grid grid-cols-4 gap-2 text-xs pt-2">
-                    {[['kcal', 'kcal'], ['p', 'P'], ['g', 'G'], ['l', 'L']].map(([k, label]) => (
-                      <label key={k}>{label}<input type="number" min="0" value={scanBase[k] || ''} onChange={e => setVisionResult({ ...scanBase, [k]: e.target.value, unknown: false, source: 'Saisie manuelle' })} className="w-full px-2 py-1 rounded-lg ns-input" /></label>
-                    ))}
-                  </div>
+                  <div className="text-xs ns-muted">P {scanP}g · G {scanG}g · L {scanL}g</div>
+                  <div className="text-xs font-semibold pt-1">Repere : {scanBase.maxAdvice}</div>
                 </div>
-                <button type="button" onClick={() => { addMeal({ name: scanNote.trim() || scanBase.label, kcal: scanKcal, p: scanP, g: scanG, l: scanL, img: scanImg }); setScanImg(null); setScanNote(''); setBarcode(''); setVisionResult(null); }} disabled={Boolean(scanBase.unknown)} className="disabled:opacity-40 w-full py-3.5 rounded-2xl bg-slate-900 text-white text-base font-bold">
+                <button type="button" onClick={() => { addMeal({ name: scanNote.trim() || scanBase.label, kcal: scanKcal, p: scanP, g: scanG, l: scanL, img: scanImg }); setScanImg(null); setScanNote(''); setBarcode(''); setVisionResult(null); }} className="w-full py-3.5 rounded-2xl bg-slate-900 text-white text-base font-bold">
                   {t.addJournal}
                 </button>
               </div>
@@ -921,8 +870,8 @@
             <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3">
               <div className="ns-card w-full max-w-md rounded-3xl p-5 space-y-4">
                 <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-extrabold">⚙️ {t.settings}</h3>
-                  <button onClick={saveSettings} className="text-2xl">×</button>
+                  <h3 className="text-lg font-extrabold">{t.settings}</h3>
+                  <button onClick={saveSettings} className="text-2xl">x</button>
                 </div>
                 <div className="space-y-2">
                   <div className="text-sm font-bold">{t.theme}</div>
@@ -936,12 +885,12 @@
                   <div className="text-sm font-bold">{t.lang}</div>
                   <div className="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto">
                     {LANGS.map(l => (
-                      <button key={l.code} type="button" disabled={!I18N[l.code]} onClick={() => setLang(l.code)} className={`py-2 px-3 rounded-xl text-sm font-bold text-left disabled:opacity-40 ${lang === l.code ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>{l.label}</button>
+                      <button key={l.code} type="button" onClick={() => setLang(l.code)} className={`py-2 px-3 rounded-xl text-sm font-bold text-left ${lang === l.code ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>{l.label}</button>
                     ))}
                   </div>
                 </div>
                 <div className="space-y-1.5">
-                  <div className="text-xs font-bold ns-muted">URL Proxy Vision HTTPS (sans clé côté client)</div>
+                  <div className="text-xs font-bold ns-muted">URL Proxy Vision HTTPS (sans cle cote client)</div>
                   <input value={visionEndpoint} onChange={e => setVisionEndpoint(e.target.value)} placeholder="https://ton-worker.workers.dev/scan" className="w-full px-3 py-2 rounded-xl ns-input text-xs" />
                 </div>
                 <button onClick={saveSettings} className="w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-bold">{t.close}</button>
@@ -955,15 +904,15 @@
                 <div className="flex justify-between items-start gap-2">
                   <div>
                     <h3 className="text-lg font-extrabold">{pickedRecipe.name}</h3>
-                    <div className="text-sm text-emerald-600 font-semibold">{pickedRecipe.region} • {pickedRecipe.altNames}</div>
+                    <div className="text-sm text-emerald-600 font-semibold">{pickedRecipe.region} · {pickedRecipe.altNames}</div>
                   </div>
-                  <button onClick={() => setPickedRecipe(null)} className="text-2xl">×</button>
+                  <button onClick={() => setPickedRecipe(null)} className="text-2xl">x</button>
                 </div>
                 <img src={safeImgSrc(pickedRecipe.img, pickedRecipe.region)} onError={e => { e.currentTarget.src = fallbackImg(pickedRecipe.region); }} alt={pickedRecipe.name} className="w-full h-44 rounded-2xl object-cover" />
                 <div className="grid grid-cols-4 gap-2">
                   {[0.5, 1, 1.5, 2].map(x => <button key={x} onClick={() => setMult(x)} className={`py-2 rounded-xl text-sm font-bold ${mult === x ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>{x}x</button>)}
                 </div>
-                {pickedRecipe.proteinOptions && <div className="rounded-2xl ns-soft p-3 text-sm"><b>Protéines :</b> {pickedRecipe.proteinOptions}</div>}
+                {pickedRecipe.proteinOptions && <div className="rounded-2xl ns-soft p-3 text-sm"><b>Proteines :</b> {pickedRecipe.proteinOptions}</div>}
                 {pickedRecipe.bonus && <div className="rounded-2xl p-3 text-sm text-emerald-600 font-semibold" style={{ background: 'var(--accent-soft)' }}><b>Bonus :</b> {pickedRecipe.bonus}</div>}
                 <ul className="text-base space-y-1">
                   {pickedRecipe.items.map((it, i) => <li key={i} className="flex justify-between"><span>{it.name}</span><b>{Math.round(it.amt * mult)} {it.unit}</b></li>)}
@@ -984,14 +933,14 @@
                 <div className="flex justify-between items-start gap-2">
                   <div>
                     <h3 className="text-lg font-extrabold">{pickedDrink.name}</h3>
-                    <div className="text-sm text-emerald-600 font-semibold">{pickedDrink.region} • {pickedDrink.kcal} kcal</div>
+                    <div className="text-sm text-emerald-600 font-semibold">{pickedDrink.region} · {pickedDrink.kcal} kcal</div>
                   </div>
-                  <button onClick={() => setPickedDrink(null)} className="text-2xl">×</button>
+                  <button onClick={() => setPickedDrink(null)} className="text-2xl">x</button>
                 </div>
                 <img src={safeImgSrc(pickedDrink.img, 'DRINK')} onError={e => { e.currentTarget.src = fallbackImg('DRINK'); }} alt={pickedDrink.name} className="w-full h-44 rounded-2xl object-cover" />
-                <div className="text-base font-bold">Ingrédients</div>
+                <div className="text-base font-bold">Ingredients</div>
                 <ul className="text-base list-disc list-inside space-y-1">{pickedDrink.ingredients.map((ing, i) => <li key={i}>{ing}</li>)}</ul>
-                <div className="text-base font-bold">Préparation</div>
+                <div className="text-base font-bold">Preparation</div>
                 <ol className="text-base list-decimal list-inside space-y-1.5 ns-muted">{pickedDrink.prep.map((step, i) => <li key={i}>{step}</li>)}</ol>
                 <button onClick={() => { addMeal({ name: pickedDrink.name, kcal: pickedDrink.kcal, p: pickedDrink.p, g: pickedDrink.g, l: pickedDrink.l, img: pickedDrink.img }); setPickedDrink(null); }} className="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-base font-bold">
                   {t.addJournal} ({pickedDrink.kcal} kcal)
@@ -1008,7 +957,7 @@
                     <h3 className="text-lg font-extrabold">{pickedExercise.name} — Variantes</h3>
                     <p className="text-sm ns-muted">{pickedExercise.cue}</p>
                   </div>
-                  <button onClick={() => setPickedExercise(null)} className="text-2xl">×</button>
+                  <button onClick={() => setPickedExercise(null)} className="text-2xl">x</button>
                 </div>
                 <div className="space-y-2 max-h-72 overflow-y-auto">
                   {pickedExercise.variants.map((v, i) => (
@@ -1022,7 +971,7 @@
                   ))}
                 </div>
                 <div className="flex gap-2">
-                  <button onClick={() => { setRestLeft(pickedExercise.rest || 60); ping('Chrono lancé'); }} className="flex-1 py-3 rounded-xl ns-soft text-sm font-bold">{t.rest} {pickedExercise.rest}s</button>
+                  <button onClick={() => { setRestLeft(pickedExercise.rest || 60); ping('Chrono lance'); }} className="flex-1 py-3 rounded-xl ns-soft text-sm font-bold">{t.rest} {pickedExercise.rest}s</button>
                   <button onClick={() => { toggleDone(pickedExercise.id); setPickedExercise(null); }} className="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Valider</button>
                 </div>
               </div>
@@ -1042,6 +991,5 @@
 
     ReactDOM.createRoot(document.getElementById('root')).render(<App />);
   </script>
-<script>if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
