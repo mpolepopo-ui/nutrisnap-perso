@@ -31,13 +31,26 @@
     </svg>`;
     const NUTRISNAP_LOGO_DATA_URI = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(NUTRISNAP_LOGO_SVG)}`;
 
+    const makeDishSvg = (accent, badge) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="${accent}"/>
+        </linearGradient></defs>
+        <rect width="160" height="100" rx="16" fill="url(#g)"/>
+        <circle cx="80" cy="52" r="30" fill="#1e293b" stroke="#f8fafc" stroke-opacity="0.25" stroke-width="3"/>
+        <circle cx="80" cy="52" r="20" fill="${accent}" fill-opacity="0.65"/>
+        <text x="80" y="88" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="11" font-weight="700">${badge}</text>
+      </svg>`
+    )}`;
+
     const KEYS = {
       THEME: 'ns_v3_theme',
       BODY: 'ns_v3_body',
       GOALS: 'ns_v3_goals',
       MEALS: 'ns_v3_meals',
       WORKOUTS: 'ns_v3_workouts',
-      VISION_ENDPOINT: 'ns_v3_vision_endpoint'
+      VISION_ENDPOINT: 'ns_v3_vision_endpoint',
+      VISION_TOKEN: 'ns_v3_vision_token'
     };
 
     const DEFAULT_BODY = { sex: 'h', age: 25, weightKg: 72, heightCm: 175, goalMode: 'maintain', level: 'debutant' };
@@ -52,43 +65,147 @@
     ];
 
     const WORLD_FOOD_DB = [
+      { keys: ['mataba', 'feuilles de manioc', 'coco mataba'], label: 'Mataba (Mayotte / Comores)', kcal: 560, p: 24, g: 52, l: 28 },
+      { keys: ['pilaou', 'pilao', 'riz epice', 'riz épicé'], label: 'Pilaou (Mayotte / Comores)', kcal: 620, p: 33, g: 76, l: 20 },
+      { keys: ['maillot', 'maï', 'mais', 'maïs', 'brochette'], label: 'Maï / grillade (Océan Indien)', kcal: 490, p: 31, g: 56, l: 15 },
       { keys: ['riz', 'thon', 'poulet', 'poisson', 'saumon', 'cabillaud'], label: 'Bol riz + protéine', kcal: 540, p: 36, g: 62, l: 14 },
       { keys: ['oeuf', 'œuf', 'omelette', 'pain', 'toast'], label: 'Œufs + pain', kcal: 390, p: 23, g: 35, l: 16 },
       { keys: ['lentille', 'haricot', 'pois chiche', 'dal', 'coco'], label: 'Légumineuses en sauce', kcal: 460, p: 24, g: 58, l: 13 },
       { keys: ['pate', 'pâtes', 'spaghetti', 'macaroni', 'bolognaise'], label: 'Pâtes & sauce', kcal: 610, p: 26, g: 82, l: 17 },
-      { keys: ['burger', 'frites', 'fast', 'pizza', 'tacos', 'kebab'], label: 'Plat street-food / fast-food', kcal: 780, p: 32, g: 78, l: 36 },
-      { keys: ['sushi', 'maki', 'poke', 'ramen', 'nouilles', 'wok'], label: 'Cuisine asiatique (bol/nouilles)', kcal: 590, p: 27, g: 74, l: 18 },
-      { keys: ['couscous', 'tajine', 'paella', 'curry', 'maf', 'yassa', 'thieb', 'ri sol'], label: 'Plat mijoté du monde', kcal: 650, p: 34, g: 72, l: 23 },
-      { keys: ['salade', 'avocat', 'quinoa', 'bol healthy'], label: 'Salade composée / bol healthy', kcal: 410, p: 22, g: 38, l: 18 },
+      { keys: ['burger', 'frites', 'fast', 'pizza', 'tacos', 'kebab'], label: 'Street-food / fast-food', kcal: 780, p: 32, g: 78, l: 36 },
+      { keys: ['sushi', 'maki', 'poke', 'ramen', 'nouilles', 'wok'], label: 'Cuisine asiatique', kcal: 590, p: 27, g: 74, l: 18 },
+      { keys: ['couscous', 'tajine', 'paella', 'curry', 'mafe', 'yassa', 'thieb'], label: 'Plat mijoté du monde', kcal: 650, p: 34, g: 72, l: 23 },
       { keys: ['banane', 'mangue', 'yaourt', 'fruit', 'avoine', 'granola'], label: 'Collation fruits / avoine', kcal: 290, p: 11, g: 45, l: 7 }
     ];
 
     const RECIPES = [
-      { id: 1, name: 'Bol thon, riz & citron vert', region: 'Monde', goals: ['loss', 'cut', 'maintain', 'bulk'], time: '10 min', pantry: true, kcal: 470, p: 34, g: 58, l: 9, items: [{ name: 'Riz cuit', amt: 180, unit: 'g' }, { name: 'Thon au naturel', amt: 110, unit: 'g' }], prep: ['Rince et égoutte le thon.', 'Mélange avec le riz chaud et le citron vert.'] },
-      { id: 2, name: 'Œufs brouillés & pain complet', region: 'Europe', goals: ['cut', 'maintain', 'bulk'], time: '8 min', pantry: false, kcal: 360, p: 22, g: 32, l: 15, items: [{ name: 'Œufs', amt: 3, unit: 'pièces' }, { name: 'Pain complet', amt: 70, unit: 'g' }], prep: ['Bats les œufs, cuis à feu doux.', 'Sers avec le pain grillé.'] },
-      { id: 3, name: 'Lentilles corail & coco léger', region: 'Océan Indien / Asie', goals: ['loss', 'maintain', 'bulk'], time: '20 min', pantry: true, kcal: 430, p: 24, g: 56, l: 11, items: [{ name: 'Lentilles sèches', amt: 90, unit: 'g' }, { name: 'Lait de coco léger', amt: 80, unit: 'ml' }], prep: ['Rince et cuis 15 min.', 'Ajoute le lait de coco léger et épices.'] },
-      { id: 4, name: 'Mangue, banane & yaourt', region: 'Tropical', goals: ['loss', 'maintain', 'bulk'], time: '3 min', pantry: false, kcal: 240, p: 10, g: 42, l: 4, items: [{ name: 'Yaourt nature', amt: 150, unit: 'g' }, { name: 'Mangue ou banane', amt: 120, unit: 'g' }], prep: ['Coupe les fruits et pose sur le yaourt.'] },
-      { id: 5, name: 'Poulet grillé, patate douce & brocoli', region: 'Fitness', goals: ['loss', 'cut', 'maintain'], time: '22 min', pantry: false, kcal: 510, p: 44, g: 54, l: 11, items: [{ name: 'Blanc de poulet', amt: 160, unit: 'g' }, { name: 'Patate douce', amt: 180, unit: 'g' }], prep: ['Grille le poulet assaisonné.', 'Accompagne de patate douce et brocoli vapeur.'] },
-      { id: 6, name: 'Poke bowl saumon / avocat', region: 'Pacifique', goals: ['maintain', 'bulk'], time: '12 min', pantry: false, kcal: 620, p: 35, g: 64, l: 23, items: [{ name: 'Riz vinaigré', amt: 180, unit: 'g' }, { name: 'Saumon', amt: 120, unit: 'g' }, { name: 'Avocat', amt: 60, unit: 'g' }], prep: ['Assemble riz, dés de saumon, avocat et concombre.'] },
-      { id: 7, name: 'Couscous pois chiches & poulet', region: 'Maghreb', goals: ['maintain', 'bulk'], time: '25 min', pantry: true, kcal: 640, p: 39, g: 76, l: 18, items: [{ name: 'Semoule cuite', amt: 200, unit: 'g' }, { name: 'Poulet + pois chiches', amt: 170, unit: 'g' }], prep: ['Hydrate la semoule.', 'Sers avec le bouillon et légumes.'] },
-      { id: 8, name: 'Ramen œuf mollet & légumes', region: 'Japon', goals: ['maintain', 'bulk'], time: '15 min', pantry: true, kcal: 580, p: 25, g: 72, l: 19, items: [{ name: 'Nouilles', amt: 140, unit: 'g' }, { name: 'Œufs', amt: 2, unit: 'pièces' }], prep: ['Fais frémir le bouillon, cuis nouilles et œuf mollet.'] },
-      { id: 9, name: 'Chili sin carne haricots rouges', region: 'Mexique', goals: ['loss', 'maintain', 'bulk'], time: '22 min', pantry: true, kcal: 490, p: 26, g: 68, l: 10, items: [{ name: 'Haricots rouges', amt: 180, unit: 'g' }, { name: 'Tomates concassées', amt: 150, unit: 'g' }], prep: ['Mijote haricots, tomates, cumin et paprika.'] },
-      { id: 10, name: 'Bowl avoine, beurre de cacahuète & banane', region: 'Prise de masse', goals: ['bulk'], time: '5 min', pantry: true, kcal: 690, p: 22, g: 82, l: 29, items: [{ name: 'Flocons d’avoine', amt: 100, unit: 'g' }, { name: 'Beurre de cacahuète', amt: 25, unit: 'g' }], prep: ['Cuis l’avoine au lait, ajoute banane et cacahuète.'] }
+      {
+        id: 101, name: 'Mataba au lait de coco & poisson/viande', region: 'Mayotte / Comores', goals: ['maintain', 'bulk'], time: '45 min', pantry: true,
+        img: makeDishSvg('#059669', 'MATABA'), kcal: 560, p: 24, g: 52, l: 28,
+        items: [{ name: 'Feuilles de manioc pilées', amt: 200, unit: 'g' }, { name: 'Lait de coco', amt: 120, unit: 'ml' }, { name: 'Viande ou poisson fumé', amt: 90, unit: 'g' }],
+        prep: ['Fais mijoter les feuilles de manioc avec ail et oignon.', 'Ajoute le lait de coco et la protéine jusqu’à texture fondante.']
+      },
+      {
+        id: 102, name: 'Pilaou poulet & épices douces', region: 'Mayotte / Comores', goals: ['loss', 'cut', 'maintain', 'bulk'], time: '35 min', pantry: true,
+        img: makeDishSvg('#d97706', 'PILAOU'), kcal: 620, p: 33, g: 76, l: 20,
+        items: [{ name: 'Riz', amt: 180, unit: 'g' }, { name: 'Poulet', amt: 140, unit: 'g' }, { name: 'Épices (cardamome, cannelle, cumin)', amt: 8, unit: 'g' }],
+        prep: ['Fais revenir oignons, épices et morceaux de poulet.', 'Ajoute le riz et le bouillon, couvre jusqu’à absorption.']
+      },
+      {
+        id: 103, name: 'Brochettes & maïs grillé (Maï)', region: 'Mayotte / Comores', goals: ['cut', 'maintain', 'bulk'], time: '20 min', pantry: false,
+        img: makeDishSvg('#ea580c', 'MAÏ'), kcal: 490, p: 31, g: 56, l: 15,
+        items: [{ name: 'Viande ou poisson mariné', amt: 140, unit: 'g' }, { name: 'Épi de maïs / riz', amt: 160, unit: 'g' }],
+        prep: ['Marine la viande au citron, ail et piment doux.', 'Grille à la poêle ou braise avec le maïs.']
+      },
+      {
+        id: 1, name: 'Bol thon, riz & citron vert', region: 'Monde', goals: ['loss', 'cut', 'maintain', 'bulk'], time: '10 min', pantry: true,
+        img: makeDishSvg('#10b981', 'RIZ THON'), kcal: 470, p: 34, g: 58, l: 9,
+        items: [{ name: 'Riz cuit', amt: 180, unit: 'g' }, { name: 'Thon au naturel', amt: 110, unit: 'g' }],
+        prep: ['Rince et égoutte le thon.', 'Mélange avec le riz chaud et le citron vert.']
+      },
+      {
+        id: 2, name: 'Œufs brouillés & pain complet', region: 'Europe', goals: ['cut', 'maintain', 'bulk'], time: '8 min', pantry: false,
+        img: makeDishSvg('#eab308', 'OEUFS'), kcal: 360, p: 22, g: 32, l: 15,
+        items: [{ name: 'Œufs', amt: 3, unit: 'pièces' }, { name: 'Pain complet', amt: 70, unit: 'g' }],
+        prep: ['Bats les œufs, cuis à feu doux.', 'Sers avec le pain grillé.']
+      },
+      {
+        id: 3, name: 'Lentilles corail & coco léger', region: 'Océan Indien / Asie', goals: ['loss', 'maintain', 'bulk'], time: '20 min', pantry: true,
+        img: makeDishSvg('#ca8a04', 'LENTILLES'), kcal: 430, p: 24, g: 56, l: 11,
+        items: [{ name: 'Lentilles sèches', amt: 90, unit: 'g' }, { name: 'Lait de coco léger', amt: 80, unit: 'ml' }],
+        prep: ['Rince et cuis 15 min.', 'Ajoute le lait de coco léger et épices.']
+      },
+      {
+        id: 5, name: 'Poulet grillé, patate douce & brocoli', region: 'Fitness', goals: ['loss', 'cut', 'maintain'], time: '22 min', pantry: false,
+        img: makeDishSvg('#16a34a', 'FIT BOWL'), kcal: 510, p: 44, g: 54, l: 11,
+        items: [{ name: 'Blanc de poulet', amt: 160, unit: 'g' }, { name: 'Patate douce', amt: 180, unit: 'g' }],
+        prep: ['Grille le poulet assaisonné.', 'Accompagne de patate douce et brocoli vapeur.']
+      },
+      {
+        id: 6, name: 'Poke bowl saumon / avocat', region: 'Pacifique', goals: ['maintain', 'bulk'], time: '12 min', pantry: false,
+        img: makeDishSvg('#0d9488', 'POKE'), kcal: 620, p: 35, g: 64, l: 23,
+        items: [{ name: 'Riz vinaigré', amt: 180, unit: 'g' }, { name: 'Saumon', amt: 120, unit: 'g' }],
+        prep: ['Assemble riz, dés de saumon, avocat et concombre.']
+      },
+      {
+        id: 7, name: 'Couscous pois chiches & poulet', region: 'Maghreb', goals: ['maintain', 'bulk'], time: '25 min', pantry: true,
+        img: makeDishSvg('#b45309', 'COUSCOUS'), kcal: 640, p: 39, g: 76, l: 18,
+        items: [{ name: 'Semoule cuite', amt: 200, unit: 'g' }, { name: 'Poulet + pois chiches', amt: 170, unit: 'g' }],
+        prep: ['Hydrate la semoule.', 'Sers avec le bouillon et légumes.']
+      },
+      {
+        id: 8, name: 'Ramen œuf mollet & légumes', region: 'Japon', goals: ['maintain', 'bulk'], time: '15 min', pantry: true,
+        img: makeDishSvg('#dc2626', 'RAMEN'), kcal: 580, p: 25, g: 72, l: 19,
+        items: [{ name: 'Nouilles', amt: 140, unit: 'g' }, { name: 'Œufs', amt: 2, unit: 'pièces' }],
+        prep: ['Fais frémir le bouillon, cuis nouilles et œuf mollet.']
+      }
     ];
 
     const EXERCISES_CATALOG = [
-      { id: 'push', name: 'Pompes (ou genoux)', goal: 'muscle', level: 'debutant', sets: '3–4 x 8–12', rest: 60, cue: 'Corps gainé, descente contrôlée.' },
-      { id: 'squat', name: 'Squats au poids du corps', goal: 'loss', level: 'debutant', sets: '4 x 15–20', rest: 60, cue: 'Talons au sol, dos droit.' },
-      { id: 'plank', name: 'Gainage frontal', goal: 'cut', level: 'debutant', sets: '3 x 30–45 s', rest: 45, cue: 'Bassin aligné, respiration calme.' },
-      { id: 'dips', name: 'Dips sur chaise solide', goal: 'muscle', level: 'intermediaire', sets: '3 x 10–15', rest: 60, cue: 'Coudes vers l’arrière, épaules basses.' },
-      { id: 'lunge', name: 'Fentes alternées', goal: 'loss', level: 'debutant', sets: '3 x 10 / jambe', rest: 60, cue: 'Genou avant stable.' },
-      { id: 'pike', name: 'Pompes Pike (épaules)', goal: 'muscle', level: 'intermediaire', sets: '3 x 6–12', rest: 75, cue: 'Fesses hautes, tête entre les bras.' },
-      { id: 'burpee', name: 'Burpees doux / sans saut', goal: 'loss', level: 'intermediaire', sets: '4 x 30 s', rest: 45, cue: 'Rythme régulier, réception souple.' },
-      { id: 'jumping_jack', name: 'Jumping jacks', goal: 'loss', level: 'debutant', sets: '4 x 40 s', rest: 30, cue: 'Épaules détendues.' },
-      { id: 'glute_bridge', name: 'Pont fessier (hip thrust sol)', goal: 'bulk', level: 'debutant', sets: '4 x 15', rest: 45, cue: 'Serre les fessiers 1 s en haut.' },
-      { id: 'diamond_push', name: 'Pompes diamant / serrées', goal: 'muscle', level: 'intermediaire', sets: '3 x 6–10', rest: 75, cue: 'Triceps engagés.' },
-      { id: 'mountain_climber', name: 'Mountain climbers', goal: 'cut', level: 'intermediaire', sets: '4 x 35 s', rest: 40, cue: 'Garder les épaules au-dessus des poignets.' },
-      { id: 'superman', name: 'Superman / extensions dos', goal: 'bulk', level: 'debutant', sets: '3 x 12–15', rest: 45, cue: 'Mouvement lent et contrôlé.' }
+      {
+        id: 'push', name: 'Pompes', goal: 'muscle', level: 'debutant', sets: '3–4 x 8–15', rest: 60,
+        cue: 'Corps gainé, descente contrôlée.',
+        variants: [
+          { name: 'Pompes sur genoux / inclinées', focus: 'Apprentissage & volume', reps: '3 x 10–15' },
+          { name: 'Pompes classiques', focus: 'Pectoraux / triceps / gainage', reps: '4 x 8–15' },
+          { name: 'Pompes diamant', focus: 'Triceps & milieu pecs', reps: '3 x 6–12' },
+          { name: 'Pompes écartées (larges)', focus: 'Faisceau externe pectoraux', reps: '3 x 8–14' },
+          { name: 'Pompes déclinées (pieds hauts)', focus: 'Haut des pectoraux & épaules', reps: '3 x 6–12' }
+        ]
+      },
+      {
+        id: 'squat', name: 'Squats', goal: 'loss', level: 'debutant', sets: '4 x 15–20', rest: 60,
+        cue: 'Talons au sol, dos droit.',
+        variants: [
+          { name: 'Squat au poids du corps', focus: 'Base jambes / fessiers', reps: '4 x 15–20' },
+          { name: 'Squat pause (2 s en bas)', focus: 'Contrôle & quadriceps', reps: '3 x 10–12' },
+          { name: 'Squat sauté', focus: 'Cardio & explosivité', reps: '3 x 10–12' },
+          { name: 'Squat sumo', focus: 'Adducteurs & fessiers', reps: '3 x 15' }
+        ]
+      },
+      {
+        id: 'plank', name: 'Gainage', goal: 'cut', level: 'debutant', sets: '3 x 30–60 s', rest: 45,
+        cue: 'Bassin aligné, respiration calme.',
+        variants: [
+          { name: 'Planche avant-bras', focus: 'Sangle abdominale globale', reps: '3 x 30–60 s' },
+          { name: 'Planche latérale', focus: 'Obliques', reps: '3 x 25–40 s / côté' },
+          { name: 'Planche shoulder taps', focus: 'Anti-rotation', reps: '3 x 16–20 touchers' }
+        ]
+      },
+      {
+        id: 'dips', name: 'Dips', goal: 'muscle', level: 'intermediaire', sets: '3 x 10–15', rest: 60,
+        cue: 'Coudes vers l’arrière, épaules basses.',
+        variants: [
+          { name: 'Dips genoux pliés (chaise)', focus: 'Accessible', reps: '3 x 10–15' },
+          { name: 'Dips jambes tendues', focus: 'Triceps intense', reps: '3 x 8–12' }
+        ]
+      },
+      {
+        id: 'lunge', name: 'Fentes', goal: 'loss', level: 'debutant', sets: '3 x 10 / jambe', rest: 60,
+        cue: 'Genou avant stable.',
+        variants: [
+          { name: 'Fentes alternées avant', focus: 'Équilibre & cuisses', reps: '3 x 10 / jambe' },
+          { name: 'Fentes arrière', focus: 'Plus doux pour le genou', reps: '3 x 10 / jambe' },
+          { name: 'Fentes bulgares (pied surélevé)', focus: 'Unilatéral avancé', reps: '3 x 8 / jambe' }
+        ]
+      },
+      {
+        id: 'pike', name: 'Pompes Pike', goal: 'muscle', level: 'intermediaire', sets: '3 x 6–12', rest: 75,
+        cue: 'Fesses hautes, tête entre les bras.',
+        variants: [
+          { name: 'Pike classique', focus: 'Épaules (deltoïdes)', reps: '3 x 6–12' },
+          { name: 'Pike pieds surélevés', focus: 'Prépa HSPU', reps: '3 x 5–8' }
+        ]
+      },
+      {
+        id: 'cardio', name: 'Cardio / HIIT', goal: 'loss', level: 'debutant', sets: '4 x 30–40 s', rest: 30,
+        cue: 'Rythme régulier, réception souple.',
+        variants: [
+          { name: 'Jumping jacks', focus: 'Échauffement & cardio', reps: '4 x 40 s' },
+          { name: 'Mountain climbers', focus: 'Cardio + abdos', reps: '4 x 35 s' },
+          { name: 'Burpees sans saut', focus: 'Full body', reps: '4 x 30 s' }
+        ]
+      }
     ];
 
     const todayKey = () => new Date().toISOString().slice(0, 10);
@@ -163,7 +280,10 @@
       );
     }
 
-    function ScanTab({ scanNote, setScanNote, scanImg, setScanImg, mult, setMult, addMeal, ping, fileRef, visionEndpoint, setVisionEndpoint }) {
+    function ScanTab({
+      scanNote, setScanNote, scanImg, setScanImg, mult, setMult, addMeal, ping, fileRef,
+      visionEndpoint, setVisionEndpoint, visionToken, setVisionToken
+    }) {
       const [analyzing, setAnalyzing] = useState(false);
       const [visionResult, setVisionResult] = useState(null);
 
@@ -199,23 +319,30 @@
         setVisionResult(null);
         try {
           if (visionEndpoint && scanImg) {
-            const res = await fetch(visionEndpoint, {
+            const headers = { 'Content-Type': 'application/json' };
+            if (visionToken.trim()) headers.Authorization = `Bearer ${visionToken.trim()}`;
+            const res = await fetch(visionEndpoint.trim(), {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ image: scanImg, note: scanNote })
+              headers,
+              body: JSON.stringify({
+                image: scanImg,
+                note: scanNote,
+                knownDishes: WORLD_FOOD_DB.map(d => d.label)
+              })
             });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const data = await res.json();
-            if (data && data.kcal) {
+            const parsed = data.meal || data;
+            if (parsed && Number(parsed.kcal) > 0) {
               setVisionResult({
-                source: 'IA Vision',
-                label: data.name || scanNote || 'Plat détecté',
-                kcal: Number(data.kcal),
-                p: Number(data.protein || 25),
-                g: Number(data.carbs || 45),
-                l: Number(data.fat || 15)
+                source: 'API Vision',
+                label: parsed.name || scanNote || 'Plat détecté',
+                kcal: Number(parsed.kcal),
+                p: Number(parsed.protein ?? parsed.p ?? 25),
+                g: Number(parsed.carbs ?? parsed.g ?? 45),
+                l: Number(parsed.fat ?? parsed.l ?? 15)
               });
-              ping('Analyse IA terminée');
+              ping('Plat reconnu par API');
               return;
             }
           }
@@ -242,9 +369,9 @@
       return (
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-extrabold">Scanner un repas (Monde)</h2>
+            <h2 className="text-base font-extrabold">Scanner un repas (Monde & Local)</h2>
             <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-bold">
-              {visionEndpoint ? 'Endpoint IA configuré' : 'Hybride local + IA'}
+              {visionEndpoint ? 'API Vision active' : 'Repli local'}
             </span>
           </div>
 
@@ -269,16 +396,26 @@
           <input
             value={scanNote}
             onChange={e => { setScanNote(e.target.value); setVisionResult(null); }}
-            placeholder="Plat (ex. ramen, couscous, burger, riz thon, avoine...)"
+            placeholder="Ex. mataba, pilaou, maï, ramen, couscous..."
             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
           />
 
-          <input
-            value={visionEndpoint}
-            onChange={e => setVisionEndpoint(e.target.value)}
-            placeholder="URL API Vision optionnelle (ex. https://ton-worker.dev/scan)"
-            className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"
-          />
+          <details className="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-3 text-xs space-y-2">
+            <summary className="cursor-pointer font-bold text-slate-600 dark:text-slate-300">Réglages API Vision (Worker / Backend)</summary>
+            <input
+              value={visionEndpoint}
+              onChange={e => setVisionEndpoint(e.target.value)}
+              placeholder="URL POST (ex. https://ton-worker.workers.dev/scan)"
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
+            />
+            <input
+              type="password"
+              value={visionToken}
+              onChange={e => setVisionToken(e.target.value)}
+              placeholder="Token optionnel (Bearer)"
+              className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
+            />
+          </details>
 
           <div className="flex gap-2">
             <button type="button" onClick={runVisionScan} disabled={analyzing} className="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 text-xs font-bold border border-slate-700">
@@ -299,7 +436,10 @@
           <button
             type="button"
             onClick={() => {
-              addMeal({ name: (scanNote.trim() || base.label) + (visionResult ? ` (${visionResult.source})` : ' (estimé)'), kcal: est.kcal, p: est.p, g: est.g, l: est.l, img: scanImg });
+              addMeal({
+                name: (scanNote.trim() || base.label) + (visionResult ? ` (${visionResult.source})` : ' (estimé)'),
+                kcal: est.kcal, p: est.p, g: est.g, l: est.l, img: scanImg
+              });
               setScanNote('');
               setScanImg(null);
               setVisionResult(null);
@@ -361,12 +501,14 @@
       const [meals, setMeals] = useState(() => { try { return JSON.parse(localStorage.getItem(KEYS.MEALS) || '[]'); } catch { return []; } });
       const [workouts, setWorkouts] = useState(() => { try { return JSON.parse(localStorage.getItem(KEYS.WORKOUTS) || '{}'); } catch { return {}; } });
       const [visionEndpoint, setVisionEndpoint] = useState(() => localStorage.getItem(KEYS.VISION_ENDPOINT) || '');
+      const [visionToken, setVisionToken] = useState(() => sessionStorage.getItem(KEYS.VISION_TOKEN) || '');
 
       const [toast, setToast] = useState('');
       const [query, setQuery] = useState('');
       const [regionFilter, setRegionFilter] = useState('all');
       const [pantryOnly, setPantryOnly] = useState(false);
       const [pickedRecipe, setPickedRecipe] = useState(null);
+      const [pickedExercise, setPickedExercise] = useState(null);
       const [mult, setMult] = useState(1);
       const [modalOpen, setModalOpen] = useState(false);
       const [form, setForm] = useState({ name: '', kcal: '', p: '', g: '', l: '' });
@@ -390,6 +532,7 @@
       useEffect(() => { localStorage.setItem(KEYS.BODY, JSON.stringify(body)); }, [body]);
       useEffect(() => { localStorage.setItem(KEYS.GOALS, JSON.stringify(goals)); }, [goals]);
       useEffect(() => { localStorage.setItem(KEYS.VISION_ENDPOINT, visionEndpoint); }, [visionEndpoint]);
+      useEffect(() => { try { sessionStorage.setItem(KEYS.VISION_TOKEN, visionToken); } catch {} }, [visionToken]);
       useEffect(() => { try { localStorage.setItem(KEYS.MEALS, JSON.stringify(meals)); } catch {} }, [meals]);
       useEffect(() => { try { localStorage.setItem(KEYS.WORKOUTS, JSON.stringify(workouts)); } catch {} }, [workouts]);
 
@@ -424,15 +567,12 @@
             id: 'plan_' + Date.now() + '_' + i,
             date,
             name: `${r.name} (${plan.prog.label})`,
-            kcal: r.kcal,
-            p: r.p,
-            g: r.g,
-            l: r.l
+            kcal: r.kcal, p: r.p, g: r.g, l: r.l, img: r.img
           })),
           ...prev
         ]);
         setTab('journal');
-        ping('Objectifs + repas appliqués au journal');
+        ping('Objectifs + plats appliqués au journal');
       };
 
       const regions = ['all', ...new Set(RECIPES.map(r => r.region))];
@@ -506,8 +646,11 @@
                   <h3 className="text-sm font-extrabold">Plats du monde conseillés ({plan.prog.label})</h3>
                   {plan.suggestedRecipes.map(r => (
                     <div key={r.id} className="flex items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 text-xs">
-                      <div><b>{r.name}</b><div className="text-[11px] text-slate-400">{r.region} • {r.kcal} kcal</div></div>
-                      <button type="button" onClick={() => addMeal({ name: r.name, kcal: r.kcal, p: r.p, g: r.g, l: r.l })} className="text-emerald-500 font-bold">+ Journal</button>
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img src={r.img} alt={r.name} className="w-12 h-8 rounded-lg object-cover shrink-0" />
+                        <div className="min-w-0"><b>{r.name}</b><div className="text-[11px] text-slate-400 truncate">{r.region} • {r.kcal} kcal</div></div>
+                      </div>
+                      <button type="button" onClick={() => addMeal({ name: r.name, kcal: r.kcal, p: r.p, g: r.g, l: r.l, img: r.img })} className="text-emerald-500 font-bold shrink-0">+ Journal</button>
                     </div>
                   ))}
                 </div>
@@ -541,7 +684,7 @@
                   ) : dayMeals.map(m => (
                     <div key={m.id} className="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
                       <div className="flex items-center gap-3 min-w-0">
-                        {m.img && <img src={m.img} alt="" className="w-11 h-11 rounded-xl object-cover" />}
+                        {m.img && <img src={m.img} alt="" className="w-12 h-9 rounded-xl object-cover shrink-0" />}
                         <div className="min-w-0">
                           <div className="text-sm font-bold truncate">{m.name}</div>
                           <div className="text-[11px] text-slate-400">P {m.p}g • G {m.g}g • L {m.l}g</div>
@@ -561,8 +704,8 @@
               <div className="space-y-3">
                 <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-extrabold">Exercices ({plan.workoutPlan.length})</h2>
-                    <p className="text-xs text-slate-400">{doneIds.length}/{plan.workoutPlan.length} validés • {plan.prog.label}</p>
+                    <h2 className="text-base font-extrabold">Exercices & variantes ({plan.workoutPlan.length})</h2>
+                    <p className="text-xs text-slate-400">{doneIds.length}/{plan.workoutPlan.length} validés • Appuie pour voir les variantes</p>
                   </div>
                   <div className="flex items-center gap-2">
                     {restLeft > 0 && <span className="px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">{restLeft}s</span>}
@@ -572,13 +715,23 @@
                 {plan.workoutPlan.map(ex => {
                   const ok = doneIds.includes(ex.id);
                   return (
-                    <div key={ex.id} className={`rounded-2xl p-4 border flex items-center justify-between gap-3 ${ok ? 'bg-emerald-500/10 border-emerald-500/50' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}`}>
+                    <div
+                      key={ex.id}
+                      onClick={() => setPickedExercise(ex)}
+                      className={`cursor-pointer rounded-2xl p-4 border flex items-center justify-between gap-3 ${ok ? 'bg-emerald-500/10 border-emerald-500/50' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'}`}
+                    >
                       <div>
-                        <div className="text-sm font-extrabold">{ex.name}</div>
-                        <div className="text-xs text-emerald-500 font-semibold">{ex.sets} • Repos {ex.rest}s • {ex.goal}</div>
+                        <div className="text-sm font-extrabold">{ex.name} <span className="text-[11px] text-slate-400">({ex.variants?.length || 0} variantes)</span></div>
+                        <div className="text-xs text-emerald-500 font-semibold">{ex.sets} • Repos {ex.rest}s</div>
                         <div className="text-[11px] text-slate-400">{ex.cue}</div>
                       </div>
-                      <button onClick={() => toggleDone(ex.id)} className={`px-3 py-1.5 rounded-xl text-xs font-bold ${ok ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>{ok ? 'Fait ✓' : 'Valider'}</button>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); toggleDone(ex.id); }}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold ${ok ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}
+                      >
+                        {ok ? 'Fait ✓' : 'Valider'}
+                      </button>
                     </div>
                   );
                 })}
@@ -588,7 +741,7 @@
             {tab === 'recipes' && (
               <div className="space-y-3">
                 <div className="flex gap-2">
-                  <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Rechercher un plat du monde..." className="flex-1 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm" />
+                  <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Mataba, pilaou, maï, couscous..." className="flex-1 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm" />
                   <button onClick={() => setPantryOnly(p => !p)} className={`px-3 rounded-2xl text-xs font-bold ${pantryOnly ? 'bg-amber-600 text-white' : 'bg-amber-500/15 text-amber-500'}`}>Placard</button>
                 </div>
                 <div className="flex gap-1.5 overflow-x-auto pb-1">
@@ -599,12 +752,15 @@
                   ))}
                 </div>
                 {filteredRecipes.map(r => (
-                  <div key={r.id} onClick={() => { setPickedRecipe(r); setMult(1); }} className="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex justify-between items-center">
-                    <div>
-                      <div className="text-sm font-extrabold">{r.name}</div>
-                      <div className="text-xs text-slate-400">{r.region} • {r.time} • P {r.p}g • G {r.g}g • L {r.l}g</div>
+                  <div key={r.id} onClick={() => { setPickedRecipe(r); setMult(1); }} className="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex justify-between items-center gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <img src={r.img} alt={r.name} className="w-16 h-12 rounded-xl object-cover shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-sm font-extrabold truncate">{r.name}</div>
+                        <div className="text-xs text-slate-400">{r.region} • {r.time} • P {r.p}g • G {r.g}g • L {r.l}g</div>
+                      </div>
                     </div>
-                    <span className="text-sm font-extrabold text-emerald-500">{r.kcal} kcal</span>
+                    <span className="text-sm font-extrabold text-emerald-500 shrink-0">{r.kcal} kcal</span>
                   </div>
                 ))}
               </div>
@@ -612,28 +768,56 @@
 
             {tab === 'scan' && (
               <ScanTab
-                scanNote={scanNote}
-                setScanNote={setScanNote}
-                scanImg={scanImg}
-                setScanImg={setScanImg}
-                mult={mult}
-                setMult={setMult}
-                addMeal={addMeal}
-                ping={ping}
-                fileRef={fileRef}
-                visionEndpoint={visionEndpoint}
-                setVisionEndpoint={setVisionEndpoint}
+                scanNote={scanNote} setScanNote={setScanNote}
+                scanImg={scanImg} setScanImg={setScanImg}
+                mult={mult} setMult={setMult}
+                addMeal={addMeal} ping={ping} fileRef={fileRef}
+                visionEndpoint={visionEndpoint} setVisionEndpoint={setVisionEndpoint}
+                visionToken={visionToken} setVisionToken={setVisionToken}
               />
             )}
           </main>
 
-          {pickedRecipe && (
+          {pickedExercise && (
             <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
               <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-3">
                 <div className="flex justify-between items-start">
-                  <h3 className="text-base font-extrabold">{pickedRecipe.name}</h3>
+                  <div>
+                    <h3 className="text-base font-extrabold">{pickedExercise.name} — Variantes</h3>
+                    <p className="text-xs text-slate-400">{pickedExercise.cue}</p>
+                  </div>
+                  <button onClick={() => setPickedExercise(null)}>×</button>
+                </div>
+                <div className="space-y-2 max-h-72 overflow-y-auto">
+                  {(pickedExercise.variants || []).map((v, i) => (
+                    <div key={i} className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 p-3 flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <div className="font-bold">{v.name}</div>
+                        <div className="text-slate-400">{v.focus}</div>
+                      </div>
+                      <span className="font-bold text-emerald-500 shrink-0">{v.reps}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <button type="button" onClick={() => { setRestLeft(pickedExercise.rest || 60); ping('Chrono repos lancé'); }} className="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Repos {pickedExercise.rest}s</button>
+                  <button type="button" onClick={() => { toggleDone(pickedExercise.id); setPickedExercise(null); }} className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Valider l’exercice</button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {pickedRecipe && (
+            <div className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-3">
+              <div className="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 space-y-3">
+                <div className="flex justify-between items-start gap-2">
+                  <div>
+                    <h3 className="text-base font-extrabold">{pickedRecipe.name}</h3>
+                    <div className="text-xs text-emerald-500 font-semibold">{pickedRecipe.region}</div>
+                  </div>
                   <button onClick={() => setPickedRecipe(null)}>×</button>
                 </div>
+                <img src={pickedRecipe.img} alt={pickedRecipe.name} className="w-full h-28 rounded-2xl object-cover" />
                 <div className="grid grid-cols-4 gap-2">
                   {[0.5, 1, 1.5, 2].map(x => <button key={x} onClick={() => setMult(x)} className={`py-2 rounded-xl text-xs font-bold ${mult === x ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>{x}x</button>)}
                 </div>
@@ -645,7 +829,14 @@
                 </ol>
                 <button
                   onClick={() => {
-                    addMeal({ name: pickedRecipe.name, kcal: Math.round(pickedRecipe.kcal * mult), p: Math.round(pickedRecipe.p * mult), g: Math.round(pickedRecipe.g * mult), l: Math.round(pickedRecipe.l * mult) });
+                    addMeal({
+                      name: pickedRecipe.name,
+                      kcal: Math.round(pickedRecipe.kcal * mult),
+                      p: Math.round(pickedRecipe.p * mult),
+                      g: Math.round(pickedRecipe.g * mult),
+                      l: Math.round(pickedRecipe.l * mult),
+                      img: pickedRecipe.img
+                    });
                     setPickedRecipe(null);
                   }}
                   className="w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-bold"
