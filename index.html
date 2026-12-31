@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#10B981" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self' https://world.openfoodfacts.org https:; frame-ancestors 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self' https://world.openfoodfacts.org https:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'self';" />
   <title>NutriSnap</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
@@ -210,6 +210,26 @@
         bonus: 'Citron vert.',
         items: [{ name: 'Dinde', amt: 150, unit: 'g' }, { name: 'Patate douce', amt: 180, unit: 'g' }],
         prep: ['Cuis au four et assemble.']
+      },
+      {
+        id: 204, name: 'Porridge protéiné & baies', altNames: 'British Protein Porridge',
+        region: 'Angleterre', goals: ['gain', 'fit'], time: '8 min', pantry: true,
+        img: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=600&q=70',
+        kcal: 430, p: 24, g: 62, l: 8,
+        proteinOptions: 'Ajoute skyr ou yaourt grec.',
+        bonus: 'Cannelle.',
+        items: [{ name: 'Flocons d’avoine', amt: 80, unit: 'g' }, { name: 'Lait', amt: 200, unit: 'ml' }],
+        prep: ['Cuis l’avoine et ajoute les baies.']
+      },
+      {
+        id: 205, name: 'Sarrasin & bœuf maigre', altNames: 'Russian Buckwheat & Beef',
+        region: 'Russie', goals: ['loss', 'gain', 'fit'], time: '25 min', pantry: true,
+        img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=70',
+        kcal: 520, p: 36, g: 58, l: 14,
+        proteinOptions: 'Alternatives : blanc de poulet.',
+        bonus: 'Aneth.',
+        items: [{ name: 'Sarrasin', amt: 180, unit: 'g' }, { name: 'Bœuf maigre', amt: 140, unit: 'g' }],
+        prep: ['Cuis et assemble.']
       }
     ];
 
@@ -244,7 +264,9 @@
         variants: [
           { name: 'Pompes sur genoux / inclinées', focus: 'Apprentissage', reps: '3 x 10–15' },
           { name: 'Pompes classiques', focus: 'Pectoraux / triceps', reps: '4 x 8–15' },
-          { name: 'Pompes diamant', focus: 'Triceps', reps: '3 x 6–12' }
+          { name: 'Pompes diamant', focus: 'Triceps', reps: '3 x 6–12' },
+          { name: 'Pompes écartées (larges)', focus: 'Pectoraux externes', reps: '3 x 8–14' },
+          { name: 'Pompes déclinées', focus: 'Haut pecs / épaules', reps: '3 x 6–12' }
         ]
       },
       {
@@ -254,6 +276,14 @@
           { name: 'Squat au poids du corps', focus: 'Base jambes', reps: '4 x 15–20' },
           { name: 'Squat sauté', focus: 'Cardio', reps: '3 x 10–12' }
         ]
+      },
+      {
+        id: 'plank', name: 'Gainage', goal: 'cut', level: 'debutant', sets: '3 x 30–60 s', rest: 45,
+        cue: 'Bassin aligné.',
+        variants: [
+          { name: 'Planche avant-bras', focus: 'Abdos', reps: '3 x 30–60 s' },
+          { name: 'Planche latérale', focus: 'Obliques', reps: '3 x 25–40 s' }
+        ]
       }
     ];
 
@@ -262,6 +292,7 @@
       { keys: ['coca zero', 'zero', 'light', 'diet'], label: 'Soda zéro / light (estimation 330 ml)', kcal: 2, p: 0, g: 0, l: 0, maxAdvice: 'Repère général : usage occasionnel possible ; vérifie la caféine si sensible.' },
       { keys: ['red bull', 'monster', 'energie', 'energetique'], label: 'Boisson énergétique (estimation 250 ml)', kcal: 115, p: 0, g: 28, l: 0, maxAdvice: 'Repère général : vigilance caféine et sucres ; avis médical si palpitations ou grossesse.' },
       { keys: ['eau', 'water', 'citron miel', 'endurance'], label: 'Eau / Boisson endurance (500 ml)', kcal: 95, p: 0, g: 25, l: 0, maxAdvice: 'Utile lors d’efforts prolongés ; adapte le sel si hypertension.' },
+      { keys: ['ndjari', 'mangue dure'], label: 'Ndjari (mangue dure, piment, sel)', kcal: 85, p: 1, g: 21, l: 0, maxAdvice: 'Bon accompagnement en portion modérée avec une protéine.' },
       ...RECIPES.map(r => ({
         keys: [r.name.toLowerCase(), (r.altNames || '').toLowerCase(), r.region.toLowerCase()],
         label: `${r.name} (${r.region})`,
@@ -307,6 +338,7 @@
       const [query, setQuery] = useState('');
       const [regionFilter, setRegionFilter] = useState('all');
       const [goalFilter, setGoalFilter] = useState('all');
+      const [drinkGoalFilter, setDrinkGoalFilter] = useState('all');
       const [pantryOnly, setPantryOnly] = useState(false);
       const [pickedRecipe, setPickedRecipe] = useState(null);
       const [pickedDrink, setPickedDrink] = useState(null);
@@ -317,8 +349,11 @@
       const [scanImg, setScanImg] = useState(null);
       const [analyzing, setAnalyzing] = useState(false);
       const [visionResult, setVisionResult] = useState(null);
+      const [camOpen, setCamOpen] = useState(false);
       const [restLeft, setRestLeft] = useState(0);
       const fileRef = useRef(null);
+      const videoRef = useRef(null);
+      const streamRef = useRef(null);
 
       const t = getT(lang);
 
@@ -347,6 +382,16 @@
       useEffect(() => { try { localStorage.setItem(KEYS.MEALS, JSON.stringify(meals)); } catch {} }, [meals]);
       useEffect(() => { try { localStorage.setItem(KEYS.WORKOUTS, JSON.stringify(workouts)); } catch {} }, [workouts]);
 
+      const stopCamera = () => {
+        if (streamRef.current) {
+          streamRef.current.getTracks().forEach(tr => tr.stop());
+          streamRef.current = null;
+        }
+        setCamOpen(false);
+      };
+
+      useEffect(() => () => stopCamera(), []);
+
       const ping = (msg) => { setToast(msg); setTimeout(() => setToast(''), 2200); };
 
       const plan = useMemo(() => {
@@ -370,6 +415,8 @@
         (goalFilter === 'all' || (r.goals || []).includes(goalFilter)) &&
         (!query.trim() || `${r.name} ${r.altNames || ''} ${r.region}`.toLowerCase().includes(query.trim().toLowerCase()))
       );
+
+      const filteredDrinks = DRINKS_CATALOG.filter(d => drinkGoalFilter === 'all' || d.goalType === drinkGoalFilter);
 
       const dayMeals = useMemo(() => meals.filter(m => m.date === date), [meals, date]);
       const totals = useMemo(() => dayMeals.reduce((a, m) => ({
@@ -395,8 +442,8 @@
         const q = normText(text);
         if (!q) {
           return hasImg
-            ? { label: 'Photo (estimation locale)', kcal: 140, p: 0, g: 35, l: 0, maxAdvice: 'Sans Proxy Vision actif, vérifie le produit ou le code-barres.' }
-            : { label: 'Repas / boisson (estimation)', kcal: 300, p: 12, g: 35, l: 10, maxAdvice: 'Entre un nom ou un code-barres.' };
+            ? { label: 'Photo (estimation locale)', kcal: 140, p: 0, g: 35, l: 0, maxAdvice: 'Sans Proxy Vision actif, vérifie le code-barres, le QR code ou le nom.' }
+            : { label: 'Repas / boisson (estimation)', kcal: 300, p: 12, g: 35, l: 10, maxAdvice: 'Entre un nom, un code-barres ou un QR code.' };
         }
         const hit = SCAN_DB.find(entry => entry.keys.some(k => {
           const nk = normText(k);
@@ -406,33 +453,93 @@
         return { label: text.trim().slice(0, 80), kcal: 420, p: 20, g: 48, l: 14, maxAdvice: 'Estimation locale : vérifie l’étiquette.' };
       };
 
-      const lookupBarcode = async () => {
-        const clean = (barcode || '').replace(/\D/g, '');
-        if (clean.length < 8) { ping('Code-barres invalide'); return; }
-        setAnalyzing(true);
+      const lookupCode = async (rawCode) => {
+        const raw = (rawCode ?? barcode).trim();
+        if (!raw) { ping('Entre un code-barres ou QR'); return; }
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length >= 8) {
+          setAnalyzing(true);
+          try {
+            if (!navigator.onLine) { ping('Hors ligne : code-barres indisponible'); return; }
+            const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(digits)}.json`);
+            if (!res.ok) throw new Error('HTTP');
+            const data = await res.json();
+            const prod = data?.product;
+            const nut = prod?.nutriments || {};
+            if (!prod || data.status !== 1) { ping('Produit non trouvé'); return; }
+            const kcal = clampNum(nut['energy-kcal_serving'] ?? nut['energy-kcal_100g'], 0, 1500, 0);
+            setVisionResult({
+              source: 'Open Food Facts',
+              label: String(prod.product_name || digits).slice(0, 80),
+              kcal,
+              p: clampNum(nut.proteins_serving ?? nut.proteins_100g, 0, 200, 0),
+              g: clampNum(nut.carbohydrates_serving ?? nut.carbohydrates_100g, 0, 300, 0),
+              l: clampNum(nut.fat_serving ?? nut.fat_100g, 0, 200, 0),
+              maxAdvice: 'Données étiquette (vérifie si la valeur est pour 100 ml/g ou par portion).'
+            });
+            ping('Produit trouvé');
+            return;
+          } catch {
+            ping('Erreur code-barres');
+            return;
+          } finally {
+            setAnalyzing(false);
+          }
+        }
+        // QR code texte ou URL produit
+        const local = estimateLocal(raw, false);
+        setVisionResult({
+          source: 'QR code',
+          ...local,
+          label: `QR : ${raw.slice(0, 70)}`,
+          maxAdvice: 'QR code lu (pas de base EAN). Vérifie l’étiquette si c’est une boisson.'
+        });
+        ping('QR code lu');
+      };
+
+      const startLiveScanner = async () => {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          ping('Caméra indisponible ici');
+          return;
+        }
         try {
-          if (!navigator.onLine) { ping('Hors ligne : code-barres indisponible'); return; }
-          const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(clean)}.json`);
-          if (!res.ok) throw new Error('HTTP');
-          const data = await res.json();
-          const prod = data?.product;
-          const nut = prod?.nutriments || {};
-          if (!prod || data.status !== 1) { ping('Produit non trouvé'); return; }
-          const kcal = clampNum(nut['energy-kcal_serving'] ?? nut['energy-kcal_100g'], 0, 1500, 0);
-          setVisionResult({
-            source: 'Open Food Facts',
-            label: String(prod.product_name || clean).slice(0, 80),
-            kcal,
-            p: clampNum(nut.proteins_serving ?? nut.proteins_100g, 0, 200, 0),
-            g: clampNum(nut.carbohydrates_serving ?? nut.carbohydrates_100g, 0, 300, 0),
-            l: clampNum(nut.fat_serving ?? nut.fat_100g, 0, 200, 0),
-            maxAdvice: 'Données étiquette (vérifie si la valeur est pour 100 ml/g ou par portion).'
-          });
-          ping('Produit trouvé');
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          streamRef.current = stream;
+          setCamOpen(true);
+          setTimeout(async () => {
+            if (videoRef.current) {
+              videoRef.current.srcObject = stream;
+              await videoRef.current.play().catch(() => {});
+            }
+            if (!('BarcodeDetector' in window)) {
+              ping('Scan auto non supporté : saisis le code');
+              return;
+            }
+            try {
+              const detector = new window.BarcodeDetector({
+                formats: ['qr_code', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128']
+              });
+              const tick = async () => {
+                if (!streamRef.current || !videoRef.current) return;
+                try {
+                  const codes = await detector.detect(videoRef.current);
+                  if (codes && codes.length > 0 && codes[0].rawValue) {
+                    const val = String(codes[0].rawValue).trim();
+                    setBarcode(val);
+                    stopCamera();
+                    await lookupCode(val);
+                    return;
+                  }
+                } catch {}
+                if (streamRef.current) requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            } catch {
+              ping('Détecteur indisponible');
+            }
+          }, 120);
         } catch {
-          ping('Erreur code-barres');
-        } finally {
-          setAnalyzing(false);
+          ping('Permission caméra refusée');
         }
       };
 
@@ -598,9 +705,16 @@
                 </div>
 
                 <div className="ns-card rounded-3xl p-4 space-y-3">
-                  <h3 className="text-lg font-extrabold">{t.drinks}</h3>
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <h3 className="text-lg font-extrabold">{t.drinks}</h3>
+                    <div className="flex gap-1">
+                      {[['all', 'Tout'], ['loss', 'Maigrir'], ['gain', 'Prise'], ['fit', 'Endurance']].map(([id, label]) => (
+                        <button key={id} type="button" onClick={() => setDrinkGoalFilter(id)} className={`px-2.5 py-1 rounded-lg text-xs font-bold ${drinkGoalFilter === id ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>{label}</button>
+                      ))}
+                    </div>
+                  </div>
                   <div className="space-y-2.5">
-                    {DRINKS_CATALOG.map(d => (
+                    {filteredDrinks.map(d => (
                       <div key={d.id} onClick={() => { setPickedDrink(d); setMult(1); }} className="cursor-pointer rounded-2xl ns-soft p-3 flex items-center gap-3">
                         <img src={safeImgSrc(d.img, 'DRINK')} onError={e => { e.currentTarget.src = fallbackImg('DRINK'); }} alt={d.name} className="w-20 h-16 rounded-xl object-cover shrink-0" />
                         <div className="min-w-0 flex-1">
@@ -647,15 +761,23 @@
             {tab === 'scan' && (
               <div className="ns-card rounded-3xl p-5 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-extrabold">Scanner plat, boisson & code-barres</h2>
+                  <h2 className="text-lg font-extrabold">Scanner plat, boisson, QR & code-barres</h2>
                   <span className="text-xs font-bold px-2.5 py-1 rounded-full text-emerald-600" style={{ background: 'var(--accent-soft)' }}>
                     {visionResult?.source || (navigator.onLine ? 'En ligne + local' : 'Hors ligne')}
                   </span>
                 </div>
                 <div className="flex gap-2">
-                  <input value={barcode} onChange={e => setBarcode(e.target.value)} placeholder="Code-barres (ex. 5449000000996)" className="flex-1 px-3.5 py-2.5 rounded-xl ns-input text-sm" />
-                  <button type="button" onClick={lookupBarcode} disabled={analyzing} className="px-3.5 rounded-xl ns-soft text-xs font-bold">Code</button>
+                  <input value={barcode} onChange={e => setBarcode(e.target.value)} placeholder="Code-barres EAN ou QR code" className="flex-1 px-3.5 py-2.5 rounded-xl ns-input text-sm" />
+                  <button type="button" onClick={() => lookupCode()} disabled={analyzing} className="px-3.5 rounded-xl ns-soft text-xs font-bold">Lire</button>
+                  <button type="button" onClick={camOpen ? stopCamera : startLiveScanner} className="px-3.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+                    {camOpen ? 'Stop' : 'Cam QR'}
+                  </button>
                 </div>
+                {camOpen && (
+                  <div className="rounded-2xl overflow-hidden border" style={{ borderColor: 'var(--border)' }}>
+                    <video ref={videoRef} playsInline muted className="w-full max-h-56 object-cover bg-black" />
+                  </div>
+                )}
                 <div onClick={() => fileRef.current?.click()} className="cursor-pointer border-2 border-dashed rounded-2xl p-6 text-center text-sm ns-muted" style={{ borderColor: 'var(--border)' }}>
                   {scanImg ? <img src={safeImgSrc(scanImg, 'SCAN')} alt="" className="max-h-56 mx-auto rounded-xl object-cover" /> : 'Choisir ou prendre une photo'}
                   <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => {
