@@ -1,995 +1,673 @@
-<!doctype html>
-<html lang="fr" data-theme="light">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#10B981" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https:; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: blob: https://images.unsplash.com; connect-src 'self' https://world.openfoodfacts.org https:; media-src 'self' blob:; frame-ancestors 'none'; base-uri 'self';" />
-  <title>NutriSnap</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <style>
-    :root, [data-theme="light"] {
-      --bg: #f4f6f8;
-      --card: #ffffff;
-      --soft: #eef2f6;
-      --border: #dce3ea;
-      --text: #0b1220;
-      --muted: #475569;
-      --accent: #059669;
-      --accent-soft: rgba(5, 150, 105, 0.12);
-    }
-    [data-theme="dark"] {
-      --bg: #070d16;
-      --card: #0f172a;
-      --soft: #1e293b;
-      --border: #263449;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.16);
-    }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    .ns-card { background: var(--card); border: 1px solid var(--border); color: var(--text); }
-    .ns-soft { background: var(--soft); border: 1px solid var(--border); color: var(--text); }
-    .ns-muted { color: var(--muted); }
-    .ns-input { background: var(--soft); border: 1px solid var(--border); color: var(--text); }
-    .ns-input::placeholder { color: var(--muted); }
-  </style>
-</head>
-<body>
-  <div id="root"></div>
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2+0 21 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/Contents 25 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-  <script type="text/babel">
-    const { useState, useEffect, useMemo, useRef } = React;
+>> 
+  /Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Contents 26 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const KEYS = {
-      THEME: 'ns_v3_theme',
-      LANG: 'ns_v3_lang',
-      BODY: 'ns_v3_body',
-      GOALS: 'ns_v3_goals',
-      MEALS: 'ns_v3_meals',
-      WORKOUTS: 'ns_v3_workouts',
-      VISION_ENDPOINT: 'ns_v3_vision_endpoint'
-    };
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/Contents 27 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const LANGS = [
-      { code: 'fr', label: 'Francais' },
-      { code: 'en', label: 'English' },
-      { code: 'ar', label: 'Arabe', dir: 'rtl' },
-      { code: 'ja', label: 'Japonais' },
-      { code: 'ko', label: 'Coreen' },
-      { code: 'zh', label: 'Chinois' },
-      { code: 'ru', label: 'Russe' },
-      { code: 'de', label: 'Allemand' },
-      { code: 'es', label: 'Espanol' },
-      { code: 'pt', label: 'Portugais' },
-      { code: 'nl', label: 'Neerlandais' },
-      { code: 'it', label: 'Italien' }
-    ];
+>> 
+  /Type /Page
+>>
+endobj
+6 0 obj
+<<
+/Contents 28 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const I18N = {
-      fr: {
-        coach: 'Coach', journal: 'Journal', recipes: 'Recettes', scan: 'Scan', sport: 'Sport',
-        settings: 'Reglages', theme: 'Apparence', dark: 'Sombre', light: 'Clair', auto: 'Auto',
-        lang: 'Langue', allCountries: 'Tous pays', allGoals: 'Tous objectifs',
-        loss: 'Maigrir / Seche', gain: 'Prise de poids', fit: 'Garder la forme',
-        drinks: 'Boissons proteinees & endurance', search: 'Rechercher un plat, un pays...',
-        addJournal: 'Ajouter au journal', close: 'Fermer', pantry: 'Placard', rest: 'Repos'
-      },
-      en: {
-        coach: 'Coach', journal: 'Journal', recipes: 'Recipes', scan: 'Scan', sport: 'Workout',
-        settings: 'Settings', theme: 'Theme', dark: 'Dark', light: 'Light', auto: 'Auto',
-        lang: 'Language', allCountries: 'All countries', allGoals: 'All goals',
-        loss: 'Weight loss / Cut', gain: 'Weight gain / Bulk', fit: 'Stay fit',
-        drinks: 'Protein & endurance drinks', search: 'Search dish, country...',
-        addJournal: 'Add to journal', close: 'Close', pantry: 'Pantry', rest: 'Rest'
-      }
-    };
-    const getT = (lang) => I18N[lang] || I18N.fr;
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/Contents 29 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const DEFAULT_BODY = { sex: 'h', age: 25, weightKg: 72, heightCm: 175, goalMode: 'maintain', level: 'debutant' };
-    const DEFAULT_GOALS = { calories: 2150, protein: 145, carbs: 225, fat: 65 };
+>> 
+  /Type /Page
+>>
+endobj
+8 0 obj
+<<
+/Contents 30 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const PROGRAMS = [
-      { id: 'weight_loss', label: 'Perte de poids', kcalFactor: 0.82, proteinPerKg: 1.6 },
-      { id: 'cut', label: 'Seche', kcalFactor: 0.88, proteinPerKg: 2.0 },
-      { id: 'maintain', label: 'Maintien', kcalFactor: 1.0, proteinPerKg: 1.6 },
-      { id: 'lean_bulk', label: 'Prise de muscles', kcalFactor: 1.12, proteinPerKg: 2.0 },
-      { id: 'underweight_gain', label: 'Prise de poids (sous-poids)', kcalFactor: 1.25, proteinPerKg: 1.8 }
-    ];
+>> 
+  /Type /Page
+>>
+endobj
+9 0 obj
+<<
+/Contents 31 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const fallbackImg = (text) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="#e2e8f0"/><text x="160" y="108" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="22" font-weight="bold">${text}</text></svg>`
-    )}`;
+>> 
+  /Type /Page
+>>
+endobj
+10 0 obj
+<<
+/Contents 32 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const safeImgSrc = (url, fallbackLabel) => {
-      if (!url || typeof url !== 'string') return fallbackImg(fallbackLabel);
-      if (url.startsWith('data:image/jpeg;base64,') || url.startsWith('data:image/png;base64,') || url.startsWith('data:image/webp;base64,')) return url;
-      try {
-        const u = new URL(url);
-        if (u.protocol === 'https:') return u.toString();
-      } catch {}
-      return fallbackImg(fallbackLabel);
-    };
+>> 
+  /Type /Page
+>>
+endobj
+11 0 obj
+<<
+/Contents 33 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const clampNum = (v, min, max, fallback = 0) => {
-      const n = Number(v);
-      if (!Number.isFinite(n)) return fallback;
-      return Math.min(max, Math.max(min, n));
-    };
+>> 
+  /Type /Page
+>>
+endobj
+12 0 obj
+<<
+/Contents 34 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const isSafeHttpsEndpoint = (raw) => {
-      if (!raw || !raw.trim()) return false;
-      try {
-        const u = new URL(raw.trim());
-        return u.protocol === 'https:';
-      } catch {
-        return false;
-      }
-    };
+>> 
+  /Type /Page
+>>
+endobj
+13 0 obj
+<<
+/Contents 35 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const RECIPES = [
-      {
-        id: 101, name: 'Mataba au lait de coco',
-        altNames: 'Cassava Leaves Coconut Stew · Base poisson (options poulet / blanc de poulet)',
-        region: 'Mayotte', goals: ['gain', 'fit'], time: '45 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80',
-        kcal: 560, p: 28, g: 52, l: 27,
-        proteinOptions: 'Base : poisson fume ou frais. Alternatives : poulet ou blanc de poulet.',
-        bonus: 'Ndjari (mangue dure + piment + sel) en accompagnement.',
-        items: [{ name: 'Feuilles de manioc', amt: 200, unit: 'g' }, { name: 'Lait de coco', amt: 120, unit: 'ml' }, { name: 'Poisson / blanc de poulet', amt: 110, unit: 'g' }],
-        prep: ['Fais mijoter les feuilles de manioc avec ail, oignon et sel.', 'Ajoute lait de coco et proteine.']
-      },
-      {
-        id: 102, name: 'Pilaou poulet epice',
-        altNames: 'Spiced Chicken Pilao · Options blanc de poulet ou poisson',
-        region: 'Comores', goals: ['loss', 'gain', 'fit'], time: '35 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
-        kcal: 620, p: 35, g: 76, l: 19,
-        proteinOptions: 'Base : poulet. Alternatives : blanc de poulet ou poisson.',
-        bonus: 'Ndjari (mangue dure, piment, sel) ou concombre citronne.',
-        items: [{ name: 'Riz basmati', amt: 180, unit: 'g' }, { name: 'Poulet / blanc de poulet', amt: 150, unit: 'g' }],
-        prep: ['Fais revenir epices et viande.', 'Ajoute riz et bouillon jusqu a absorption.']
-      },
-      {
-        id: 103, name: 'Brochettes & mais grille (Mai)',
-        altNames: 'Grilled Skewers & Corn',
-        region: 'Mayotte', goals: ['loss', 'fit'], time: '20 min', pantry: false,
-        img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80',
-        kcal: 490, p: 34, g: 56, l: 14,
-        proteinOptions: 'Alternatives : blanc de poulet, poisson ou boeuf maigre.',
-        bonus: 'Ndjari (mangue dure + piment + sel).',
-        items: [{ name: 'Brochettes', amt: 150, unit: 'g' }, { name: 'Mais grille', amt: 160, unit: 'g' }],
-        prep: ['Marine au citron et ail.', 'Grille avec le mais.']
-      },
-      {
-        id: 105, name: 'Ndjari (mangue dure, piment & sel)',
-        altNames: 'Green Mango Condiment · Bonus local',
-        region: 'Comores', goals: ['loss', 'fit'], time: '5 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1553279768-865429fa0078?auto=format&fit=crop&w=800&q=80',
-        kcal: 85, p: 1, g: 21, l: 0,
-        proteinOptions: 'A associer a du poisson grille, blanc de poulet ou oeufs.',
-        bonus: 'Option : citron vert.',
-        items: [{ name: 'Mangue dure', amt: 140, unit: 'g' }, { name: 'Piment', amt: 5, unit: 'g' }, { name: 'Sel', amt: 2, unit: 'g' }],
-        prep: ['Coupe la mangue dure en lamelles.', 'Assaisonne avec piment et sel.']
-      },
-      {
-        id: 201, name: 'Poulet roti & haricots verts', altNames: 'French Roast Chicken',
-        region: 'France', goals: ['loss', 'fit'], time: '30 min', pantry: false,
-        img: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80',
-        kcal: 460, p: 42, g: 24, l: 18,
-        proteinOptions: 'Alternatives : blanc de poulet ou cabillaud.',
-        bonus: 'Herbes de Provence.',
-        items: [{ name: 'Blanc de poulet', amt: 170, unit: 'g' }, { name: 'Haricots verts', amt: 200, unit: 'g' }],
-        prep: ['Rotis le poulet.', 'Sers avec haricots verts.']
-      },
-      {
-        id: 202, name: 'Saumon teriyaki & riz', altNames: 'Japanese Teriyaki Salmon',
-        region: 'Japon', goals: ['gain', 'fit'], time: '20 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80',
-        kcal: 610, p: 36, g: 62, l: 22,
-        proteinOptions: 'Alternatives : blanc de poulet ou crevettes.',
-        bonus: 'Sesame.',
-        items: [{ name: 'Saumon', amt: 140, unit: 'g' }, { name: 'Riz', amt: 180, unit: 'g' }],
-        prep: ['Grille le saumon.', 'Sers sur le riz.']
-      },
-      {
-        id: 203, name: 'Bowl dinde, patate douce & avocat', altNames: 'American Turkey Bowl',
-        region: 'USA', goals: ['loss', 'gain', 'fit'], time: '22 min', pantry: false,
-        img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=800&q=80',
-        kcal: 540, p: 38, g: 54, l: 18,
-        proteinOptions: 'Alternatives : blanc de poulet.',
-        bonus: 'Citron vert.',
-        items: [{ name: 'Dinde', amt: 150, unit: 'g' }, { name: 'Patate douce', amt: 180, unit: 'g' }],
-        prep: ['Cuis au four et assemble.']
-      },
-      {
-        id: 204, name: 'Porridge proteine & baies', altNames: 'British Protein Porridge',
-        region: 'Angleterre', goals: ['gain', 'fit'], time: '8 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1517673132405-a56a62b18caf?auto=format&fit=crop&w=800&q=80',
-        kcal: 430, p: 24, g: 62, l: 8,
-        proteinOptions: 'Ajoute skyr ou yaourt grec.',
-        bonus: 'Cannelle.',
-        items: [{ name: 'Flocons d avoine', amt: 80, unit: 'g' }, { name: 'Lait', amt: 200, unit: 'ml' }],
-        prep: ['Cuis l avoine et ajoute les baies.']
-      },
-      {
-        id: 205, name: 'Sarrasin & boeuf maigre', altNames: 'Russian Buckwheat & Beef',
-        region: 'Russie', goals: ['loss', 'gain', 'fit'], time: '25 min', pantry: true,
-        img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
-        kcal: 520, p: 36, g: 58, l: 14,
-        proteinOptions: 'Alternatives : blanc de poulet.',
-        bonus: 'Aneth.',
-        items: [{ name: 'Sarrasin', amt: 180, unit: 'g' }, { name: 'Boeuf maigre', amt: 140, unit: 'g' }],
-        prep: ['Cuis et assemble.']
-      }
-    ];
+>> 
+  /Type /Page
+>>
+endobj
+14 0 obj
+<<
+/Contents 36 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const DRINKS_CATALOG = [
-      {
-        id: 'd_electro', name: 'Boisson endurance citron-sel-miel (500 ml)', region: 'Monde', goalType: 'fit',
-        kcal: 95, p: 0, g: 25, l: 0,
-        img: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80',
-        ingredients: ['500 ml eau fraiche', '1/2 citron', '1 pincee de sel', '1 c. a cafe miel'],
-        prep: ['Melange dans ta gourde.', 'A boire pendant ou apres l effort.']
-      },
-      {
-        id: 'd_shake_gain', name: 'Gainer maison avoine, lait & cacahuete', region: 'USA', goalType: 'gain',
-        kcal: 560, p: 26, g: 68, l: 20,
-        img: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=800&q=80',
-        ingredients: ['300 ml lait', '70 g avoine', '1 banane', '1 c. a soupe cacahuete'],
-        prep: ['Mixe 30 s.', 'Ideal en prise de masse.']
-      },
-      {
-        id: 'd_matcha', name: 'The vert matcha leger', region: 'Japon', goalType: 'loss',
-        kcal: 25, p: 2, g: 3, l: 0,
-        img: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=800&q=80',
-        ingredients: ['250 ml eau', '1 c. a cafe matcha'],
-        prep: ['Fouette sans sucre.']
-      }
-    ];
+>> 
+  /Type /Page
+>>
+endobj
+15 0 obj
+<<
+/Contents 37 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const EXERCISES_CATALOG = [
-      {
-        id: 'push', name: 'Pompes', goal: 'muscle', level: 'debutant', sets: '3-4 x 8-15', rest: 60,
-        cue: 'Corps gaine, descente controlee.',
-        variants: [
-          { name: 'Pompes sur genoux / inclinees', focus: 'Apprentissage', reps: '3 x 10-15' },
-          { name: 'Pompes classiques', focus: 'Pectoraux / triceps', reps: '4 x 8-15' },
-          { name: 'Pompes diamant', focus: 'Triceps', reps: '3 x 6-12' },
-          { name: 'Pompes ecartees (larges)', focus: 'Pectoraux externes', reps: '3 x 8-14' },
-          { name: 'Pompes declinees', focus: 'Haut pecs / epaules', reps: '3 x 6-12' }
-        ]
-      },
-      {
-        id: 'squat', name: 'Squats', goal: 'loss', level: 'debutant', sets: '4 x 15-20', rest: 60,
-        cue: 'Talons au sol, dos droit.',
-        variants: [
-          { name: 'Squat au poids du corps', focus: 'Base jambes', reps: '4 x 15-20' },
-          { name: 'Squat saute', focus: 'Cardio', reps: '3 x 10-12' },
-          { name: 'Squat bulgare / fentes', focus: 'Equilibre & fessiers', reps: '3 x 10/jambe' }
-        ]
-      },
-      {
-        id: 'plank', name: 'Gainage', goal: 'cut', level: 'debutant', sets: '3 x 30-60 s', rest: 45,
-        cue: 'Bassin aligne.',
-        variants: [
-          { name: 'Planche avant-bras', focus: 'Abdos profonds', reps: '3 x 30-60 s' },
-          { name: 'Planche laterale', focus: 'Obliques', reps: '3 x 25-40 s' },
-          { name: 'Planche shoulder taps', focus: 'Gainage dynamique', reps: '3 x 16-20' }
-        ]
-      },
-      {
-        id: 'abs', name: 'Abdos', goal: 'cut', level: 'debutant', sets: '3-4 x 12-20', rest: 45,
-        cue: 'Controle sans tirer sur la nuque.',
-        variants: [
-          { name: 'Crunch controle', focus: 'Grand droit', reps: '3 x 15-20' },
-          { name: 'Releves de jambes', focus: 'Bas des abdos', reps: '3 x 10-15' },
-          { name: 'Mountain climbers', focus: 'Cardio & sangle', reps: '3 x 30 s' },
-          { name: 'Russian twist', focus: 'Obliques', reps: '3 x 20' }
-        ]
-      },
-      {
-        id: 'pullups', name: 'Tractions', goal: 'muscle', level: 'intermediaire', sets: '3-4 x 5-12', rest: 90,
-        cue: 'Tire avec le dos, evite l elan excessif.',
-        variants: [
-          { name: 'Tractions australiennes (barre basse)', focus: 'Apprentissage dos', reps: '3 x 8-12' },
-          { name: 'Chin-ups (supination)', focus: 'Dos & biceps', reps: '3 x 5-10' },
-          { name: 'Pull-ups (pronation)', focus: 'Grand dorsal', reps: '4 x 5-10' }
-        ]
-      },
-      {
-        id: 'dips', name: 'Dips', goal: 'muscle', level: 'intermediaire', sets: '3-4 x 6-12', rest: 75,
-        cue: 'Epaules basses, descente confortable.',
-        variants: [
-          { name: 'Dips sur banc / chaise', focus: 'Triceps debutant', reps: '3 x 10-15' },
-          { name: 'Dips barres paralleles (buste droit)', focus: 'Triceps', reps: '3 x 6-12' },
-          { name: 'Dips barres paralleles (buste incline)', focus: 'Bas pectoraux', reps: '3 x 6-12' }
-        ]
-      }
-    ];
+>> 
+  /Type /Page
+>>
+endobj
+16 0 obj
+<<
+/Contents 38 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const SCAN_DB = [
-      { keys: ['coca', 'soda', 'cola', 'fanta', 'sprite', 'boisson gazeuse', 'gazeuse', 'canette'], label: 'Boisson gazeuse sucree (estimation 330 ml)', kcal: 140, p: 0, g: 35, l: 0, maxAdvice: 'Repere general : a limiter selon ton profil (diabete, age, objectif). L eau reste la base.' },
-      { keys: ['coca zero', 'zero', 'light', 'diet'], label: 'Soda zero / light (estimation 330 ml)', kcal: 2, p: 0, g: 0, l: 0, maxAdvice: 'Repere general : usage occasionnel possible ; verifie la cafeine si sensible.' },
-      { keys: ['red bull', 'monster', 'energie', 'energetique'], label: 'Boisson energetique (estimation 250 ml)', kcal: 115, p: 0, g: 28, l: 0, maxAdvice: 'Repere general : vigilance cafeine et sucres ; avis medical si palpitations ou grossesse.' },
-      { keys: ['eau', 'water', 'citron miel', 'endurance'], label: 'Eau / Boisson endurance (500 ml)', kcal: 95, p: 0, g: 25, l: 0, maxAdvice: 'Utile lors d efforts prolonges ; adapte le sel si hypertension.' },
-      { keys: ['ndjari', 'mangue dure'], label: 'Ndjari (mangue dure, piment, sel)', kcal: 85, p: 1, g: 21, l: 0, maxAdvice: 'Bon accompagnement en portion moderee avec une proteine.' },
-      ...RECIPES.map(r => ({
-        keys: [r.name.toLowerCase(), (r.altNames || '').toLowerCase(), r.region.toLowerCase()],
-        label: `${r.name} (${r.region})`,
-        kcal: r.kcal, p: r.p, g: r.g, l: r.l,
-        maxAdvice: 'Estimation locale : ajuste la portion selon ton objectif et tes apports journaliers.'
-      }))
-    ];
+>> 
+  /Type /Page
+>>
+endobj
+17 0 obj
+<<
+/Contents 39 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 24 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-    const normText = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-    const todayKey = () => new Date().toISOString().slice(0, 10);
-    const shiftDate = (key, delta) => { const d = new Date(key + 'T12:00:00'); d.setDate(d.getDate() + delta); return d.toISOString().slice(0, 10); };
-    const fmtDate = (key) => new Date(key + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
+>> 
+  /Type /Page
+>>
+endobj
+18 0 obj
+<<
+/Filter [ /FlateDecode ] /Length 1065
+>>
+stream
+xœuÖMkëF†á½…–-]Øó-A0H²Yœ¶4¥{[I]ÙÈÎ"ÿ¾~Þ[œBé	$y2Í\^ÏºÞ=Oç{µþu¾_Æ{õzžNóx»|ÌÇ±ú:¾§•óÕé|¼/ÙÏãûáºZ?.~ù¼ÝÇ÷çéõ²zzªÖ¿=þy»ÏŸÕ­}ý´ÿ:üññr˜n_.ÓåÇÕú—ù4Îçéíû=^>®×¿Ç÷qºW›Õv[Æ×ÇT_×ŸïcµþßËþíôûçu¬¼ýí/§ñv=Çù0½«§Íf[=õi»§Óþçššk¾¾ÿ<ÌKßÍãkûÈÎòP”½rö–ƒå•£åÐ('²SÎô¯•
+ý[åšvëß0¾åV9z›·³ƒrO¶1w–ƒ3mü=Yã8ü{õw‹_ý'«¿[üI¿ß+ãÖgñÛµøƒõÇo×Ð.§ké¿SîhÏÊ=ívíŽv`­§Û“5ŽÇoëàñ{Íåñ?~=r [ÿHÖ³ð‰¬¹|&Ëà
+Ysùš,ƒgýíYø–¬ûõ¹SîÉ½òŽ¬{ôyPÞ“µ†?à·ýð ù~[·€?ÈðÛ: ü¶†?à·5øí¹ ü¶7þ Àäøƒü?àòGüQþˆßžuÄåøíyEüö.Dü¶¯"þ(ÄoÏ:â·=ñGù#~{G"þ(Äåø£ü”?âò'üIþ„?ÉŸð'ùþ$ÂŸäOø“ü	’?áOò'üIþ„?ÉŸð'ùþ$ÂŸäOø“ü	’?áOògüYþŒ?ËŸñgù3þ,ÆŸåÏø³ü–?ãÏògüYþŒ?ËŸñgù3þ,ÆŸåÏø³ü–?ãÏòüEþ‚¿È_ðù
+þ"Á_ä/ø‹ü‘¿à/òüEþ‚¿È_ðù
+þ"Á_ä/ø‹ü‘¿à/ò×j‘æ­Yæz©ÿÖNý´w­^ê§î¥^ê¿õ§~ÚÞ®—ú©{¬—ú/[½ÔOÝW½ÔOëƒ¿³vê¿Õ½šúoïf½Ô­U½ÔÝWcþè4Nãh×µçZù›@»î·‰´[ŸD–­ÉÌ«g×úkÞ¦&kÝš†¹l^>¿¬Î4|~Ù{×,Ÿ_6×òùeããw6&~«Ÿ-~[“¿“­Åï¬~«3-~[Û¿ÕÛ¿ÕÏ¿Õ¨¿³>ø­¶´ø­ž´øð;kgÿ6ûggöÏ uèØÿƒÆïØÿ{9;ö¯ýÐÉï7Î2ûÐ:tìÿAcvæwV£:öo}Øÿ{ºåü õéØÿõaÿ2w=sÙ8;Ë¶—:ù}nÌ€¿W{¿±>ö™Ò;²öy/¿/Ùóþî´>}´v¿OÌí¤µœ¨tæÒÙñÛyîø1Ï£ž0í §£Ûy¿A¯—«®Ò÷?>lNendstream
+endobj
+19 0 obj
+<<
+/Filter [ /FlateDecode ] /Length 23184 /Length1 36348
+>>
+stream
+xœÌ|y\”UÛÿ9ç^g_˜afX†aXd Q”÷
+É\p7EÅ--3Å%5sAP4
+-ÍÌŒÌÌÑMQs)3µÕ²žìyÒÈúõ¨•7¿ëÜ÷€ØÛó¾ïçóûççx3÷6ç¾Îu®å{]ç:7Â!Z‚”?ðÑ¤Ô2ßê}pæ*lC'ÌxlVÔSÑ“ÂíaÛ>áé§ÂoT
+Z„Èç°%Oš5yÆH2íBœ÷ïž<½xÒ?wEß†ãýl(šøXaÄ¬~ãzl\Ï(‚b-ñÀñ^8Ž,šñÔ¼ç‡ô©†ãËÐþ½é3'<öc¿¦ „&|Çu3›7‹_Êæ 4qÜþøc3&Žû×Í28Þ…Ë:kæì§š¿B#ZqŒ^ŸõäÄYOàø[„„`„Ù‹xâ€ž4®
+Zt*ßÌgh1C4¼ŠYBØ¡¨æOÐŸ÷	B1ÐÊŸÔ£yQxs3o‘,¸Z˜¿‡ðµækHù‡–¿µˆÇòÞ)ù,>²ðD	HD*¤F¸G‡ôÈ€ŒÈ„Ì( Y"²# 
+BÁ(…"'
+CáÈ…"E"ŠBÑ@I,j‡âP<J@‰(	%£”ŠÒP{”Ž2P&ê€²PGÔ	e£Î¨
+Êz»¢\Ô
+uG=POÔ
+õF}P_ÔõGPˆòÑ#hz
+FCÐP4 áhpoÆ ±hzGP!šˆ&¡É¨MASÑ44Í@£™hz=‰f£§Ðô4š‹æ¡b4-@
+Ñ"ôô~1HÑRô,Z†žCËÑ
+´­B%h5*Eeh
+Z‹ÊÑ:´=6 èT*Ñ&T…ªÑf´½ˆ^B[Ñ6ô2ÚŽ^A;Ð«h'z
+íB¯£ôÚÞD{Ð[h/zíCï ýè ªE Q:„£wÑôªGGÑ1ô>:ŽN  ¦“·¼¾'ÉgV’Å0B-Ÿ:¸ó|Óûêð9\‚ÃþNäƒ¿ËÐoXÍœÆ™°W¿-`]p¶(¥¿,gþ…æ0GÐ%t}{ÿÂYü_B.|
+Z+yð¦ŽNÀßL=S€Ãð´ïÀ3g¢Å¾É hùCö"œý¸¶8´øý¡LÙ2 ÿkèq)º6‘0bû¡Ï'	¤J~¾‚îBK5¤3™÷„ÖªQ5^†® Ù,Âj¸ó;î
+‰ƒV÷CŒòî
+·‰ò¾¯p¿Â„Bù:Þ"¸¡”o;ñœBòÐ%øý4˜Å<Á|…—³nv.s•ƒ é¸À]á-¨\p£r~.fÇÉŸ´d.;× Ðæxæ8ve[ä#´Ÿâò¸<èó$8·Eþ[®üåèCæð}=‘po¶'“W°ýAZ¶Ã/£3ÍdÒáé3Ñnò9©A	Ü¦Ú—¹ÓHg´…LÂ¥@í]àæL¦;hÍ$ÊÝBËñ~ 	‹Ðlî
+•<(ðËŒâÃ{‰§Oá^ï#áw%Äÿå0Ü(„ïEù{uÅáuÍÍùl07|/²—ñˆ{Yû»ÿtñ»„ø~ùáuØÖ£»¿ÙãºÃÉG
+`—Ái8ß£»|>u/çÿ}Æí
+ŸP¾Ú¸ÚÝqµqbÇó"©‚-âv€µPØÄbè˜"K-¹e„EI
+—SñrãåÆä “Ëäq™\E,òÍf‚}?H‚þßžäcá7ÍÍè„4‡õ°
+ŒQèd2ò`d
+G¨o .1pfrmÈÇŸ²Ë•>`ûÁµ`„<¸lxwGDG1Q™i¼Õb
+LKÍÌ`æ8ëR§O¬Ø>aîo{ëºîŒé3eð„>Y8†z¿BšßkKJïvC1³zÔìÙÏä#b¡íù’–=È¶Û‡¸@Wj¦•w‡GG¥·ÏÌÈŒR¾Ó¬Bë32­,=Àsñ£ï_®¸'Ü9~ØÒ’
+Î/ôxjtrBbLìK’ôKãÅ·_zºnÂ‘™gÞž¸ÌÁ:;<ûñâ¯wm_ÔÏa7÷­
+zaÙ¡97Ÿ—D¶;‰ k
+}Kohµ„c¹ôðÌHf¹:½.UŒ•H¿HV|ä*j®îØû™UO?7¨‹tàÍrUÝ’ç§=€?{I°1"ñÒ ÀÕÓ2¯Ð·‹Lœÿ ?)iáürùü7Í§˜³Aòù'˜çà¼S>¿ ù{¶€Ÿc3Ñ±9£WÆì$Bìî
+œÉ—‹¤¡ìRv+c
+¿£c*&Ã¨±ûØqf•Çï ±ãÀCuöªyÄ‹˜ãIOµÑ×˜z¹15yÅ\Ä	ÌqIÊnLÍÊJ)õª‘çxÎÎO@Æ‚ñÆpv›ÒLT<˜ñ’£®ÿ«®Ž‰õ}ÆŽó}ÆÄÞß&ÓBŸÅ÷†>œ“û@»Ðr>˜Ï„óËçÏûÏÿµÏêÿþü8¹!‚ž•,ì`òo¯Dèš,0j *nYJ„(økr›¨Ü(Ò“j
+´Ñ1åÝ<)˜ß?ÞšÎ[;Å$v
+îþxj?Ç óºŽ Û Œ0°6D?¯`Žn˜ÕÑn)0iƒ»wy?$/h €‚Æ7'e¶‹Ùø\Nä£¯%tx¾k>¾þØü%ó#3<;ÈŽŸŽ4ÿÓ8ªé@¼Ç%f÷Ùùý´ÞƒÂó¥{‰c*'Ï^>¨2ufp»‘“ç½3}Ù¦)úˆ¢êÚAÿúƒÌ¤‘€$¢ ~É·AËXV:ˆ¥¬ÑmzG¾Ë‰·§%êÁ‰»×KSñì—¿My:¡4í©KY]†÷^f7á†,Wdf\[×É!Ý–¾Ü“8xh]ÿ¢RF°Ç/ùb„=mäÚIT–›b÷2á²lÖ‘ÕŠ,#Òl¾#å€o:Co[ØN™.d(tÐ^Ça0
+é–ó $*æ!³•=p@z/YÓgjL¤·×äþ
+ýRÖVïQP·xñ—žôøäÄ´	ž¹°pwQvjç\OW•KW£W×%vï™àqÍÈã—d¿=(¯¸~F?gñ­eKã†ŽX|îÈîó[Ö§Æ2l§©«Šº\îmÈŒ‘e¨yó¶Œ=/ë¥Í€¾|Dõ¡Ù}ÙDnŠB¾…V 1§Ü”ÍLFtû$œF)ñéôJZ*5}­}‹–‰ËT¡QÙ½ž;qŽ9 óŽ^p%%e¤FÙ‰±Ý6³109&11r W´£‹kH`^®½«#¬GZŸäì]cŠ Œ*œ}åÇg¿+Ù×©wêü¯ŽusËzw>Ã,š|ü•5ó°GI5[«E¨Ýž™Ñ!†P¹+Ôì›Ìdj5"m¬Í©ˆ	GÍ§ÀßTH€¾l9#¤/?û¶ïR [Ì¯/»<®dâÖ•c™h/ÆéÕºýG~/ó
+~ºn<&
+›¾ÁäÚÄöL`@,å¡<îÌ ÊC<Ú(oñ{’–±ðÐO"ëç¿>«AÏwÀyÊóáL \Y%ë­lóÈ7€ŒÃ¹naµ,T|ÈLÑçº‚0ÎÌÊ9º_î‚M§j×à
+¯>7î‘×<ƒI»a=ŠÏJ2 ë¼w¶-ÜøA¿!î¾¿È;DŸ#6Ÿf·‚¯rQ9Å´QY
+ hd‹Å ÃŒÛø3¾E`ý”‘}£òõÚî“
+ååvèž•××ŽI¿!øöuCŸí¶¹îÍW¾0ÖéÉ¦âa‹»ÌeûbõNWˆÙ¨6<Þ.ZS 
+rF™Œ!I‰DÅù.vÀfæmß@©zÔ*G&Éê_×/½cüèwp{Ê#ðäˆ Æ‚ˆB…Â¼f%¿­YFÀÔÆË²qNAI×}É@5ãfLiV7aÏY_¶ž;Ç]izBÚŒ'6ÕI€ 15à=3„zõ.a¡-ÄžeE€
+W)b¸
+-&c0—ôÃ,Þsq4Ø‘n2ÚDì‡\=øý0Ô×›bÊäà°Óª*
+0hLº0ghHpÝ`6
+zV­`Ä[Â—ÏÛ(¹Ù—³³}ÙôoCjc*<I
+HcÒ¬.ys ¸as¥»ä
+»™4²»èÎ”mSnKÿ|OºV´mÊÝ)[‹$	Ç–îâ¤",Þ|—«—Ã[¥Çª¥}UÒxüÝªp^5ÞÚtZÚ ½®—.±#@xˆÇ’P¡7KŒ‰DB¬õX’Œ¶ ì)\Sî´”¬Ååz—ÓÈò‘b<‡4|p ® Æ9mFH6^¶e7ÚR}ÙFßõ[ÐŸS©
+·îÞ2Þ:u÷–ÉœeÊ2™m°e#»àôöQÑ&=¶Z¡[‰8:Ý‰m¦D8‘™žfƒ+œ49á^ û_8ë›¢93.âIgÆž›ðÁÙKG
+ñÀíƒ‡¼œÿÑç7ŽîRóTáèÉñ‹ì¬1C
+ïÃ	\bìþ.¹Ÿ
+«­xñ]ýO?qÎ 7ã’Xé‘°ãÕÕ©¨"r ÿˆÝ
+¨_Q§ÐUêMrf†ÆD„‚Õó†ˆç37Ä<Ÿ¸Þ°yÞ cÉ«­¤ÖzÔí5aê8mG#àJ_£ñ–t+‹vŽå-è¹}7ÉýÎ¢½¶€²€F/à…öà	mr÷ÜQ8Û<ÿù2©›’7`ÚôþySVÖ­ðÎNLL=¼rU­ÔÛÍšc}¶) LŸ>`À´•u+½sR¯XY‡sò¦N0`úÔ+%'&=•³üðA4o÷ÃÀ)paÚÔ<¸0§ëŠCu
+^Èqbžv
+¼ão2³Á¦Õiõ6N›Oãl`QSÓÚ§gp)™6h7S«â1'RtvÇD)•æ—§ÒYa®t(
+<ãÒŠlfœËlp±bŒÙ,êŒÁ‰fk ãÕÆ_ƒñ”Â$*2£@D(ÿN]¿{ëÓà’"3&›¶£þgØmýâ~¦ìPa*Tà‹¨ÄØÜÑzìŽ@Tœd¡¢ì‰Þ‚Ä	²Ü·3»àLâÆÛ Ÿã}ûÕ\É{ôðÔÏ¥®.MM>ýf×e=;-êñØ¬Ž£F~°¹Ý¨ø`·‘)mº˜RQÞSˆ~ùß?ÌèÙëÎ—Ü,ì½ºWÅ»í`´gä€NK/ôyeTåi»Í`ÓÉ1ƒ‘©!õ²1Äh
+Ö…5Ê¡ÈíÙ¬z¿A‘c\#ýÆÌáÍ ‘`Ýø-h³^' `ª]­‡ß¥6š¨Œ©uã‰Õb¶¹£Hz{s&3gù²eË·UnÜXÉ›¯KþùƒÔñŸ·ð‰o¯á†Fhw´ÝÒ®@Û°FDvÖ¬vå>h7-ÐlµÁaNoOð(¹ÍmÐ:on”²¯}'e7þˆO}Ÿ¢¸y'éËÆì˜Pž7Þ¨Ó V« "ó"gÒ¾¨Æú
+³¨U3*ÞÄ`† ‡Õ¨:Þ,›ê«°Ùdã@BÏ4ÐpœŒuXð ¸èœÉ¦ö°qR5ž”%í-íÍÂ“¤ê,œ?ç³×ŽŸNZ‰‹Ï?q|Â9\,­<'cúô[Ìn ýŽöZÐË*¼{Y`´$ˆE!bš×RÀfÑ¸PÞqY]ðP0³&rx·]Rw|„Ý u¯¡;5øðrƒôù
+'±{5Ì+h;Ï°8ñ4º<ßÂD+Xl|×w²zNº -Å‹•ñ-Ä×˜dÈƒ©m#,F 
+rdšŒáá¸¨š~'ËvÀ½7@9À)p¯±m'ðEt’d×æÆ7|>œ"]û:©9—Í”åh" hØ‰ˆ“aåˆ×/mià9Šë}·ŽrWþœw. ½ïc§¼âÆjoóªÊ\éÔVÚ+œU‘Vg0ïBÁ§+,úíÁ´¯ß†ïË·’½Ÿ&¡$œD’˜$6‰Kâ“„$1I•¤NÒä œCr˜6‡Ëás„1G•£ÎÑD
+TÔŒEcñX2V=V³mÅ[ÉVf+»•ÛÊo¶Š[U[Õ[5o¡·ð[ä-æ-ö-î-þ-á-ñ-Õ[ê·4GÑQ|”eŽ²G¹£üQá¨xTuT}TÓó?ã3–ËåÇ
+cÅ±*úàÿÔPäh<ËVC±ÀÄd4§¥‚÷&Ñò_·|? £CþÀ¬ý–¯)-]³¶´tí/wîüòËíÛäVf~~f‡¼þd‹ô±tF:+}Œ“qÎÄÉÛ¤yÒRéYi^…ŸÁ‹ñ*yìî‚ê	c§FQ^
+SÉ’Jn•€*U¢›w202ÄŸ<ð©·iÃã2qéž4*¬X;J{pþYœáû †Ó¿®ï½+5JFv´ë†ñ
+AxcQˆ BU»#ˆ±{xžË5š^ÓUZ*XTIQM°Úi‹02‘¡F<ëØ1°¼þ Þ>¯Ø_®ÅðÚR‡GxàÙé(SvçÔo¥wÁi©,µÀzŒç=¾9ïb{zaÏ
+KF~0kòéÇ¾Âšá…®ÔÔÔœÄ‰]æW\´6·Ûù”Ôï;öT×RzK@3ÞÔ
+è
+¨´ªKU;u•|XiøÎJw_e}=60 1‡3Êèd"Â,ª°X ¾Üh’H#ˆ'P
+>ÀˆP?ÊÂ(R¡øØ8œþÀÙ¶Íˆ¶H?Ý™üéäI§ÆïÜ·oSuué–õ+†×¿×çKÌ•0aÑ§_øè§¨È3éí+Ö<[µsþŒÙ
+bb‡‡u`ÁÅN~Ï„q$`es½aXÇèÃèr£*9Ì¬Ra­9E–7h#õFŸ<Ùå]§{f¿ŸcÏ “ÏP·è¢WÙ ‘kR,þÌuóôé3M+¹PßOÌ‡¾´Ò\x”ò®x— ÏE½¬T)˜Jk-•:R‰Véª„'ãD€+ÔÈæ¤ƒÜà×çë~~I
+@A 5€”+ÈjA1Žòë¹ÝÔ7,þGl”¾ÿ}îÉ¼Q‡{íÀ»¯=R
+ò[#­7¤[7¥_ÃÃ?LMÙ»}Û> ¸Ñbgì(¨s
+aŽJuX¥Qý‹KÑZ¶2°ÂXå‰p¢(Ä<!8 ÌCÍïz£bm€¼Œ2THÆ²#'2ÔI¹ÃA‘+5ËÞ]!”¹–³vÀ±SÉ5þóí¯%ßoØ-}7J_/Ý¸qéŠU«¸ý‡=ÑÒ5é_…Ó¤ßÿý æ9x=ž×„5M?¼cÇá·ßÜ³WÖŸROjSy”îupÂÆÃrl. e8³8…	@kƒì<“n7¶(
+Ý†G /áÑ®RfwÓÍKDlJç®½·”OÏ eÀ“<Ùöº{wózìZTÍW:*Í`}£_O¶k#Û9­‘NƒÊi
+Ž`œWX2[£<n”-âN²€7mXàiA>Tý:	gÚ MR´rÃ
+ËWmxA:»týo_ümýÒŠ­’týºÔ¼uÀ’âùK/(^BNV®^]UYV²i°kÿâ}/î[¼ßåú`ëÙëßŸÙvŸ÷Ì3óæ/YªÈÿbèSO¹O‘¨“7"€G•ou¥ÚµÆÊ¾2¤"¢ÊÀ38,BåÔF9è0_ ðÜØâT@ïÈ£ÜB"ô‡‘åÏl¢˜Ž´p3q@Æƒ—nØ Ã¹ò;:Ú'“èhÿûÌþ&}-ýÔg#©hÊ¦nìÂŽÂiX}ûÿ`•´Zš)­”fCMËFË1`°WG¶£ÝìvžÃ¡,eˆBàmÅášüN×çc£¥‹R–ìz¡
+@4&õxDÀìV3,
+ÅÄ€°àC±Áu,øáCÛ“!‚<¹‚˜ÓÒE»¬ì2dÏå5s,„‹³‡SÀÅ°ÑTèReÌÔPIE¬8³Å¾=Ì û×Xó¾tL:qoß‰·Óq)ÀãØbf»¿ZvO¶!‘ÃJR[óâT÷a+`]´™û×ˆv7É­Aÿ…ž$Ç±{ð›ObXDéÉnl¥' S‚äf˜AÌûµÒ˜Ò˜ƒ¸3ÐrtÊ2âDh7WÑ°Àiy#ÈÁ°„pž  GnhGXÞa@aÆRÃme@EØ
+îTq6‡«ƒU±Î„¹©o¼L¡	
+ÌJÀEƒ°»Òí[ÆAKZÂ Vq_¬3`7¨C~Ø}Qu1€G
+…ðÛê&»ë;Ñ%iÙŒ¼}ãÇ-:üu·1=¢Nž;‡×W/4¼SAÊðÇ{t?’ÕáØËý—š;¸s’ô›$ëB°ô>[ÍÍ]hfySbâ"ƒlŒ^«
+nÏ¼eS½¥5EG¾gs¾•—­ãc´ˆ³  ]¢ÖâŠÓ&$¦Cˆ’”ÝÐÒ1`nÃezªáJƒ¬ð­ýMöê–pKø%Â’€%–%Vžâ¿ö€² ¸Ó©îDù#!¹»H6š™6¸®˜­¬~É´iK—N›¶¤lgÙ —/]z9EäÞõw¥¯q_lÎ˜ž•œ³ £´Yçáì‹÷ˆkéæÍKŸÝ¼YúqfN÷ßŽù­gçœ-õ€oI ¥ùëJ‡‚Ëð
+ü‘t÷[à‰ Æ~·ìÕh“·+ò øÑöp¬ ïá8VåaÔ"lØ£fÔÈCÀªÁ
+•x/¸O„…—s'*.I­)ÉPªç)Ê¶WPþ·ÙÁïŒG{ƒÔÈ€ÊáÃ2XCXFËª^\Kˆ8ÆŒKÊ.ÆMŠ®@<öö|æâãMw¦_äÜM,³ç^^.- 6|'ôç	èÑO8õlT©VUšWáJõÛa&#,@$Ò;¹Ôrš“]TqýhEö2Z¡‰¿afZv<®6æ;ã'~Ù[ñÒ®_~z~ÙÒR_|ø‡?–-ÛðštWúSêIÎ4}½`Íó%d’ÔeÖ¢'
+wž:Pò’%ðÂ¶s¨»œ:ç@‰Þ Ç;h_`%£{G»ÏX©ª`ª‚Rµ(…O¢¤=p¹`“=äÃC+X8#“M°}¤ôtçàÐ‘Û ô­z²¡ádÁë}Òccqž…ÇU±±:{(}$}ìí,ëE	ðlŸg1^+_©Z…*
+<2¨&U›"8Éf ÄGã\…A`|=á&c”Ëm
+©‰Å&¼5Ÿ=ÓŒÆâ¡¸»tDª‘.î¼{ã~÷ïÏå’¤Ò€Ù/Ð©L,Ï
+åÁ®ÅzyŠ¯Ñ*±’}[9UŠ °(M+KCCë€´ÚBºdžnLÖ6=IŽúæRœÓ³¦é{?ÆÿÁ@Û*é
+ð·Í¾
+ÆUn¸½ZiXéGÛfÝ7˜™M£ÈÄ¦Íçh‹½kš2ýqÜ÷l>ŒU(ÊöºA(	ªyh¼œÁ§e¤òéNÊ©Ú¼Ð¤ËJºí¿9“;ÝÅæ?rîiéºÔ€½8tÌîüGjÆž<yôT·‰±_àêýàJ<“`zÆ…}¤
+0|g¤+a.¼~§L#ÃÞ2?!^+ÉÛ,Z¥æ¡¿\Š
+ÂÎd…›²ëÌ¾;ÉªPç	Ý%çHì¹sMŸÑ\ìRx/ŽœnÊRxyÚååvÁ‹ªåQb+Ág2Neª´4ÿ¡4KÃ’ÔVfB°î:Ãt–Nã,ß	œ%ŽÞ_\SÃ.UÚÑü=sÚ5¡x¯M+ˆíc+
+b¥z•¡Ê¬œ”2w¹… úô%gú¡¯œ
+0ÒXpÆÈãEåOHËH¯K¿«ïÜøÈ#/œcº×øÌÒ?oÆ£VÞœ‘ûPéu‰•A—àpKäÃ ýjžfyü€QÆcŠ£‰Ù†µš+‘¥æª¿Àr61Š‹3HO2„
+T…d>W,.Pé	ÀPC<èMÑ\<'D‰™>L/¾—0’ÆðÂ0q3Ÿ™'ØÀÀÐéI SAŒ¹?7½K†Þ–ÕtDŠÈ¦¦—|kHãŽ¦:¹?ŸAfËùv»W+
+7v2)¨=o”[Òuet­®ÏÎ‘‹¾BîŠ}b4~W¿Ó¢åÞx ³À0D	V‚sÕaìÐ€I {Î©yžMRó(Y§(
+KZ³Ü%2j‰ŽöÔöFr¢ZeÃvÆ&ÚUQ8–‰cU8‹É;¨ô>jBú „S Ðo“{(øxðÝð®t·Jºs:.’?îÅqÑ¾Ÿ™€{_ø±OY¯gxC uaÂ
+|.%{?)ˆ‰ML(YÝb¬z³ÚÄp,¥Ò†éFÙˆ]ˆ%QB a)$S…9d¾ ¶ó@0ß÷á‡áÉ¸ˆ§î'ÀžÀÜ¥á?N4#I<Á]¹ŸÆ~x/Žýð~ØÐ9`#Fµäm¼ªJSi­0TÙQª6ƒO5§Ûe¢Z¤9·ä, H ´ÙgJVVW­\YU½òÒïMMw÷5ýNnà>8Hú'xð:éŸØûHó¥%ø¼
+¯ÄK¤%²
+÷Ïµƒ
+@q^;®4"0ãf£Z$,âRuLÈ©J³(V@J9mÛ¸6ºÙ8è%.¿Yöâ–5R¼ÿ&Róý›g¹¤¦
+—/ß°óû¯¾þGÓ.%¶˜#ý&÷Ù$G¸áÈi4‚+«lMN“Ý¨5 »`o1ŒtTLrJÙØ 3"KNÆs¼»MNG°	myBÊ… ñÞï”%¥T[8Lð@22¤béK©ªw}!óûÃÜ¢•PÀ›‹À› ‚¦z; `aÔ¼‡aÎÃ²L.Ï"+ÃÕ˜¯Ò°œ)PÅ3jÆ„BôŒÚ‘ÊšR,j§69Tq”y¦,“?/žM™hV:ÑgêýpÖ‰mòl
+å©If/ßÊnòGÞãƒÎ}±oÀ‚	ïŸÃÛîbþå¦¿^¿¶ryß2s§T„‹_ÝTÂ]ùæ“ï’áM·ž]±´ÄúÏ£ÑsÞÎ:-Ñk<Î0§¨"‚ÚæÌUkœa,¶¾cyÍ^iÂï ×ØJO…©*Æ©Ö„
+(*8KŸb²"’chŒìk¼N'Hä°µbümrŸš>BÕF- T¦È¬5‹ö7y$LcÞHÀ¸ÌíQ‡Æ”ïœñÂÔOŽIø¦\ž6ûÃ¢ªš9ë§|ë®
+­ç¶Ø){ùŠÜö”O\ù6!á³>ÝKÌz:Ü‘T¿íƒÿ
+}O‚qÜã( ¯žW_Gðè9:3('ãZ]0<‰-%œ“âÀóÜ»Â)¹|´ø×YÎÉÄzmÆŒX¬ª´Wñ*§ÁiJ!àœ­š
+2# ´ßBç”9ŠtzHSj´¯‰xÃ9­!¼xè°y.ƒölVÏÜš©SjºõèH:3›|Ú£²³;9FMgîúŠ~x?§SÇŽºœThËn’sý½±˜æ2‡ tMü(\Fß¹ˆÃû@Øm’$.™†™6%
+ØFäÄŸ[`öðÅÊ8á±¥~w¤~k¸80¤2îB~]Ð¢ï¼ÝÁªÔ*V­bÔ5˜SôB€àÏÃr¢(C´H‹=H›«W)2<x QKD¥M# $ÿd©/»Õ/<L|ËîA ÞB¤ö×®¢‚4&Œ	cÃÔ4;§¦‰éêd§±i¢H;ÆÃ¶ãbÄ8•G¥M'™t¶#×Iì¨j¯ÉÐFƒñRÀc‡r#ù‘Â q˜ª@3Z;Y,Ò3O³Åª§5nNSZ0¦ÿ·»O–×\Ú]~òÚÑsg‚íîÎDø®²õ÷â˜¹>ªWfàK½ŒNyû©<À8¡¡_-x"laÂÑ/†h˜ƒ4¹@,¸!¯îA|Ávâ“P'5E×}×MAÆ¿rè¯C¸/“PGÚAÇ±;c˜X.JS ™GŠ¹¹
+ã6ˆÑB‚DÄjq¢G“(d¸X ™Hf#u®€'(¤ ¨bè€Âó¾ºâk_HÏKs¾Ä·Á½~HÒšr}7È²¦EŒÊFK,(¢áÞÄ¿öUD"í«˜KÝ-@†c±€ØlÎ‰²•¬þè÷¿N™,j=ŸáéxÚ’‹BœdƒïLÓxò’¬[€Žõ²Ÿïá
+•He®Hs|•`Ì&!žúy Ú¦Öä¡Dß>Q)£áåhšó£»ö1g|·aä5ä÷¦0îJõý™5Õìz: tAú™Ë[À¶8½¶–?HjÑ˜Î4!ã“2>9éä²ºMiV¾€wýú«TÀ[Êÿô•ÿ×ù,Ã2‚žï¡£=Œ¹Þ÷3ðá7Ðg€g“–g3µø GŸ:ó„–<4È òl€½ ÙÓ"üú+oùã›ržUžÝ›ÙÅ–È¶ÄîU3,<zÎ	ÆËçåÐy¿0÷ñ û¤õÒóûð ÀúK¸TšCdÛ …²%:
+e8€ê0‹HÒyÿ,p½x?Iš‘Ÿ¯Ì™ÙØ[ä.?	îõxUø0:Äâl¦eµß^Õà~{õƒG‚›½†7*ÿ;ª¥wùIÒ*<ÏŸƒv³
+hˆ÷¶Ï®µTkÊÌ®Òð£¡e‘õæ*»ÛY‡^Ík»‡³¼µK;ãmêºR•ùÑ$ ¾Ûþü«)ËŸ~	MKOv%GlCÛð6²M½M³=p›m›}›c[~4nÍÅd¦Óð«%Ó	§ËÍŸ{›Oê;¿üÊüé›öàC‡:½³äó÷ÿý;^±aÌ±‘“Þ-(=Ù9*œ¤=1kâ¬K‡cû7-ÝY8öýíï]QœÑ¾.:zÐ Ô
+Vz_®
+´@_CP²7È®U1eU™µÊP¼ÙÌæ^v-Ï õ…¾¥¦*K2@¢QOÛÜ–óìò”WT4E¦bÕò«W¯X¾ªéûøÍ“Îþxã\aUb]IúôË¯®\¾ú%™7¨ ‚Å_¤Ÿ¤“Ã]CKŠqKí%r $o¶TwÌˆJÇËc™ªž& ÌZÄ÷™mÉ?iòîÎß% Z8Ézú¾8HòI_af©Îë³aô›‡ßÝ=nS×¬¸8Ü[àÓ¡]üû];~ûñ…ï:u¡|¡õ’f É¨ð…C– 2½¥L¬Ò×ãÍŒ…(ª—É¬éMùB‡üa¾Ð V;)¶-ê`FÔÕ%Vž»qóìÄjÉ°jùòÒÒåËW1I·?×<:wÂVlÂ™Ã$Í§_^½|å«/[è) ¾XžÞ(ˆõ±ºTµ†¬Å|™¿ï(
+¨×U…2$Ä¨
+äQŸ³ÑO[ƒRjBYu
+£ñö-9ì ÝñóÇÚÂ9@A3¶À÷ýÑ=ÇfL91Rº/}‰Ãýô÷:výªå»dÌþà ²ó²p Öb¯ôÍÉí¯ïÝâ¯¾ öÀ5#ÖŠµ<.C›õüq5	Šãu…æ’Á3ûë¯Ri¢;ÕL9g…§‡âÖ™uš‰d£/N€—J‹ë¤+8îõwxKÕ#“'”û’˜‹åyu{9^ õfÍ~íívhÁÑ*Æ\¨*s–ÐX§áDÌñvÑÄk{ñf³«7(lƒôŒ×¯7(Êj¼Bó"Y•ï 
+y€!;“6ƒkKOcF¬\ºrmùªÅ+ëný«ÿÎGÇoëöÂªøM3nÞl˜^‘TG².|öÙ…
+_|)}í“|!Áµ‰ñÛ÷Š‹ÆŒÂ±€EÜqèˆõ¨µ¶8Xæ_¼×®Ò3ˆñ5Õk7C<Ì£¾:ðä=-TeUÌn”‘`–\¢+O=ÈF‚
+>4õ‰¥¥uu)»f¿ñ:©mêKj+×|£i%oiÚ1nÂw”oûàyÝáy*¤C‰^‡X‹´
+êÍè8OjY¦¿ó\ÔO-èaÀ®+õàCý­	œfuCúžá{Ï¾Ãauuì8_Ry9“KºÑitXÊá9:ˆÊ:xC9„Õe"®eŒ
+úÍÌqñ„Y#1°¼)å
 
-    function Logo() {
-      return (
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" className="w-9 h-9 rounded-xl shrink-0" aria-label="NutriSnap">
-          <rect width="64" height="64" rx="16" fill="#10B981" />
-          <path d="M16 25V20C16 17.7909 17.7909 16 20 16H25" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M48 25V20C48 17.7909 46.2091 16 44 16H39" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M16 39V44C16 46.2091 17.7909 48 20 48H25" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M48 39V44C48 46.2091 46.2091 48 44 48H39" stroke="white" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-          <circle cx="22.5" cy="22.5" r="2.2" fill="white" fillOpacity="0.9" />
-          <path d="M23 41C23 30 30 23 41 23C41 34 34 41 23 41Z" fill="white" />
-          <path d="M23 41L33 31" stroke="#10B981" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-      );
-    }
+~±•¦è'§W,¼2/+ëH'ðw^•nŽ µ²0?”ß/;qiË"þÕ
+?åÚmÙ¾ôvm
+f²fRÙ ;Ø‘!œ IX \%õrmöç^T˜ç»£Zàxcj
+\ºþ¸ÿÙV°D=¼@qä žˆb ±sv1´ç2Äžd™CžæÀÄŠ¢lˆsðA‚]Œa¢¹¡Ó	¼t–)öeúÃùáÂ4f
+;…Ÿ"3ó¸b¾XùKF¦±ÿ­Ô
+KßIãKêy‹o¾(hêIr—J9Ð÷mÐw5<‚È1êZíI¦–ÐŽxM­òWPŠ ÓÚ³NT£ä<Y<røg7^= }¯áŠ…Ïl¹|œùsÍ‘Ñ¹kÐµôŠ7Ún6¨X…ó‚U[ÎÔ wd2ˆø<Ó C^ˆ}@P7u¾Zp¾&Ùù5ë0Ü—íSÀejöõÛò7Ã½Þ^Él2—Ì'
+Éb²*Y¬É	Ì±åØs9A9Á9!9¡9Î%ÌÖ?™!.Q-Q/Ñ” –ÛÊíåŽò òàòòÐr§–S ·Q šb•/’Sú®œ¹+½g~§]Y}ûd½öškBNÿ‰Ì­Þ=.J×šæ’¥?Ï^ðCÓb²ô×Yô›7.;§g«¾/þª¯Çÿ^_¯ÿ­¾Zÿ }eÇí’Õ•æÄÁô–íœœÏáËÌ¨LK±ˆÊlèÎ˜­]ì²ÑÏi3ÓÛ¶$…•­[W¶fÝº57~¿{óÆÝ»Ìµ/?½òÕWW>ýr‹ô‰ô©K8Óè9‘>·^Ê†çR˜æ
+iõ‡õú*|‚9
+¾°—ìÛ ÐÝV—èií§#<„æ:D]â¿~<;©
+ÿºRÁ
++×4áÕå“NI7&œ†ïø¡ƒbóK¤Al;WÆ.@S+v©7TŸp•‘K/À0]xé¶4µõÊøaƒnrãþ+—//)Y¾|%	J¨šxæÆg¾:Dâ(
+à•›V?:g‚§Ä‡=Zþç]NyX|2¡0:‚†A&¦R_¯:.¨y‰`Ûä¬4qù<÷d¯ÇˆŒØh
+Gá8Ü”Œ’qš1ÙäE^ÜÍè5å£|œoÌ7™GcÒ<»¬Óü>»kwG—u:ƒ)Nl÷ùù¦Kì¸¯æ.ŽˆTìßè‰Fs¼^9/có§elÎ0gn¨Ó.gf¬¨c-¥Öcö2[æ©7UÅ„*©™Á¼¾À["zÄ(îò¡ÔŒQºCÑ—¿d·Mz¦%Ùô—Dß6“DZj˜ n{tÑ‚Q û–¬iüäÑÚ©“ž¿âŽØcëó_ž±“ÍÚŸ˜øÈ£ýúºõA[í|×í®OOŸ0|I
+Ñ‡mXüò[.¹¯Ë€÷"÷èbŠ×®çDˆY	kÕ¢FE@8fýÃÈ£ñvvƒ\Îè¯æ{Èþ™È$¼]3fÎ…ï.ÔPèÁ½$/oÚ¶pü†çÈ¸rÜÅWƒÙ1Ñÿ*5>®¥ºßŒ€¬ÿÊ\„?sÓ’º‘gZ bÔ‰ºi³ž]}èPÊëOìÞ…wQ@ÕŸßß¾ë±Âï”ñ,„>Î`ÇA<5Ñ
+>‚`›
+ƒ?ã!bæi,|œ£3ï˜cû ‚<×.?ÿ?„¿û¢åÀ^O“h"#²,G<„´„ëØ]x÷À=JOþ~}0³ûþ¶–œ
+Ð¢Å&o
+¸PµJM3÷5¥šxMÚØ”¤MIÚØÚ$mŽÿ§¤Ííÿœ´Q²5-É›ÖÜ~™FÅjÂP%ALëàBTÁê M˜6
+EáXÅÅò±‚[Œ×f‘.‹ÏÒÄlm±ª§¦¯v¨X ¦®D¦0“Ø)ÜTÕDÍÓd>7O\¨zR“`P;M
+9¸0u˜:ŽÄq]H.[Ý[=\=•LáŠÔ
+Èb¦˜]ÌÎçª«íÀ·–¦9žÚÛ^Ü~¢Vº·÷}{sInS=Sr™ÔT­Œkàårà¥½îí
+ˆDà°ýâXL0c#À!Z[­¶©Ô˜~iÔÀ]•
+x›«XÌŠ0æÄ¿Gúˆ<E-4áŸ÷þß'y™£NÀ>Â$<Ex
+¼€µUÝ‘m¯ÁU‹ÐGqË±;ˆ;Fš‰ë®HuÒ¡+¸NšyÇâhv\ÓMuø})‡ô&vi~Aé«½2£mÞ:›^GEGCTZŠÀL63 @›Áˆè—É¨Óë6½^—kÐ!½ªL8aÒ0
+:šñ5‹æ>ú4ðVjúd
+Ëz(íýp_åÔ±Ó:˜å~Öø´‘ˆ&ÑìÐ:tQú(C SSópšæ‘yz¬ ÎLÚSÀú‰½&D$®µqÆ#£zIOàþ¸×	\4ç¨ôGÇ¼¼ê1
+lžo#3]éë9ZÃÂŽ |]à
+a¨>ˆ6Bqf-:XLd‹û ¾‡šÚÖÔÿ”3ê@sF^kÓAìÁô‡1âDfª8‡™/ªÛ¤‘¾gš‘e¾wÉ²¦Øñ»|W+jLÇ×Ò>æ6ààH4É›î0X5¼Gd´†j¸pƒ4µ*T‹O©N[kx´*5è@¡j.€XP¸£³ÚÀyN%Ÿæ_Â`ô)q/x€–â|z!™£v´3n)¢„½ŒNþèN.T¥Þ—¹íýóõie]º¬™úúŸÞžeCF>>sÄ²úu¿þ¥ò©ò'+~ýzCù°µ¼¸Ö¼vËåCå:y³JêùPü6uò¾óþ:ùÝ|èHô¿màAß§z3Ã<ÁZƒ¬±:,Î Gm0ªuŸ
+>m¨5ð„8‚¬Zídu›YfílDVî}*Í%›ÿsÿ•°QáA²ÍßéÌDÜÊ…ÀÐ„-s!Ý}ÍÐ39tM÷.îš¶Æë]3m×Ÿ]ê
+Öü±em°cí‹¬)(ßðõ¯O–?UùË×•þàF¶˜Ñ¢`Àõf¬a
+HÏns€6iB>:Ä(ON_öe_¦u¢òJáÓ5våäeYlq¿ò#žÔ˜œ6pMŸ¼çM/ì«µ>5ºg	£ÝÓ)3MÍºìrödg†qêÌÎÍÍ(C:À®aÆÉkØn’³F},¯U
+“²Oqt­Ú äQö8Ñ¿n÷ßà'F£èz]ˆ
+>i~²é:œ—×*s=åv±{á~VY
+‡c$ÿZ8¸:½¢¹YY[ÌÔÒû™!L8ÜÏÉüÛgBPº²þzijÿÐêÃ 
+Ôäžn8Z—²ÙÙâç¾}{ôÒÞÒW9u¹˜ìè÷è¼éÓºv
+Žxn<ÆcŒ+ÏL5ÕG[ìîE#3Ã0ÖžHŽ
+*ÂÜœ'–MØ`q»ózE$¶Kë¿¬¢sjŸÜ’ÎŽ–XœY±ñá“;Ž ´Ëk$¡Ñèž Óîy#¯•×._Â;¬mY÷‡´t}ßCëC\nÀ§i¦6ËDIüÒ2º4§WQ¿UM÷¿ý¶®ÊÚê7F«{¦u©§ôy7ê¾¾uÁ'<[^ËÖŸ­~>OºÐµ$‰üÀŒý²Bãˆm]O g]ýµÌ8éíƒþ
+h,÷É+Àñ¬ kåã‰­ŸÖ HßZ^ÅW$B°ÍñLOmë:jê´ä¥rNC®
+y°Pš0MMì8)
+Ÿ,BKªg÷rW¡d¯Žub£Ó`vê8§,/ÏS–èy5¦Jý*$V2—tž®Ÿ£5CþzSZj€Ù] A@SVKš‹Í,®ñ¬ídŸ“rC‚5IøbdÁ¹R=nÛ°R#}ö-„Lß…ˆTG*ù`—Æùë½¼v ªU‡«jÍÇqm¸ÞÈ™CŠ7÷t)½U–j€¹Üø?Õwñn.ùeìÄ!Óþ}}ÈàÁC¥‰xMÍ c',Ÿqñ}ia¤
+³ò ŽÁ§¥
+CºuZQ=kæR½cÕœê]2ïJÿ`Ç´ð^Å ¾×2 ÅD^-ðœÖØÂ¨¤ÆÔó©rØæò3ŸSáÛ_‡ÿYW!õÇN€1ÌY_F›ñ”ç?q-{œ'ˆç0Œ¥hô)]Ë¾íG—™auô×ì8=JÀ[Vð·¡CàcÓâÑxÕwÞxÚðù²eëÐÜJ>®“Î0Q´	ælE…Âó"hc
+KåV
+ÑqœWýR™­F–×Ùi=P’"jm­‘­Åúã:YÂhµíž§¥æ¸nò/é`Þ®óxtáŠ’âGkkG^üùÇO)ÁÕÃGŽÙäéëôÚ®];d÷×ÍŒw“ýspü˜|ìÛáx¦r¬ÔEÁqo¹ÿáx3ÅÒ(Ïk¥5/€Ž«x-P‡Õ<ÒÁÐ¤Òr³ANFÉï0Š6F lÍ¨lDMA"+Ôàÿ.ø–b–Îux.ž[W'ý@ÿ>@Þúƒ†¿k
+nÕUî(Ø„5ò:äËî·d{ÒÃ|.Ës ÊõjÕÄYD2ëT6ãU*¿×gQýÊU³µV®Öt<@¥T!Èd´ÚÔ6•JMñçá²4Ñl8VB@*nŒ7<™yýûOþ„é5W+ðšº÷%‰	xlž1ÔW†¯>ûÚ®êûÛ@¸³€gN¿Ü™P„Wdy°&
+ØWe‘óŠ@,m­†ÈYR¿ôY-ÄŸ=4§ccª“ÆWÎtc¥#Ëœ½óžtñFÅÓØ¾GYíŸ{Nt•ù@qúy.2uóêd>8M)(•2âòexRFTZ¹JÓª¿0Â£ô<Äè»+ŒŸR“ “‰ñSk×cƒôçºJésüÄô}˜¿‹?9'}#mg=+ž%æ’û#Huô¾}Ÿ|s/ŽÌm*‘i}½ù&#ËØùØ_s
+Ç¹ÕâÑù<XÈÎ‰’EUÁ¶­â‰¬©~M-aŽ*Õw÷â¸¸{Wh›þ8Úœ'óc
+Ø“"=²Ëv—'^oâµ/:²»ÆZÝql có÷v×!7û@Û–4æ—âŠ¦„Šn™á¤ñôœEÔGÈFGú ÞOâm öí¥ß
+_ç
+RrA‹¨~ñ™0.íP†WáFf}wÖ¬â-]âhòì "¯Q(3EÔºµ1¤LSoªŠ£9Œ«òrµdlt…Ó <g´d©H@FŽ¢/O'#ÓÆ0}O³\ú^º¾®‡6mš÷Í74ƒvŸÃXàˆ%räkKpHš»§;í×ñ}OZIÞ+å_ùŠYº@ú\Ä?¤K:L¯Ídx¡Ï¡!]µÄ¸VÇÙÕqOùcÁNÀãJài šçÕøÓÐNYŒW³}Ùr W+'ªM`#j>);øé· *9É-ØxBgè`/N¢	ÄgB¬1ØØ§ãƒ:¨UéD# }c¶òÁ4ÍÌ`7#ÀèD3nÌ¤abÝ…šOÿ‚™wŽí*:úf~9šÁ
+æC§7µ'Æ·¥—ñØ·›~%çñF)_¶É 
+L”×ÛÉLðšBÍ:u ÃÈë3Dpºp@Ö€T¾ìì>¨¤˜¨Ì¨«âË…*û	ýæpcc#M+«ë÷êú
+Þkì7xdÁQäBáÍÇ(HŽ¼Ì¶Ã±¼l×f¢Ù¼L°åré–É ¬''â¼©Sç]=sú›ºoNŸ¹ZW ‡Ì§Žª;w¶;¶b
+{qXˆ«¤ÉÒé
+|îJ³¹%¾×ÛïÜ©RäíA=·
+¥zCP¥VU¸
+Wj---m³q©Æ5r&Û•Ú6~ž:ù6åm`–ÒXÅÅbP|¥rŸoêñ^01}ùrZ²Í¬h[´m8Zøò¹ÉE´n†È¾·ƒl—P;¯M¬ÕÎ8®
+Ðað‡Ùˆ´¼º§\^wÕ_^w]^ØÖÙ)àÂü±tÉÒ% ¾Bÿü¯O«†SÐ$=psôyy gëäü³åxÝv›AÏ™2c½ª,°*$¨Vë<‚ø€Žwè‚´|HõY—S•Õ¨×¯Þ2^¿!º¼l·%œ™šÓ‚ZsÃ$š.cKc>œÕ¿ÿS‡™Ø”µÖôÉ‹/^ûguÕ%ãZÀ~9§¾¸ýþû7ñ=Œaéªt	”ë_Øò³ÌðûÛLÙ§É¶Ð_ 	ÇøgÞ~î1ÅÏùcÅ#p~ÈkêMIˆvi<„#¶]`©-¨, ]³9 *´%4Ü­Â‘Ñ<ÊGxcwÔ3™&úÎOÝº¬LXù×—\—n¥+4B¤E[ÊÚ
+YHÿ&%ê¯M£a£’í=òÉçç?!›wevëX9óÛ†+sû/ï4}I×yÝFÜ¾…?Qüä»ìW>úúsýÂÂ”í<£w<U½Ïaßæ|ì‘^cûFwX>pÉîiO.+½¿AñiÊœ}Ð§Ê{‘üïQx2©•'-çKÛ
+ç»˜”w
+Ù÷Ã­BœW—ž“ž”hKäG§øß¯”'Lƒû{ÈqÅgÈŒçÐZæ4“ ¼mY
+}à?­…&)¾“UãyËGþµÐCÛ8Ô¶/F¥/@Ûe;Bâ~Æ¨ã…8ºZ¿;òªÝMñf¥&© ö
+³E…k:ØPxiØ
+ªµ…hÊÜ¶÷M|YzR}¬»*
+1©QvÕ ýœ0f€­›e@üì,e2®¥RêD¯ËéºñVª<§ÞºÄF)ª‡È_™XÅt‰š‘îšŒ¸íœ;{ÛY 9*7±6’?tØ iç¤AùE“óó™Ý’uÂ¬üeIõ¿!¹ý’ÁïÕÔ¼7|I’çÙao­#ë5Qªõ+K^Škº¹ëìÞóšôoéß¯á•ƒ_Y—ž¶;.¶[n÷®´¼–9téÚ¥ëÏÒGp<F€kLú„¼Ì@
+ÒvÜ'µŽû‡pÚ¸ßä¤ãÎ‚“Èãý×±ù)kÝâ˜9ÌNîWÀA(Ük²žW}h8*‚íòƒÍjƒýÅ‘2c“q›7Y€üÛÚÌ[‘¢®sâ’¯X¹¿nùÀ™3æ?1‹û5%1áÉÜçî_¹âðÒ™ùùÓÏ8ëoäÛO·ÊËyÕÉj"÷æ®q#{‘ËëåI-jb1J:¥È 	 EE¤xRS”ƒ/2ëYØ<óAÕÇŒ–Š´þ`øzrÛõß8g÷¢…oîY´ð
+roá»,|ó
+ê)N}‡½„rP/j}Pj´eÚÿ_
+xk!šWþÀˆ Ì-DEgúÿ¶ÏŒè‘¡üÍÁæpÞžaä-|DTûŒTÒ£—;(+cT—ö©1!³œº±,;Vçœ“Ú¾Ë¨Œ¬ 7\î˜þ÷—Ó;})}qñ"Ž¾ømÞŒ¼¼ì%v‰Æ1ÄÓ~F\š®GßtgÇÐŒ¾=tiq3Ú{Ûµ‹9n±Ö>¸årFhGg:½?^Ö,iFŸH_|ü1Žõø€hƒ¡…­²ö…,k–ýœÎ¤IR…›’tÈdÐ±òà`<­a’X7`† ¯–°>´›ÖÒ?M«ÆZV2Òœ–Š®d’è<¥ÇºJ·¥ÛGñöAr; â–68†¶Áá§$Ðâ‚–6äTp3¾"ÅA+—X·4f4æ(Öb-{
+CÏ±óÙt¶¥€ÉEãÑx€’TJŽæÝôEH!YI5áäLøò' ö0üõ$Ó³„`D¡m`ÎÈl“Âiù´¼²)3ÃFoJf~Xš±ÇÇw2xQ«jŠY¨™»P3í3Â¿Ðt½é¾OÁo¤)‰ç¤Q£ð½¶é¦Z§ÕiDÈ³œ j5Z­N+ šdXQôLÆŸ¨ÄDŒ5¼Z'²ÂûæNñ	–dÌ±dê‚¹šsqš¡é~Óõ
+Â~n’†âDQ?i¬ÕãWGI#92F£˜B‹V¯ÖŠôˆÓ©4:î”FJÀéŠžU =l'v0èN¢7DM—äŒDŠc´ÊzN–Á*žP…Ê–'è7Å²*œ©Â6T¸‘¶?…Çà±OIÛñ¨§¤W¤ØƒGá1sà˜þ‘vÌ¥÷(ÏÜ„Ž±YìB ©ò¸˜3%V^6&óÛ#ÌnƒV{ç“Œ§CB¥=Ò·–.9ZgLBgÉï0ÕŒWÿ;G-êÜÒT);œ×¯ˆˆŒü«ý0 ûAÍ‡ÿÍmÍ ¦EŒ}Ud êðŽ
+¸}ÓI:Î«B*c 2.d,²÷3Òe_w¥“4YëÕõÁÃaH‹q	®Âüh×	ÑäH‡ôyO'‹è—Ô±s||—)ÉÃGjµËL†äDç°Î~á_|„ÒÓ¬îŠ
+9Q‚•œ#	¦Hì¹^›wËùslEÐÎMÒkÕ/ÆÖÅÍÿÜ‘©
+$¸×s
+ŠgbœÕé».
+W'Ow:ºöŸêí%Cp„×ÉÏÊ„§EÃv¯¢â^EEËsñWì-æpKm&ùŸk3éì¹}Jz·š–f¶©ç‘óW
+Þ¬ÿm=:þß•óüubìÿr€ÝImËy€I\,³ït(üÒ`Æ«etH/ä‹8é¼„LNÑ*«Òd˜“æjÆ
+2N?WóÒúu/ñ½û÷íÛ¿|Ý:h3Œ
+eöAÜŒÞõºYÐkXlÖ|Þ!°ç­š†ØÑš	‘+†ý«-AQéK)Úâžd¤Œ¢Fñ=±%Ñ4ev
+ƒéyäUÎ7“Ï{sTH«¦JcÐ
+&ƒÙ`°¬†@ƒMì@¬ÖkƒuÁú`C°1Øl³„YÃƒlŽà0<ûg6Ü2†¢°úAçIa–Õ¥Š$
+ñ¤‘Ñ^é¢#ñ"ùˆ‘i	èûÈŠ!®–ÅçÇ‚¬îYåQ&°™£Ò*°DÃS¤¸ÔÖîêåî
+rwø(ÝÅiîhÁMÂ6Ü-=°¿”Šð;)ïQdæ.Ê¢ž„&ö ^Ö½€¿{,|Ú8ÿ+8Ì+±¹añíóqfT|ï§¼¶ïÕWž¼MHd]ä¼Ë>’Ü5*gþò~ãE[E^ÿ¹ãm¸.¾Vzœ:(2HÚ98*&¶ [W³jCBD`jHLQÿîCŸo¿±{djïIi¥Ò»ÞMØ|ü—ýñ¥¬‡òÙ‹Bá õŽ¦ö-¿þ•]SØkmÙÒÝ
+n¦×e¾œµtpÎ‹#zÖõFÍïîx*»SÎ<lÞ³vÏÚýÝì–´×ÆûsÓV9Î”ç’˜/|n
+¨ƒ”§®Óô_9"Óá7îiò­ÌR™E1183¦]oiäåñç°dBÖähWbÖ«ïÞøhõ€A ‡óPâˆÐ)Íq»Ø´ü(GS'2é2nß¯Û°¥	i{D¦Ž˜;i›oí;Ë6b|tê¢ýŸ¿[Õ;f¯Â#ö(cáçúý­¡—ÚC°ˆÔjÀüƒ5´ù­â¢ŠŠE²aÄë*
+ÛHp×“YÏ[Þ/È“oXôµÈ=ÆâÇäBÿËÞ/MxhÁeÎ¹sxÕÙ³¼ñìYå½´þüŠ¡ë!²9Ræ®E–Zk¬ªT}LWÆWÅ:ÌQF3c
+WÇ¯64´, ðùä™ Øiºõ¿{E¼Œá¹¤Ÿš‡ÔŽë_[øæ×+^zuÕºV÷{³hÊÁüOn?KÆÚ6ÎØy0$äÍ÷”ñ<¾nXç¾CÁ¯Ùí/­ã_o+cuù]º^3W
+O•ºSA
+»±õmFm+NÛT›¶Tš¶ú˜Ü]àã´ˆ°˜iyeVÕV-µ?¬¬¨,|Zí’^>/Û%–^WìR”°š¨ZWFÂ˜–÷Fiéz’žàéK Ò7Ùvø‡jî®ô‡LG1]‡ Ó1å ÂÿOtàÿDŸÈ ´QºÆn†¤œ¬þžRE™ŽLàG5÷ Ø±Ñ^‹8VŒ±Å‚7dµ’óWûÕBŽ ?V ×•ÇÐÞkYÚÿ–r žUn±vê÷.•í|µŒûCº»o<ÿ=.ôâ'a9ÎôÏÁÚhvÎío¦•ÃïåÅM˜dtÓ9=-'×:Æ5Oz«0["=	cã¨†ºÌáA‚Õ¡“ø±
+SçLèß8Ö} …)SýßÞ»˜Õò}UæêÅŽp(*øDù0C
+¥uK÷W5[¸z?Jzð/‚½ˆŠÈt‚Œ ZøÎ…m>Ñ|¾{Àæ€íØÀv6ÿ½¨ÑÿÝ²-ðoÏÂö#lý•ß7aÛ›Ž
+”cüì«ýíŠôMöðl¢U—È…²ˆ×àQh'*Àp!¾&¡åè. ÜØ+‡ýR´-Æ7ðT nƒ7÷Àý¥pÇIDï/AgÐøû
+gçÀÙ9ðËR”„6P„Ìpÿ|M‚Ø«7°É­¾N ð9!oûÐaÀ^Û •ÐN=*ÁSÑxî	Z‘†ú£"t}MÌèkx~
+l9¿×|9šÍ¨ R£þ@wüŽ¶åBÑBøþ~U
+O*Og¸²
+"e´õ:Ð^ßSÐ"Ô	M€£(ÎÌ{ %ô'Úå°¯‡_” å8ŽZœC[À# úXtœ)êzÀ÷W¨'á0Û¼¿G)¤Upÿëhþ
+ v&=†Q(äýq´ }Œ®¢Ñm°4"6b;ÇCñxü8žWàóø.É ¹d
+ÙÅˆL¦/3”ÏT0·™Ûl›ÍVsAÜK|¾_ÇÔB†0X˜*,ªÅ1âjñª\ÕÕGêvêõqMˆ¦‹¦H³V³WsYÛ[û‰®£n­î²^¯ÏÖêkõÿ0è
+Ý
+»
+cŒOk¿šº›jÌ1æ¾æuæ³C>·„X†ZæY6Zj-Ÿ[nYÖÖÍ#÷Þ´åÙVØÛîÚŸ²osD9Æ8ª×ƒƒžjŽ
+¼#¤oÈ±ÐŒÐù¡ß†þáçÜæÜí¬s68?v^uþÖ1¬gØ °çÂÖ…í
+ÛVv,ìfxjø3á»ÂÏ†7ºþow×ßVuÞ¯üùR¢ø™8i!œˆ(±Y‡ê­Ã²,;"²d$9!´iw­{m‰HºÚ½W6aM›±ÂÖòjWpnÐu-¥]·uŒQw,{ulÝÖ–¶…®kYGWÊZF
+lÙzØw¾{®^1¬¿þ~³ÉÕ¹ç|Ïÿ÷8G7
+ÚµmxÛÈ¶±m—o»eÛ]Û¾ØØ(œÀ;w î
+<}ÁônlŸÛ~÷öç¶Ÿ
+¶»‚Çƒ7ï~:x"øxð©à
+;®ÛqÛŽûv<°ãÙm;7í¼tçòÎ/î|®cÿƒýÏ.pŽ|ràÄÀ7v½u×
+»×íÝ}Çîì~4´+4º<T}.ôýÁáÁ…Á  Ÿ¤*~¢m»²[9‚®MéQîŸþQúzU|ªDÙˆ§X¯Öß®œ”cŸÒã“ã6|wXŽçß-Çí8þŒ«J‡ïI9>Kéjë”ã³•Þ¶Q9^«œ×v‹w®ùÀ†¯Èq—rñù*âßŠÿ¥ìÃ¤EŒ}âs¿rÜ¦œíËÈ1àü¬·ãøv9V•M¾Gäø,e‹ï r|¶hÛ"Çk•‘¶´w®ßÑö)9îRòçç•(}ÉQÅÂ
+ßTâ(Ï9e _‡•
+ñwŽf‘‚)cHãÐ÷–XŠ¡hXÿ!œc…ä”0Ž"J™’®É²éÎÀWyðª#¥_ÇÑÕ(á Ö1Cî<ŽËÈc‡FòJ)ãµ‚4³(·€tùMÔ«Ñš_Q¢få¨U˜Ï;¬?7À†/¼p›=ÊÆ
+ŽíX†V
+±x9f‘b‘¥•ÍÒ†mX
+†öWk ª,—×Êó†Í4Ë`…2«Tg‹…ÓÍ’V(£‚fK3d§°q
+íßå¢H1­l³)³Œ3c8mbò)c¦yä5Ix
+, aq1	µaÄy²Ë.˜e6Þ³·Y²'·EªºšsDæÆÔ‘ñ÷™3Ëˆ­ƒˆ+w £6‚=~ˆ¾GÈX@aä5ñÕÂH$Ï¢˜‡Q®<JÞq*#CC:
+]¨†m³jåŒ9Óš7Âe—',ðrÄËÕÓsS¬‰¼3(
+Ì SYDZ‘©ÿ7ù'2Ù¿ªf7Žm>½ÖüÊàëøÚõ»:ÚuŸ
+EFëå@‰P=‚s&Fþ•lžM“¼I«çµ+;Ok†ôkž´”)+u’3G«FM›a7ÛBd—I–‰¿"kÇÕ`¢TGF¸@Yáú’“H{2²¢¹.4¤ÊQ†T¤tO‚Cß%hÜL2¨ôÜ4dI€"'xuzµÉ®òhÒ?7 s˜•%’âÐŠ‡ÏŽŠ2ûk6Ö5ˆv"ìw°Ü<ë˜ˆ™
+^MÔR%;ëÖèäC¹6‹«­z:^^CHÖR-«’“EÊ<õG"S¢¹F<ùVSVºÖV	ÃPCtÄ¸Dñôb]¯_¹C/ãG¨æçõ%F’Ýzpe$ªÍÑ?³×r®µ•ZF;-YW÷h‘ð(½*
+^5ÌQO-K:]…Ž½
+$®FŠÉsió¸(»¤¡éÖÉâ‚´t„ª3+¹Ä7™Ôê1hìEuNïbÓqd5ØM´^­Ôkì|Œ|Öd¤fk}ÛË5
+·“kgˆ§I{“±/Ñk½¼šX8èy…ö5MznBêL¼“£5ûKT}ªe¯£	ÛÙõÜ×R©ÞóÆ¬óö/¡ÅÅ«ŠR4âó<ÒÉR¯róH'¼ÉË9«¡‡j”=nîz:Zñ±_Ñ§Æ§7e˜F1ZÍ‚3[Ò¬¯—ÕlÉ¸‰¯p†®nÉd}¥&¹ÞŒ]ËL¯nZwCö;£)‹ä•NüUöÅ@ÍïVAïíº†lsk'Ñ²ÏÌRÝ›
+¶Ve=x‘XÀÕÂ*ˆÊ5„sYVtÝ]L£ÎjÔ8ãïÚ|æŠÉS§gôjK
+Ê¨—Ï×»Õz¸X­U3Â«¡ÊkŒák­Y›º§·g×«Î«(q‚(ÖÎ –äh–X¡Œ>‚×y1w_,¶­çŸDÇzy¯fe8r_œ«!µO‰‘ž”’Ä;¡'…wYå ž'Ó´Ç9†ç¹4®À;ñ½šã—­ˆõ UãA
+‰)e†d¹2Òx²áŒÍè^ÜíGú$Ê¼1åJÒCi¢L“ì)œMàkLÒ	Ž(ÎÌà½O*â4êêßî™¥Ú|Â×Ò,Î×µ6['žeSx—Fùûäªø&Ñ8Éö‡)1NÖìœ–F#!YÈŒ¢E	º³3ø:tÂ3B>»Ö&É‡	\w}‰‘n$\‹¢ô¥‡ˆB|—i–¬š²’2D
+Æ‰_hÝO³®e)e1®K	K,];þ jš3äùŸ¥oK±‰ |O®—;“$aª–G3ä_„pH‘†1Z(
+<5ÊtCT¢„—ˆ›°|œ4E‘ÌªžxÒš£³Zvx&É¿!• êâCúxmÆÍÇ8ù•Øº2Ý¼ws"Ñ€n”|‘½µÆdNE»f/Ü
+ö×½p#‘×hfõè'et£µX§(ËNGå ÕbŒ¨"ëL
+…	ªß)iùLC†yqœ‘ù™ªYÖŒ¯WGÝ«é®,OwsÇ)ŸÒÂL
+W–ëö®îk9z¿ãÔúvóÎÝxz¬ŸJÏŸ¡†^Ûxp»ð$Ñ–Zèê³nv÷¬ú{žÆ3Üj;—÷.Ù=Ó×O¿ÞéÃíÝî{£ÆÓ¯Nçt÷,h×N%îþaÖN&‹´ZßÓÝwƒ%¢h|¿g“^×³ªäh•åž/5:-mö*hži‡j}‡X¡ýÞÕ²HcGžL„UI+æ¯myWlµ¼«z¥x¾¼þÅ»"ßSaqžK¹–â½?«c"pŸ~•Z¢^Ï>!mDi=‡
+æ,×eÄÝ'iB§_Q&èaœxž)ž‰Öž…²~Û0Ø¬Q4 ÂìU<ýûýuæ†¥1Wrí™«ðŒ?~ÿk:ËZ4ÐDæXšn”4ë3çZ¥øýÓ†U*Øô¬©ó†e ®yK+;†bs:lè°5o„˜c2­|”UËFsÖA‡
+åyÔ’C£¥“7äsM-—3K$N¥#HFÙF€I` …éL³m3WÐP"˜«–Œ²£9Âž¹B1î‰eÌ9g1%–Q±L½š3HŒ^@Ç
+³UÇ šB¥\±ª
+K
+NÞ¬:hL© 	zË…ÅVm¤î„XÉ ¯)¾v>Ô #$t™³
+ŒRÐTé~‹jaŠ­ 	)ZÌ›¥ÓDæªVÄ¨›Ì6CÌ®Î^mä1ãb\Ä”åÌ²^~Ø#~—´YsÁ Ü,"jIP6ƒíÎŠ¨Têà®1;¯¡S³†D
+ÍÀ$×šü4Ë˜+™–±ªÛÌ9Z1æ4Tvj^-iG…ü’©æ
+"Ñ´¢ƒ©‡ªé:yîB'êK³Ð®jQ³H‘nØ…ù2™1_<ZÉÛ‚Id¨–C!¶àðì±[5¹§»€iÅ-B$ŸgK]"šX.e…¦TG—,£¬•\Z1°˜"6^‰˜w†ëÀ¢ié6
+Ôj1 t{
+, J7@°at²ff
+¬&!µŠqN,˜…šaÆ5V
+Ó*,1m¶hˆ×”Ü˜¼æ°¼f£D£ÜŒ
+ª«g¸Îªe]hî+×Ã3EÖ6‹¢²)t"P+Š‚õâV´ÜmÃZ,›µþñê«I6-4Ñ(Î	£öÅØD*™e™ÔDö`$cñ›N§ÄÇcã,Éà} ÄÆ³ûR3Y†éH2{ˆ¥&X$yˆí'ÇC,våt:–É°TšÅ§¦ñÎÅ“ÑÄÌx<9ÉÆ/™Ê²D|*žE¡Ù±JQñXF›Š¥£ûð62OÄ³‡Bl"žM
+™(4Â¦#él<:“ˆ¤ÙôLz:•‰¡Œq›Œ''Ò¨%6C'PP45}(ŸÜ—
+!S'C,›ŽŒÇ¦"éý!aa
+]N3"	£•(ƒÅæÌ¾H"ÁÆâÙL6‹L	ZÎd25%0šIŽG²ñT’ÅÐ•ÈX"æÚ†®D‘øTˆG¦"“±L]‰ “îÔá“±d,I„Xf:‹âOÇ¢Y¢Dì‰™M%3±+fpé<}1RDð¿(YFî'Ñ]!'›Jgk¦Œgb!IÇ3Â„‰t
+ÍñDáãâ)‚—”öŠ‰¹Ó³©·tp<I ÀŒ0ã4ZÌ®Ø59£âˆÜ–Åí¶Gj¥nÿQÖºM Sx²Œ…ëÎÑó+‹v·ÃÕ‹KlÉ!Ù~EûÀìÆÝÈm¿ú‚]Ð­ëÃÍd±`S¥ã6X2å¾gkET†\5*ì—ZÙìš™Íåmˆ«€,‹VÁÁfÂ´*ÎZ…kåVlÉ­ªÕ¡¥Õ~Ë°+¸SŒâÑ0ÒZb?#K
+å9Ó*I×	¾œ3âõP‡Í“p7­ù0ó¿ž¿¢Sðü3D'GžÇ…éÙhçšŸóùïP‡
+G
+Cl‡×„+ùÊìÉòsôóÒcÊUµOŒ7ü|¶í¸oÃý·V#[|Ä‡»ñz\i÷õ)ÇëéºNÿœ´—Æ=tíVîÂk;ïÿÞ¤	ú:•cx×¡ñºVÆ«Ÿä­!ª³•.¼¾ÆgJãvš ši£ßè!œÃÁÿpøo§†á¿Và?Á‹/Ü¤¾ÈáÅ“í/<H}á&xáxûó?Ú¡>žmÿÑøásCêOÁsCðžåðƒaø~üû<ƒ&>Ãá™å—¾4úRû÷&áéïêêÓKð]þÃwž:Wý‡§Î…åðí#ð/ž\o}s³ú­SðÍÍðÏKð
+ÿÄáëOlP¿Îá‰
+ðø|í±
+ê×8<vóZõ±
+ðÇàFà«xóÕø
+‡/?êW¿ÌáQ?|‰Ã9|á½½ê¶Àßo„¿ãð·Kðùƒêç9ü
+‡¿>pø+Ÿãð—wuªÁáÏ9ü‡?åpåìƒ?é€‡ZQæðÐ‰ÃêC+ðÐñö+AõÄa81Ú¾„?æðÙ%X¾5¢~†Ãƒøòà)ø#”õ ‡?Ôá~þ 
+>½~ŸÃïñÑÃïrø‡ßY Ÿäð‰ûºÔOÃ}]ðñ{{Õ÷Ã½½ð±ª;„ßæð¿ÅáÃ÷lV?¬Ã=w÷¨÷l†»{à7ýð>„J>Äá®N¸óŽ°z'‡;ÂðAÔÿÁ%Xº}E]âp;æÖí+pûñöÛÞTo;·¶€Ã¯sx?Þ¿Þ„[Œ[#p
+z{KÜ¼nÂ‰›t¸A»1ïí…÷pø5¿Êá†ë{Õ8\ß
+ïæð+®ëS¯ËÀ/s8~
+¼ëÇÔwqxç18¶ÞÁá—ºàZ‹8TµÚ
+ÕeŸ2úx»ÓÎÉv{Ø£í‡_äPá`–3ª¹åR¿ZÎ@©ŠŽÃÕ
+Ã?ó+0ÇÁà sÈÍnUsf•uv+h~ÃÛ9¼íªµêÛºà°o}Þ‚7oéƒ«Öfô•}pÃ3çnVg†!Ë!Ã!ÍáŠc0Í!Õ IS¾AuŠCbö÷ÃåñMêå{!]§Æ7Á¾Ø&u‡I¼›Ôaï&V ¶	Æqb|/DÇzÕè:ˆ.·Ž®i‹t«c½0¶Ü¦à]d´KtCdÙwïF/ëPG»`tÙwï.ëX£^Ö—-ûFGõöŸçðf4áÍ§àç8ül?Œpxü&.½èõÒý°—Ã%ƒ}ê%~f?\|á9êÅûa¾ìá0Œ„Ã.Âå‹Î
+Ï!
+m‚ðšjxCëÕÁ>\njC=½jh=„„¹Kí»wÕÝv!å® ´¨ú9ìä°£‚ÇÔ`¶wÃÝÝj€Ã66¨n;lÎß[QóVçqØ‚Ønáp.FåÜÍp‡Í6qx#JxãlÜ0¨nƒ
+}=ê†AèëõH·¾Ö!ÿ:½èyïô †ž^èq±ëîêP»»¡ÛÅ®«Ó¯vu@—‹]'b×é‡NÄîöŽ5Ð!rkoûZ~ôÄÏaÍF8» ÞÀá,} µ ƒSÐ†m#àC|ƒ ô€oÙ§_³o÷ÿŸå§mÀëü9Où_0³¡ñendstream
+endobj
+20 0 obj
+<<
+/Ascent 759.7656 /CapHeight 759.7656 /Descent -240.2344 /Flags 5 /FontBBox [ -558.5938 -374.5117 717.7734 1028.32 ] /FontFile2 19 0 R 
+  /FontName /AAAAAA+DejaVuSansMono /ItalicAngle 0 /MissingWidth 602.0508 /StemV 87 /Type /FontDescriptor
+>>
+endobj
+21 0 obj
+<<
+/BaseFont /AAAAAA+DejaVuSansMono /FirstChar 0 /FontDescriptor 20 0 R /LastChar 197 /Name /F2+0 /Subtype /TrueType 
+  /ToUnicode 18 0 R /Type /Font /Widths [ 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 
+  602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 602.0508 ]
+>>
+endobj
+22 0 obj
+<<
+/PageMode /UseNone /Pages 24 0 R /Type /Catalog
+>>
+endobj
+23 0 obj
+<<
+/Author (anonymous) /CreationDate (D:20261231110648+00'00') /Creator (anonymous) /Keywords () /ModDate (D:20261231110648+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (unspecified) /Title (untitled) /Trapped /False
+>>
+endobj
+24 0 obj
+<<
+/Count 15 /Kids [ 3 0 R 4 0 R 5 0 R 6 0 R 7 0 R 8 0 R 9 0 R 10 0 R 11 0 R 12 0 R 
+  13 0 R 14 0 R 15 0 R 16 0 R 17 0 R ] /Type /Pages
+>>
+endobj
+25 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2657
+>>
+stream
+Gau`UD/\/g')oV[K'*<_m@@TP]ifNAU.LjJdS5oLn_R`[=VS52fh<Yh92\?fMuNGib)'m-@T"ds\-.[8>'f>iE/)\tJrp;Q\G;V[#T_1;p^K^F8+R_ZE"o&B.6=(#!9<k5<^/nW`hOfI->6`&mJ]=51bn_PleA'!s"+n`^98qgl*>R(*6k\7r#\_MGekf4^mM#s62:#DQcgGmLaGL&U*Vtd'l:G/^"q&!BkV(fU*R'-S]!Eq#jmsX'9oYU<)at3C7Pm!*ZA5o-PIGk7mp+rjDGjKX+\tcPR=QB#7G`,e#S+[hQi@URu7;VS7tHMTh7mB&$Xl=4RFo![Je+c_c.=:DG^*?HUlQ'A]F$kc'?l1OT&+`gOn@`2?**.VR9t2IeZ2C/A9ppSC*kVKcV_3U;!?jhJWDDC_*LEZ>/]pIa&VLl&bFeEVaqCGarAnUj)EjI%,Hg/++8#;Pcj^-sOoa=#Wc.!^u[/6/=Zs&1a*:\!`VTTg^+?ZPJjlA4b;W!31XL'c>TJ3t,s)#%HLZ:=CS\2]gi_=_&aS;4\/XjWrAk,il8->1/@lbm,2VHRP3l,t#OJWjIiposoSjm\'e]F9l[WE;NrPmH,EW2LjI*b`<bVVO9(#MmHS[G0*=`5@+le7`:-.2:bWZ^_6sdXa&Q[Mr'BjnbQ:E0lQ?Ms'RCC67F)2P4<D,D:"7gKdD)&PAsl?l\eUd796=T#sKgV+'kpbS8^ClFQG@'7(L:[%"'/+Gj9MEf+'tts89h1EkILn:/Ui8)rXZDn7osu&*)P6-jdX5=uHX<aFY1;V$YI=!K$Dg12_i\Ku50V3Q5f)(4^X=T*.J:.>/b8hu6i%In,"U#*'<X1\3CB/s\<c@ijcPT'TUa4;USAPnKK&[-#D\(0X@s7l2N4%;;!gIND_?!c-oGc;VfC9#/VJ)GjnZo<%,s,G(d)$p/BYIG_B(@7U.!7Or7KNU+GQ'ZEuYSEHhVeo2m/6*:[1BH#XpU8an'fu/5>&\2/.X(Tf[iQ-X9*h5MKqcD*\AfS2a6D&HdS6-.#oC,dqA459V1F&>jQ$Or:]SVt`9CtZX<B\+>$noX7h\(:?ptq/NR/59>@6k8ACALqBpi-k"[U9C]K"7-aH'4@R[@oUVDEBYO+UJpM/Lp<3lL\(g?uH&\Zipt%`+<Rni#&aD1&9d(S(*7rWSoi?`0M>#e0uFHOkj5^+\Xqq`.FdD9.=Tc$ZSi#eMEC/[Rl0E#JFf>RMO7<N>6K^5r;1XTcfdIbD%"V*TSE"IV5%3Oqm^IV!aMFjfi>!1aH(4HAcBGJ1g(a;"XA$!*tD7cshM>iG&Wu%("#^(c_c>ZJqQV:I[Uclo4.3V\[R*"+E_#=c]UZ83r`3[4C!Z@;^@2JSa*CV`5Q3-<Hf$B"n(JEV#_fB=Kh2%?T>!Dan%-:5(M!N*#]P@Ii'MTIm_-$p*4/Y!`<1^<71]6X?Ca[[4qKe>fMFA,@4?+L-gf^=a)M:JY4IBZ=p%b78iq.Q8p\>[-.G0:KH3L5m:HH&6al1Q/qa;ClbAK#jpFWSko%@]ejj-CPFgfl<V4<&^`DBdoL7$_!j:kQ"nUk&L-m#*hP;NMg\#S3".Ao[E?6QXFa@A-K\GoROfnNo(r):nOeL\&$+^1@,Np6fJS*G^=W.[RE$V6EPbY"RtXQorfs?M+S_[f0TDmSfaP1[YRRB$>"dAimH$@rUD4F8KEmaLYh9^o8B6dJ"D-U]bBs+eCk6ll-MouqrI>/r9WJ6g$913-YN#ds->)\pd`K58hdFF]<0"H!W0Mk"oN%K:B<\#C;`.:9Ve'rphdLBd(,pHB(O:r\074;!@l<j!>fZ"iE)V+#uc9Eg#DRq6^Q;kTR=Yq0jb\iXmGP+LW6<I-^umlp-'Gs*$H:6*&/Fs.h@!jlIhkaqlZO.!uV4&l:YF8RG\QL=3KZnCbtT&&$Ytl<.]a0_78$gf:aj5%Glos#%%ZCPK&hK/E1B!cE4MLkNWA3`nH;iiLCp[G3J6q>I*+kKjeCE/1_8Q%Tm!"T0,4:q\QY<e7Cf-cj$r01V.#n22+1A?'tsJ$<e(6\SOu$["r'E6u?OlWlUIgHbphm3-L2AL4r6<=SO#7Y*V!__=g"3;$T*uD=D#P`YjIK&X4tJi3X_4/D2+&*M8n6r"aHPgX[S'SCNHC"X@:E/HmO4S_Eu<mTge;fNtdjh^P&\?2OgQB@]BRisogl_\Qj8n2fd-+[j`n\F5^Y"F"11>&n'lqJL]cA!3^jU'emmBM,[Mi`2fXg?JS_I$cGUT29TC4tUM4D.I`$4'3r9_YCDkBst9X@K+paG+*F\7LuPW8BOkpV<4nO0eLP%CpMX)!&mh+#W(I*C+[XSn6oak1_T1dAu[om4,&aL(aDK>$CWh(=lZ0cW"l>R]iopYeeD;K_d[Tp2)NKneP+tFnkUEnJUL>H;DO*KkRt2S:KN:uP*kt`r=>&?MDC'^ZH3NGS/J6;-)O[qBqS^%CZRYJ4#nRMN8GI-7j%d=_AcKQBX;B22[ZA-h[pQ)[3Y)";O#6Lj<0gj<13p>*'nLWq?u/)D_rA8R)M?=-]os,f1,?T"L\M-Uj`_lTTXmK9f0PWi!L,I'nMX_2r90^(Hg4N^X<SE8uUS=@2*j'Q=](aiso"^gm7FqdV6D/3T869c@#Y'?(c*f(AcuSD/#T3~>endstream
+endobj
+26 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 4331
+>>
+stream
+GauHOqfCLM')oRo"mYF'cIJ%Kn0-JE1ZR+_RQIFhf]mT3<Nh*I8:jQu)F!LMRfE>0!UqClTQ4bM2[UW,J_^k6IFtBA2R21i[er'd'(Tj4Nh5"DVIVe6[QAHMpki=:^Ol?kmRfVtZL,JAF?Cc--$6'B=_*?e8#lFedJmc?cUBtB:<<Eo52AFKq1:7[g`#2bY!\N3_;th?i$oB271PYcG_Bj5j9](__.!B5&K0Jhn_^emA2saihk5eEEuZ,/"e4Q5/;h`:,0j-'dEJpF,!gLVRU7<k.\#RFDD5RFm-]HuP[lc5cQ%@t=6,1-([1:WM7@H?.qj606jV%2+>>`7H]P'O1Ih?rBS<@@n'I.TBp*P)l!)$bYXhn:E8:f+At5^667sFQOAKJG6OhK@_-gZV@lW6I%Mjg!8;]69&],NB,YuL`\cMC-J.ICX3?I.*`Gf:n>+WO#P\19G2&u>%D=N\a1&5@)h!/tBe+_ZoHaI_^QhKX`!DCN`q7%Ll/6M7k9,#LCn8fol`LdP$*rLD)HG;kHe]f"!2c"S:F1b:[pQPnl"YngS'tZdka(feB!Z%hc3/h@bO37@#,gGu^?9Q")SSUrB-qW9a`,WD/E?,^mn@YgXVN%?-;Q@eb7Lg9tph1dn6>=i=k_G_fKNcf+.5\'0G/&,6<C]:;bJC/hb<Am#2O";oMQEM4r@0Xmd\>nj`#R3M^t4maH>rOb2dVMWMBa]RgF&bP,skNrTjRlnd1<a#5ijEt7`/,['P_oiKr@Z8+kd>-*8%\\+%"4e#6q<(G<DU#>?^<U(9$='dPM-1QDZK1WU/TCLmG!^j]mREGE?Si"+fBiDRc\'':u%q^@FbAc;@P+Z#'39H;K<VX6-:f/R-"DU=P)l(ojNrnd5Cp$)@d]<NL7\0P;nLSN7nT['AO8_@g/@T_*AZ=k'<p6*5/::j3k!5eD$C8#ELjfYNq%"gsBfoN*O+/_a)uX8Hh7Ap(_fNia[D26?7JD%/q8DmiZM]&-JgC(u<<[L':K]!\YT-sO<W<jbE[>/fcU)p6]S^!X#,31G>r3@^#fn"GDV3q".hdqZ(I<@c84e4lLdDP67'_;rn5gR6bMA:oO%L)0O[A&KJ"AmSX+4B40TGifOMSTo=ED!0KD_m(lX(>eD$dN=os>NaODaskb/W)e[r-FFcbY2&EQ2_q[Rl_&%KC:/2GMqUqt](O,kRh!P0a'LO/L>61cs2$&-l;QH`@ZfDL+%mAt=Ss$fqWet4G'iEi$gq:;oOmS_ICkVU(YW.QW3Nr6ia(dJ[G,fpUCOU&=RQI52SNr\E5_$i3?U>F(2Fn`2WUtuA>1tmcLt'V]lhUsC=USYQKK$R>H2Is7lJoRas5uZ:sDi%[CAZ)HlS/+m'+_hCm5GkQ84N4)gnDW9]O$Vh-C\@a2So1atOeW9./tfLOQWkX=s^.Yi_Ur<jjF2*(RC[5j43f[Q1A#Yr*NrJCj-inWl5ITBt%h0?%DT[1L=joaMs@(J?f'/5[dkHOAeR%D$=an(@DIVC;kSaf<='.f:cMTIs71k[HC[:q:HYDO*E]m4qeI.s8OGrCI0bnnQh49^D6)`n9d^lW9,4H!hV9=9k*r:N&s+W+Rtmd3cq'namCS11NJG=&d3L;?,/%LH;^L&NV\]bpj<*A#cf`Z?l55`0E;a)CA,:-:*<W7hn"*Gh<lQ*>L>M?fJ+J;nMT>XH;i_NI7Wje@J478(6&<o6X2e)Hp><<!kD1<dU+/G%3Qi^'R_JCBPn0(bC[r#P!3%]:qo)6f-DGF*Z1LdkR?`Bq]E'K_(X^i2`A,2=^s49jPDo-Yl%nBrLtmchPp7bBXd:nXRWO`Ok&rR)_pl]-uZ#*jnu7#C*VT?L!RY[:7sn;Xg5q'<8AeioCHt^l,gg,0r-\kMYTNRNb7M.sT"%noH^Kq-p<C/1'Fq;;]hPnm(6d)K@K3GAB@gYO`j"Dol.EKrj4sSED=>hefr7I(o_Z[]0.UV]o7(LZF?3+itibGeB<"Di5oUL/5dgRpZg7%S$9:rgH:U9%&scbrk%r.l)bA`]#4!8.oZbd85sYBDj*d&1eR<#"8TbZ`H`\90<4t>;WnKGfJ?kdVZI1XShh=D@7RZetU7=$LHem+BXgSYHslmP86m<,GsmNn`470OsSjPPAq3^)2Yrl[Z%C+i7SitO;MTPp*Nl5d-s]*[lbK$8_,([aJ1cmTO9?So7Fq4-*S(TK/]tVd!3d`N"[7r=ct791k.P\GE7_:%:J+,Hn%IK&Q$sl;@jk*)0q9mTG"IK-1j'QSeVeE?spqDjKN`S.uhh$(:@6m;SjUj<fpFfl'qig;IfO^Nf<(Lbs0S''ot0%A0BZ[W!+.MA9(2[,.\uI.c5qR'C&fVq'=Ms[B\nf")s^1D`\ckV@SXi4.h@35Tp7jJo>S$'eGBY:9;XRJ65CP"2;#]n)[OcXY,rV%e0(4=tMd["nB,h.7K56dlh2D/L`"A,Q]scRS?MtCI5kg#H4D7Bg8F\&VpPnJgE[]7_Da&HHq.s@MQ,BgB#o.!e2Z"SDEJk38/p`Cd(Sgh%iaO)AdmP*qqGXhNhG^XCEuE',tZ@cQ$s?G0aBL>QWSKg*4r[jrPinN>[X8dl?P*EeE2fH8=?G_hAEXE,fYXRb^?7FqT#=ik&`*&gqScf9<^;nK;jGiPM<[_\A\A4hC$hNE'-+Ogbl&ABl=u0RlGD[aJZUnG@mV!YNF]'%W1DB5g]ko$-5)ZSrXX_u(F9O`%c_A*%3pL3("3M'I2tE40=r!j];[![e*'i;N$+[X2O9EF(8!8X?[n0T0U_24u)&$M9K$2k-;\6M0V"<rtU9g:GHA@"!7MkmWREN<$KmD;NoQjIl*8^^_S#SpSj1b([V_7\m]9PQGN]ZP8cQf(U'[c3IRlHLfX([r3g8oF?#)Z;BsG$XW3W4T;Rnb<W?J0X;<B=*kA%q">_?4r7%qMQWId+c9)5^7TFn@qF,bh1aM:?*4@LO`>;Z]\`3,8E)0*\]Dh,Tud>Td,Yd!I4CZX$XWg)rqJkNCmH!:EpJToHO$JC09=8AMp(9r5@'7uHhR<qhoKSrnTWnC&fU&Z',^%s4NR!Sr]*1d6[D9=o'1UJ6L5jPi`CN2Oq9i->=-!a(ipgQr1;pRBH`V?3T.JeqOl$*`aW?)fGCa;Y&:&C!K.T`[3;q@lVIgk%(<]S)jCG'CdKL]/3b;lB=,RZF8Cn,]fEVYoZd'p(Y<<'d)KG(VmCRAmdhY8+lK;bi&=5Kgh*Drh)?=R>Zi3r,/f3t^uIE_ng$@AYjp-K&Enu:B+KC\WLG+(G_Zeo[7,ZE_QpQ0"u8`LhY+&(0Ntr:%P4@aUE.)Fe2B,c:)ia2D[Et82@Znrf&pKsgu5S8D+DNIr7b2!='D_#.PeOm9.3FX^:lZ%^tr1a5%OR34oj+K'qi:?%[qY^Tuo&,1n[0<;IkjM`T5F$Pt7Hggd[#o4/pj/Aa$>R%&BJ+Afu5C^\q+?SAD'_A\m3Gj]kDpcJR_UC4?asc;&>Nj@@o%r4@0rk^+jS+PA_+o%E'NiAVj(*.Xj`FT(bmJb1+?h/dV`D7!fs\^\4grWM@-0NXd8mOe!WF`MTrnF/,VE!Alp5GFHTTf%2X?LW__ah-"b*8dG*JYp,Y:EY_@ab'lj`T\H!h:"-,\qeO@-DK^Gmr+`edEL<+HMRd#,qt/BGQ4'P?hbSEg`u:HH#'cWE3RA6%MhW^]!iA^)"D?5CM")+K?GOc+4&S;7.=.[=l&+sVdcMB1@]pJWDm4gB\TFV'^e-_js*Xjl,aMYSj#FWT)RS`[;AV3&F7H5:VRiXbSloD:A_QqlSoVh)4PW%YF@A1+]bDd@23ufa>OcP+$33%O3K,1r(kOEm&si:bRF(:/"Xrj?@@6J$>C2bRuiEB6n-G*<GKPPjC$6"DG9CoDsF&+3VneI:,\L[9dUD.9dYMIebko35n7UlKOFAL2?kcCEt41J>oRk%0E]NsoB^+P0.$r$%0k^mq#("<bII!^+q0!aWV\1ESDFe4Krs_]'<LGu1!QkOGeIf&+crCd!m3C7Pq;r"!\/Tf;h16"OIr\ZoZA%fF*f^8HFX6i@3e,OO].39<4hLm&Ym;f:Ms_$:(E5H3]eTXT-2>#K*D)']dMKTLU?3epga%F/V^pe[X>D**QsFlkk?Q)&@(?^a'pLjkl-Yp71B4#GI9%hMq'1J,IrLIV^j-R@6Boqb#=\RK[@g*FeP$\2;UT/cUBC*4unFg'Ik+XI,.J?0OKn7MWK`sTJSZj.&fl5%PA>R3O.P<)lM:8dpL;2g<>Sdco\DAaDPB5q>k;R)2F<q`OQD-PWeXj[56M;/%$o^)X8Ui#=.,lEjrG-)/hQ/^A9L]PlfG~>endstream
+endobj
+27 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2886
+>>
+stream
+Gatn)gJ[(A(5D;@.FqK(p4QhqQ4KCXG0s8FLMCELaBVI96?/7.i)j\8TR*L3h=m([+:2.I2U_oB8JGl1>5J5*b7JX^2pl!m28I6=S6lpP'IF21hT1>kBD==Z!FI3K;p$4.A/'bq#a7,(Va!3RW:jZUqulYq1B.RYSAO=f-NA@d$ca9uLUmJAAQG$l_$+B/)?.;G4?^g^o;Klsp%2d@3^*G@GD%+0%L3<%MmCJ]W(*7]Q84aT>[1OL?r`M^@QZ>d+8Ua?n/YtE`[eqf"@6upPRF&u_@VnQ=i=kG\8s'amtSXrm08'PJ`e*>^>A:i:KP<fI_*Qos/UW+QQ;Zt@G.VuZg>e]%)a;VaS8qt@;s+W53'F/89n+M>[YLT*";_b+e_W!o<eE97jr>4.p`qfM8NuBT0r]]fRHqeE*m)R:FU;B,;019A5X*sKB\6JPR4K2^/Cf%KQENW4H!3QodeKi;g;&JQ[MLH6dPe%/5%]7_GXhmNo@1XOs_,r5?K2mi6)\S6naeF@'*enn-hT:7N,7C'F1mGVI[@[[n$&f4B_9P-q73;Cf4T@7^63jDcV+=cNs+D(/Y]*B-CK@^l9On1%2li.cnW9k%e:P^j%Nl>])_f?hfZQiTiqj(`(8TW6IXl`]P7Do,X@r(he`kK\t3$i2\[gF<>feo2g_\8bPZfjgZ!c(WK`=/?8Bm+Tu<ZMju06#VOS(j;BTaPtU-q8au\l//al<*\a(ocS/-p9Y\mqGb/;TY'IIW"O*oO^lP_9`5kRK:Ee0N.>SCWN'"K,b=njYN"Pi9<I0m=X`F!)p:+EU.Ae4pQad>hW3QR+1KY.Fq[g=sIjE32Ao0?3F)SP"(L:BiY>'N%/2XJ6fCu\OOu1,u_Yq8M94Zfejn&cLH&"Y-F$a6&YLD>$[nW$u&Af!f@pJI`B=^CNDN%p2)sLKB#F4I]UY'UH3K+r'^oYjJXj?"W630ss^Ei%TUu"\Yr5KEi.4/=aaJoq9XB'8?A#.CAP)7TE97O1KKgkfTQn5X!+T2r7'+9H?8egY<l8D3oT'tg;X(cI7=T)_j?]LBXfi"erlr;3fC6c_uGa.lo[6-<cg'8&MQuiNN!b%4FJ_AJH/%LtV.(8dsQ%f(K8!i#kFGWEk*RSl<KK0c8:./>G3cj'o-%+ipD\9]NRTN*teuY/aT@VHO1+c4OYGI(DL@0\HY0ALl>$goVW'<@;3l$+Ndq;^U@3\1X7Ybqj1g%7V1K:>5.<CnglEhDG@!:[P?]M#5Vs<'1=jr/uTJh4_$?n/gjSJh"hpJ_.con]WmFT+bjDUFU!qS54^`W9Y^?op8h+*m@Ah_iZU[Deb/tPIsj=U@M`A*aXKP,A2/IXYb$/_+-b7"n]n[65>Eq-=<Hre<nkHd`+Qtp,9%4]2mKsU,I#tD"dA$$A]V\1(m)6X0Hq#WaQP2^jl!QuIL5o[o0ac1boG^3\WPqUojNM"`$-l_oAi`Y>WkUW'joY?BdN1]?`dd"ZO%T$e6#P?9p&4gJVElSOgA!%_8a?*nj4G[Xo-[\\GT`SP6[VS#Ti'iV4GkD6:;$#"iI:-dEp/JhdrF'nk;)]+]358X)2C?UPR/$"C<je]t/gSI,QrPHs(%6XQZr*r*jb8)q#e.@I]H#_0_u@//UP!*joY/u`68t3KNG["Lnrt`7DfCUiTdhScE[`W9X4O_]Yu*U]<4'.j6.r"kKePm`eACtQ6eN\bQE5frl_&(b/'(>RVku:nXIRuSNs2!H)]VQrM6hIj;I*j3LBg_6]J'bN#lD+/qC\D$Zfu@@B?9H(m*[!`r9u90)<TA!4&58dO7!3QA\ab[+k(BWRa%(12EQZ-I7o'sLLrY:!H=iQSD`d<4.^`\_I&?&n1ChMUUi-Fe+Kh8H7brY\54B<j8UBF@nFaQ<X$$89YPd4=rl,*IN,=``'GfdXpt'Em2>lV@BR2EQ0W1qH6oVOWdqmnpu.oB0lg8cWU4Y%TPMQ::BT8S3Gg(=T<ic9hSiWa=P0X&cFUs:o[KE(3mQURP[cbLbD<o6>'""&-bF>Flma"O1T#PAX:.us_OpG!6YX2C<SqFdBk6=_C<!cc"0>/FUa].S6hd:>#s.,IbE^;+/O.s)5K((S.q.KF%BR]\*Dc6:agI&*JR\!"\$@Ke=Rr`[DX7#eA0Ol4[]E]J"hSN-&uN1,g#X1lj'%\[.kUD%q?8Oma:38DQ7;62(]7Sk_S@_FXNG2sZRSY*[*osG9sIH]>]"/Bj0Gl,=^'_E)o?$,Bt[\NG^M6aqM)c#.1Td_Vk>NSc,5QjU/B7R\f$;n>mh=s:Gb\G%$`"Th0L^,P[!]-%@f1>YIHnD)9]>43a1m%m5c&nIW-Z[;7:j.AJqa.<uotseb3*M_;/Vsk#cmWH]o8"`'HD\:)'4PZbUW,D\fV1Itu>pOd-_uDW/iM6BB\mc`;!CTrEAh:Nb_M>h;7:%/h6NjsEidd)pF;#l[9RZhdPDD(_G7kDYaR'%dr)C`sej"7=XlGj@qj!GB>8b(AI"VfE/ZRToNd!iGA9mU8!#M6QaM/`OIeDkU+<V\@nW>LaWD4m$/CNB\mTjiQDl9_s_n"[jMAdPaG0[5L3!,49H2$]!)/QifR`nB,pBYF^DN\ZR0+Ekutt.!!D^N(5FVGT_AmILhTtQ#CFZ&!=jIqAMqS@gf90HcO9prBEhN7=8,!1/T:Ec7SN;O`[cH6@h.0l8-qml<p6f85uLt`NA^6cMk9oTbs^A3`]0rWRDR+n5#b<H=9QGWJBa'%%:!+:lA=-4oKOU_DOI-@!8$4;7#q#6U%D%:U7M\SFI6:2U#_I$Y0`sOtkk+j'Af"2_j/&-<:$n^4H-jZ1)S;"W_X_]YCh'1em4SI`Muc<lg^lK_go9JKHUe``YPhZCjN8k"!5mIeY!/=L@2~>endstream
+endobj
+28 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 4421
+>>
+stream
+GauHOD0+Gi')m?p!i*q,c;g2*0$9#l@lnQ]]qk2N\so1oHjrb8&flj;6..E/oA=I&+=U2(+Z\dl4&$t-"SUs1h.Hc<,R40^b!1M)+ie(JpsC@a7E.,m3dldB5EO@a?f8It%(0@"RqCRP7m7eD@CYu_6&%AU=2Xc'n^!PP7L-kSN#kP#M!arX*5D1Q4>m)o.l+g^j1fGuhQZnNp?<7,1D\!&Ot>[6H9f&3;8u!tZga9WjFCK*1_.TkObDm0bPL&g'o+#H(PT#;SDup`@4$4mDOJktl?g/,&S>hcZX,hYQnB7Ms"98.XP4tAR=V&:0OGlVn?G(DP-7#HNB<mQbnul>4BN'eS&;EdiXL[T.%LVJhRi-GjC(Yo:1cU)KOoh6.9g+KXP^^+?c!b!\%l()Ln:kW`5hT'?#(em9Flqj!%ppVEZr<aS4SB.%+>Vpr0+c=f/."eRQAT?J[(#b@hE<]\fbVmNMLr)LC;/Z`UJK(!SE4oGRjL[6D0\.S48=#m[T"dI.,@tXF&JB=X[kUa\k;tBUjp7"-SM2BdBt>SIDlY_!Nb[/4g?VK5aEF/FDV?RRAu<oE2fI,R^46IFC'/hU"/tb;%e#l?^sdY"_-RZbOsOj+fECQ8Epp&g%=0-SOou4i;O?gYpN+=j-AZ:H"68P)\SEAE-fJfk>ENd.G()fA,j8@P@]N+:-<8",3\paBYr7Rh:V,ZgnNa@hrL/l)$;P.EVK)nGlN3du!2>oTk8PPsbK#N:VT%fSWOlYo:'0oVohL=jKi#d7Q*\DNqs^8F8/>F_SnfSaT04hU)4m[,ZGLh:%BgV4@uD"AL%n5b8#4]mN;81n;afY9f_14AA0]PN+e#EjoF5KCR!@bqp:->lRq57kW1[2A&_>n$OD]=Q2>Da)d5)2sWGX@i<1X%=dg#2OJu-c(*0poGq)TF.Pa=XFfGVMW4Dgi]*CkmJf,anZ6A#S>2H_$gi?([um-mj_][IQ>MYS7"Ka%fpUfD`q((nNm,K`mD<ZrYAY^F=0LB9p/en=o75e#L2hZgo)A"JU7^N2@^=VSpFdUMiNr\02U!6,TF9[NB2!4t!ETg7#'^ZX)<fF0LO@U&Tk/,YiV6]T&cD?b$6J+MR7H2WAI"q@+%3bI3D[gid^0+5Vh:BBQZ-L#_'rCPJS-c@MnoLS:&*urJaOfY#sZX2712QJa=`-f,XbM>a%GYRWN0!9R<8iLhEfM2g?!Lc4QQR07W_^iS:GafN7Cr`W`:s9#(eRBc1.rKr##_n#E(9<-ni!Om:[B!>0><qoT)+nR,S]?K#CViW:ndtl?l%H@C/TS]]0(ZGm19R(6BXDDdj+Z\U`#5Y8?$Gd]%hn"j5+MCG))7;+SlDhBN'IDrH7Y+HGN'j_L^/n\q;9boVhVJ\2Eb=79BcEtlH#eUlt#@LZ%koNLCC1"gGU$SDmOE@>9i+)gU()MP71E*0C8#mO^!E0S5.^hK.idZZ];-j'r`IMm*R'l\=h^nIU1,+iZ^L+sT8-6[>nCsb/RfWKb(V2(NU]V*V]f6skd!5CBBYR7drDWmK;dc7.-V$-D3K''CB.6<^?0L@TJUi?;ok2D`H>9XAuA$-$Wm7)d8\3t('>&jC>"e:^@)cI=Q4PNn;fR<O!^+7L<('r5iiO)s/?V@(#S9lR-Z2`U4o._%a(]f1nTu!m_To#Ehs/Fttg&sKskZYQ'_R2'\&Nl];"4>_.r90FOZrSR+j.QM?1HmNE1Qj.:Yp,B\65.a!rD6/*__4uSM^M%jaeDbVX`47Q'la9AXE9./U22bST/Ei726aijM[7F$`+"+^+^]%%h:%R8&cTKjT?#D<P[be9U)\YJd+?Z_Dah9BTtO`L=5,3,<ghM:!pqQjl9f-YJ."n1/"@#*QoZn%d`OZ*j`\!_8L5,]1\>+k"27s\=\m1_R6H>rR)eT'2/rO>"b[2*bMl>00&Mn=[p<lUhkhe_,T`EL?3(W"J79SM8Bk'k'.J?LFNR".H%m/hahr8F]Cc<ABJ63BV/:jh110X#)R:3K#h:gu'!T:i,'/;[jeh@67N3;&-cl%jnJUOm2/6gZZ)U!4"nIEpnkH<iJI'^=$E7jgG9dS+i/d.*gZ:?$)r,3:Ht]s*EZIg1F2S+;9ZZ&Yku7RkDkfO;BY3nk[S&2eSW54;#dkCKY/;?U!e4<0Y)O8Yj1st\/#(g2b25b<._7dk2Q=5$.glO8O-CW!92igaPfE8M6jA;uQQ=#pjAgQADu3bJ^i;"d,A62;BB0W:?lGn!cj,AJftSZcRmAF:"FnSb2e0D@+5k`sNC+aX3ROSuEg'K1#A1B//S)_K/CplT3Frejlp\!]n=b;T>qJ_O!T$DqDj&aI?EIeAW0X]b)en\Q7bRO2C<;]=#p_hB28li+HZG=J^ZCh%j^ZATd`2Aq-4qRL6jf[21tqWl[#Lrj!oju`>+s#*@Ae]MQYl-pcCN*Y-4'eLA6(qp)q$Pn+bNCj!!Ac?c)1nMWdVi!Toi[9BVKmOs3tr"6?H$3"G)Zp:cV-#V$pt:NeQX&3f2XH'Gq3d+CKXM)eEDbES2`V*POQr`J-U9U^F$iXBfpLgM8"5dp/hP"eh][St?-P)l$LbA6O#!&.;q[])!6N6r3aq8008GDabKRnCUHn1f,[f.Mdr(OdJQ/c?!QDBn:!1)NM8d<2#/G?K,s#>)*@&QjdA]>Qo7<$e1G%>?,b"Yg8tD1GU8Y<Q+p*bhYS4"A4q&j26YGFeVo.;t)H,jgi<C],J,lqo$1a"V]>W6:q@TYmN._7L\k,cr'*f4A`uo8_J>hgq<p9W8KT[V)"16aM0tBYdi>k/[W!e<a%sh]1/*p*=[KOlGKWC8SPmAr&R`W5Un5+@j6br/K\JT+PV`8'9+bXOeAn"8JP^qI(6Mu7/0$^KY9.r@[\Q9X;$o(e#nG)m7pMp'J]i>PnmO2h5#4\!$c&)a7n(tIg)6Pd4C8DaV8YE-s(6kXK_a<Zs_,oX*rUV2YG*XLfs!/MSo_,q\Y$5N`8g9d+';6.O8,Fo,'Cj@3WPR(#%J?5%NMPk-PCYE+QZFL:15R#fsp,*iuK(G%Cr/Gn?h-.`n395eIfbe7hKMQE;p)8e!=lb9Nf<(%6X(e[!Bl<p<[#V,dc$Og\iWOFPDo=m9.9BN1d#V\+MLoi%#!;ueoh=;*2R]u^slb3G:WZnk^=2MSekND\6/K<K-!=4'!;)==E*Y[4FaE=pK1M=Is=(QkW'P;I'bog#T@F.%#f8qY)n:QWK'jH5*O8;kRF/k&!p!YluTNuSt7h!4->nl<^B/T9rXQf<h!+$]`%^.&_s'>lLb<B77sWYhaaFdn"&^Y6r3Cmffh?g["-`k1Uf\_?2oDFubaopS3YB?b'F!Vpj)=[3)3Ru^Hr6`VRq-bEU/m?Em8aM>fZ]i5-m:@rT(SB_VRPgld-Quhb(FVI$-$mp=bak[Jk=-H5U-CMUco[uA8jI5.j5=i8a`J_FI,p_DA5aPm3QS6JD.?oVj\b7/ZSc<ZDN*ZUkJ-;>^k1OS.n%EsV&=lbnYOhK95d#A@N+K<hq$i900KMr>4*[3D0GrU$h=^7'4r<eke.r/LlMu9BGK9X\Y_+^bm=JQredErA9\F^g7^+![GMtA_*-Q/AkQ!CFkDS]2K0KIsMPA#6?`3%F1:K&aq^,hI)1fb$%t8qW^MUGInDQR.,;'HfbA]LrQ53)%SF*65mgKEZ8hV5s86mi$c)[o=)Jtnr-4V&NkemG3?f)92l*kTX12fBQ?@DdRnYEG_$Bk\Ak%O(GU`saTB7,/-j:/0#gTg&:Mt;qBDDU[3eTM#]re@P^U9VL81idB$RLMnmlUu*OY#$(j:Gf#TlIoI*llqEN'DrWm?VSp#\$,14FqM(B:hb-K5?X^MRPjuCk"sgOXIYUkN4-H)UmJ;rW,5k>jKtCOW#\43Msb:@QXWlpBDL8Phthen<i$g&j_.?UCAX3L*KH7bf$A3?l4j0&VMf?e"]3\X;n's;BH**lLUp3852C)-M'd-jBbJQ8LM5c"p)^(0)]`'XhUQ@*k;"nCB"9^25"YU]fe;`5g\U5NV60.X%!Jq"iM(K<U;b$qM=m+qRU4=IoLEGm?0[Cr\(<.X;>laD8c![<63Pln0"7hI1"Hg:BHla)P^eRMY::aPn>6a->'q:C-=n!uFuQ[JIAMJ+6\0!;HR,)MTskIYS#u<gq5'd=])d^N%Cc(C#Lb0sY+/&#hg@e0R;Hf=ii]>r1L/4VjF(&l`o+f\rpgfYMpJTs=$5c"hht9Ym)LQ:Hq=gu/D,8Ric0^e?QE<#bHtN:h5ZhdVXMgfs74Ko?Vc^%7isqn"N"GZmc\B@Z0c#0j)#O1]\)&2rlQGK5QpOV(VGfedj5c*F55h)9>c5$UA\XO%oWI9A/S*J_->H4m#PEMs$1f73dsV=._L85fg54R:p[gI4EBQ>AOBd0[Tn*#fr34krpi:V47RX~>endstream
+endobj
+29 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3139
+>>
+stream
+Gatm>D/\/u')p`pYn1ktE[T&knl7;i#KKD_\L,oPd/aJ?7^+(<&eg.5G*d)u,6,>491kphEOE*A!/C9[%qk$mH"KU63:PhUJ!1Tj0.,cN-^V?-9]j:d7m<?R+g34W^j`aUPm/LWh,,/Q@kq3'l1?&-M=CGQ3W0h0s(/7M'ffVN<QV;bbA>-5>`S)9<]QAe;,XPLX(A9Q$TE%<+Gek#V.8s<8_H35".mqdqCbmMnp4W"'iSc:9O0$?XNl:0%NXa!bB;m9&"f'--SkMp!K<$tnglI1$c1;N(J8"r&*JN(OB#%8X3"VN.?1uNaj5b'gqBL/acn1]]g\s&8>_F5EftGeH/@m^7V#+YT-S65#K\HJ,Bs)/UTn`Ia@bq/dCmMgk,_\#WiV:M0sW3COn'):%kC.\<b?rIMAL5`,%XJN-)M0KP2pT;j)ZoO)P,dY6]/eAG5H0%UaS;'8:U8=*fdAXQ9o,Y+6AZ6jrYBj6a%2?`F85]Yf-cKYtUGe@J;'a%S=r$7F&\'$!Yto&;>!:I$'Zt>kGf*2mBh@=[)X^iE_n!)IPTaNr,?Nr/(WN1F1mD)T!+g,`Da6CcR7)#Lpm'ecZAn^iR@H]U1G*APpU_30'WHY/p@=1;GNS]S9_U$Ok\/+cFo;%=Mii@-c]c.`o!!po`LJK^o0`_ef[EIHACgLsuQRSKbfcd(b)e19%gt@T%4k@;'o@'IL],nSuVS_Dl$U:Gd_*:FAfD--Khuo@,o>MDW?r:V`P*(L;@bLK-D*FU4.s;OR[*EGZ]C&;15s5;YMcbmjh9_D2"IX%s:*@#'5oL>5??5BK7.4b4S]lp%6:csU.*H>6%33^`Cl;/f,bq5LI+;Gb'2PfPlt`\7q@aJ(<Z?QR/+Yhf7k\D#UeIeX'GW$6N_me)'ZH2mF.AodM*f:PQ5/XOq!UXA;C++l*b>`h>KZ,o4_+W2CcE8MU*<Pp^J&[$rfr(Z,>L)G6UgTjBC-#7DV:95MH&&T?p]r:tQ4JPT$_D.tn:$EKGi()_C&%j8dAcO!7X#7/1\]-l1<%W(Z:40l\*sQS4kt7?6<H`q%PmI<"_EW:))dlEI5NOpN%no8Zbn=W=iMP4Vb8!R6Z;us0W=+eX?[8bTg*C._GYr&cj]<c6GMe0dlQ<fYa$9#oAZ:t5Dben:qSkc5.0@he^mY/2?),\*k$c=:*="t.BH?2p>=[p@Gg&D1W!7+2UX0>G\/h?Y>'-BdPKUG<D,utg*GmohK0,*>_sTP,\a5oh*L-08J(dc3Y/(0F2P0/e*fQ*4Y4:^-h?\.$W=XDWkhN)tG_sur1XNmn"U2.pFZnf'W"cW\U9sS)m<Zj(hC/2'cY>Q61=0`?d!686qqq+;5n<B>JEuj08HGP$PI3T[j0h^,ORrIlLs=AR=Toul6&&FQ7M2G+"P10["Ral]+LkC>DTLeM=HMVl[R3sF*k"BG058o"oU2jEGjjngX[i8N7n1a;8QB\%<H"F,f7=JRTIN-!T0HOC$U'i@AO#V0W(@AUm^:0LXX)ar^g0GT(]C!uQ;F8?TRoD.;F9,*_''!Wj)4_+^RPME<jEc1_*=qkPHp:-]__Z/GIOd5^Y71;E_SaiYNo>)eUFJ:GZL8293j+;>FG@m\Z3/U"Y=JnC74/8B]T)_j,TAMC'>V6m#i@]fXV73^[IAi,fUpDT]NCWd(UBnBgAerBi61SgJV"6TN"29%Y87JJ^ECi=s[QV8#L9Ame[fBXeb)B',bS-B)etQ/+j/Xg9iD@,=**X.-n(t&k$T"2\2_O4YN!;Xa*i2oG.d#'kjF<=_T+5I9ia.Yc14b`tmt3&@_km^<F=@4(s*'M(/\XJ<e1g!40YooskZ4HrSK7L6Q:deV)WpcX\+"g*P5ckRe6Kj345j$koX\'Vs`Y$-7>>k6J--^FCiC^'CksP&COA=\T56(eGr7'MAC[`XM-1,/JPLY[Vah%rH*oIUo/&I'C@/ncOg'S]N_&`Ls=t)>]rDS?5M?nk76W2B0BNbt^05>'WIf6qXrig6=X!H-iHi;nOFf:08"6UoAr+Uqm\V0?QtVnf@e9H$Ysm#B=c.LU@!kDcLBuJ?9u)MlI_k0,Tr7:M_oKH\l<D7:Tjf<l;<MLa4YV):8J*b=%ea#8=7#ZZou\6.uDLZT;GI_1A(sXCY\49PI&4e6/Bfi:n00LW%Djg]r&&m:N)q(L'Sg9[r_ZMijLN38p'CN#/(Y@mJCjhApJm't!(?;Cf)4!LnDhi?:$p)tNiViTYq-7*H#iY979FCnXe8M6rlSQ\cI'4'AXm\$b9>Y2S4R1Vn7qaUGKc1nA]$+SI"b@m+<qd$#2:M^W5,[=W*]\q]kC/76Sd%N)5;LOU"sHa5PD_8p1jk:&5#MX=r]2Xj96%5'nRHaF5@H-H?38urkClWArLK2q-fU?)'tQGurYlSNJ39Q!G&U[&'*Xud/\mZh#jCM@<&-ap.t]#/4%^FBoTF&_]j,=N(@2%c72<nbHGa>C,!$Cs`$'fADE?B`lu<5FI!;%S(/C/]In?mR?bGi!FZ-";rq.G5F6NYK:SNj(DI:@3G-J#YVV>LnK0\jGkL!>lt%kQ.Wri:TOapG:WfZpMH)KupqFaoa/MqE:&-G]kn*%n`rL8Up`4maL%B;<LMhlJ/ZCS%>WFo=F5JOGRA%b!7<nL):d60!XE_?NQ]-jHH7eIHtu12CNfoCo(!4"cqO\k`I%L'+"3'DTqN)*#7I7#OPn3qT&e.hqXH#gt55If]3f,ZI0\_E8=V6e@egXOY^;X\j)c@!REaCQbbaXo$1Wq4J6q8+gp.q<%W1'b_cc6%ih:o'bk8u]E@IGaI+h>4"s]KK#!lZh;Dfq"7b(h!YohX:n*_C+^)P6&o@[Bj70849L&,Sha2XV%,tD<%g2F&h7#rO*IZM8rQAg=Z&B4f(`sUuK^2g`RtgIcb;Fp=L(eTOI#/p_YutrY&[#Ui=DWdWeoE#CmGerKWo_M7hn`Q\A;P69*ff<M3RgNlSQ`[9/T+;fVNVJ],7H>(NZYsq9b+2nSVpN,45>/Spb6k4AN(jHm/VA9,KcZo4]"7d=;Ogb3uYh>n1:0<J,LKL]"[.h"[CcphD<M<HM[q#>"6<4="IKLT5eoM:[eo;<B3]["'&Y;E_Co9;e5h(8+M*&D%QO%:B[M-"o~>endstream
+endobj
+30 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 4240
+>>
+stream
+Gau0EqfCLM')oRo"\*\lZEH%.QR'_QHXk5oRl`"j=DmTi,#8T/O9D&VJu%cZc2W7)!;3!95\ecFXr\,Wm!di$pKP]^2Z2aZa"S[tr0A>;G)51AgF7,ib9sc#jRW!p(jG8EDO1Kd@g0[k+L_YNGJCRX+6NlDq>l.sQiFb3)86toNd`%@h4@pNn=>hG`I*&@=k<IG/KV;p81Ujk)/F@c/#<QiJ_)G)=b.fC9LCfsUbOOFq:Kk\Pfq0'HXnj['X:50d^6s/Js?M"H/tAQp@1:/,e*O/p)dLT[lqp`gR_+"-@usYX>dBBF]_4.^11kXOeSY8QruE3OU;TQj1aGLdg&2]CWiSX=@ptr'e]pUSRD8^[B7aqZM_Gfmf(!\@D:Mu#X5\&=0T^,Y?=_A-FW>k-hg],jSY^faE<g0Y\MI5XcS,taO*'\oM!'PUiPrk,V7r>.i6d)m>]r9%jl3Bk^/bQF"hc4.mUs:d5<mT0H?.RHlXNHl2A=.qm"msF'?O9faSk\_Tj\^85T\H$j%<=M?ZrSV0Yk5-C)YTK<'&5dJM90R,J#8@i%[V>R`\0=[?YaVmrIPRZ[U-p3X6)KG8A/iYu9sjgfnO!U#KgfFDYN&Etq(33lLO4F;'[g^PSI`*H#SGLn\Q^II,bJcdE6H&f(!QrTiUTL$hY`\A\M,=S2\nkYq@m#d!t8kEp9hY0^r$W[Q9WSc17<&poqldm[=1I8))*BCBI%U!WnT4K3_0WI(fl^Hc+<?sDA+P9gROrt5g!_:]ei@9b8#pYJdTL<_3gG8lF8``$'*gmRB`R1EM('G6VR:53'2C:gc9*p=k,i5oMP-/]5MBfh!:1+.;\Mr[;k-k.f/<N)tF*5Y0S9;\@![$oRVBniQ[llFbqB$o+><7^2`_-Ca[4=LUa[6uMcnUpUQlqamMIP=kF.3F&7Uek9:s`b7/WVom8-FFq:21tBUNLI]G4u3D$1^qoe[6%#"+?i*_*7%#\"!^\$k;B!!;\Ef4&ah5"&A01#^d<Z"\Dis$BoMCaf5In,b0SUl1.O\cM;Y5c,gT'!DgCnknQssh_d.8<0[YfP0NT@`]#Cd5-38Y+%r8Q+*r>K"+-<M$%t/b+Msp0gTRJk3@9%eVqBGpcj`Z2XS.-:+W/WScP#U[>V@tXh>$K)@;C2rht@BUcE8hEd\8#Y/7IV(N":0_+_Yg"asK6t%[i7dam$;(d3l6iTaZYhdXFi7OeqFTOWa],M[4hV$ih,Iit2KX`Y6e,4*o48A'7C'^BMm'ZF&p#m?Q>@QIg+VO=:WabiG)cdZ-6%n?9S]g%\$9M<8oaR!cUmT8c7K`_Ok0?0g*aN6R]@!-oM*[-'Y@kle?IFTEsIn0Fl!G.oq"@M%3!#]!7r9F[1FX$e6!DCP'['Qp<I?9uF\8p1=FaI_$.B,*unSjidAHj6\k?j<,?c@g'$^0m"")+mcI(,WDF8D1.16We>RP]>no'Y=/Clq*t0(%(Ob5%M5,A%/gr=2]0j_$)r2G=TM1GU0O4b#a+%bQ/b5j0FZaK*'!l<Hh=I#](&X+BSWp&mJH8U=)K@!jbg@\<lV#4>=3:Hbp=2H^>0Y-?Q[32@DF-DMGeR&VBW^-b\lf:BZ<AMdtb-q'0M"XMQn0N!`Og$AfA=<+VGRH8,V#@',Z/rg8k*hLiPQErh+KQ\=juApah%4_$"IJVItcUsIa=W%_DcMmG?8&<<;7B-9<[Vb=1!%Qe^`BReXd9Pi@B0e=UL^K.^HU9k9pf)fusNG!_q.V1P3+L[]Fq[<iWae=7c"49h'p`_?1LO,/4@hXCtRo3tP1MZ_cah#2I)d\PtBYA=CY<GncY03%&SS:<`!+5-fh<!<!m.O#cP&$<#MCVBs:p8Sc<=#"'N2[@$c1k,tO,VC_F_?K,kOKh#I0Tufl!/[1`R-K5]Eq;"S,h_.ID?.R6?\,LI,pZ[jN48ZQYXqSek*RFN_p2M(Y5d')tg1^6f'2ciM3gEWfmkZZDQ=%$$CmO5[rt#hLjf8Fo'sd[jB6t@!#f12VIO0bhBG$1QEuM$L_EVRPdqtP0+K,YR9^\M6%#D1KC$.QfYE5E+LsNgEo5(P%Tk,3D7JY5:_M>pRI+;7Q5Pr#?^F^@+;&LR<ZLlDF,MNGGB]-F:EP+j]m+6TGKirJeIOFU;'XH65DruKN?kHe]eH[#rDYk,=e_a/Im05h7YsNX=V4ANe!(I<JbQ.*:-[7>*Ss:WcgX./mRH=lg//ab.q8Cd;$j5Wp>@2)gWU;7VU$]F^ts;m(%PB?dIUYCHq-k[I4uejXOK`nf#+Rg!a?0Z=m^7Q)jH(dq.Q+r^f"@#b9Ro-@QQhjp%=1J[l0[?)+Q,)*Jn0^&.Wb*,D!l2eNYLpPD#:%l,2@lCVb3"HjhTM/:QljnJqJd1]>(,aXQJq5?aqqKs&AEnTAVeNkH"2^og+m!rDm5"]akD,bMEG(s-jdEj(qjE$^-np(T@L\`,0>ZI@%Ld%JkbihPt.:':R18Lm#;/<n;2no?5587;5]n'$8Wf..%"K*oH1-9iS9bLIC'qUH#Ni:Rc#3cT?lY8,;0o$:$<?U^oC?#VF/"ktCYX8`sk9?Dd(j:p!S`!SS$Ni6k'"^Ld]peWrUOp-k:h$<^6]:jSP.giiXg^kWq8bsY6nP!?5+>31)1f4uVelR15X%eJ13-(L]H,)*>9[3gI*\lNpS4e++0%jIL9prE;AOld!"H(,BR'\0plm;J9rIcXUQjb'D(;IN5e+:%Sus:h=9KfsNY0S?Ese+bMks+kPVSOXfs5^9Se:3-beRjOWJS.>h2HKSMjWhtn!Z\MilV^Zh\g_#1CfR,AF#ULWQ1237ILtU:VQaL"RJOhEuO5SP]"R*3YND18?t%iIA8KF&`UG;J5a<fXO)tWJVJ('?ARbJil`d$FP#B"GL0WRBQn5=d9H#V"o+-)QSM,`7)F$QdM;4(1<;HgEJ\3oo29=(a@1pFr'SapihdR\4.pZh:s^`Vdcd80WVR9sc62ZXQNh?rj91!Im;peUGcuf[NU+@`$91NVkA17g>lVutk88>_8n]&.G=H5E\l8cWNk-<.8<QCs:0"!\lA&PtW0VS!mJtMb6Z?7qF`TQjF+$'S&t4jl7"%G'?e+"#6'DHe_SWo^X3@`P-RORE#0$o.6RXku_?(2B%R)GbDnhEX)[aX*/;"pc#CFO#ZCq)]^OK.)I"m(>[9tcjq"+:M(W.$)cAPfhVi23riNnIV@HB7BKJese,-9G$8Ulej=ji,6b>en/Ta8f<OPX&]Tj>U^WnM)!<L@@tK""L#/e@,.F>YL<<@/&GJ+DFP:6eNB6JHI;j*#Y'VA_'eTM-mGfKR./WFD,<:,A$fZKG*mq-p&W[F&XGI)+ni?AQ:AI=Y<";aUKAq#,GBfq*%&alhOQmMOSWb6X]tpC/a#48#\\\-1LUiSX!SZre39Z6sYn$=$bj(1RL*^^0Xf<-nUfib3Sf2X^&%]ZF.M(NVblEH,[mSELH>=Bna8b,9Pd"J;j@Jm%/Md_9kZ'AJ7+["LhJ_+OBGABblC@@=;8$bc\E=@,9ie1uA,q>oC!g[>u%W.Y2u.:S<:6)o*Egq_8E](SnhWI16`%6QO/g#DpQP,@7&oh?BT3dP9%!Eb)/NMR8Be=3g;R,B.#`s^G.WAlsAU\HD&G\q0odE*7ck.]:NG$[^7X&N@Z?"L?9P,kc0:4Ed#<!S*8G:f`%a1WT=h\;,-nsmX4ES?kJAU\ZIr:KVl4aC'TB#h&kgW)"C"]CFFSS-9H/_g=eVk2cicmZl2XY`[RMhEf:$ER@-Xf%opRD]%KX3uem8'di@k.pB%Okh5V>N-6Z*kgB8URGVqj1>XbAX(WUorWZ\h^C(to%uA-.KFbR;)pjXTiZ;i*KYS!^gX.MnFUXZI6Iq,(-+;?]8*PNqrY8UPN]CHf'1!eIrap"]Q!^JIp`dfcgVgRh##sq[dY1jHU*,Ed'PF^r^U,Z=j%+Q+FZYGT=-!Gl_F3#.HYkEjhfL.E[Ku*]p-RKo6sLt%ke\nq`W-1#7`f`qrk[Opkt\eN,iN+kO#tDap.Ioi$[DPk*Jgr5R<Hs5PWEi+%R!mmsU>iJWqnC75W4=kMaCsq;l[Jb_,M:2=lCt-TL"-pN8[\+p:a]6<\A71d1c@GU;:%jXsG*m45pH+fE]S_E?Qk(sV8i7UNTDi-N=cL@FE[pa=t9it*7p+91D+Gl6HR@0SO!h;94[Ef2FYb]$U)0=,MJE*#iF_'Zq+(Gt#WXjaK5"abLFPS3&XrrW=[1-#~>endstream
+endobj
+31 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2281
+>>
+stream
+Gau0E?$"IS'Rf.Gk\8Ku`V;6/@(T++U"cD\fZ(]\Ur*I.8PL3e.k?<kl$qS@fhUQaQEQ]^R-D\LX`JW4V/t^5&JP.Jl>JX0jCLTJ^:&i/P@.!6f5O<#63b7NkdQFRD3+IXAb^`3-c$d?[i_*8-h$g$gNNr$]A"XJ<tbGBj^HUmSDrM02tZrae*,7l&rJ)3aMD=?hAPdFgKM+Yhd+(KN(-@*-CH!K`$LnZ4d%N3aOUOJ-d.I.";M>A,gQDX,Yg]FO$q.TN#=DuNWko5GMW`lNf;nW_<CsfqXK2[ib3Ka3of&Zoo\on:%MUY(=Qfk!]ttQp:/+(-O49S,9okEcl9#^NA-nWZG4/XMcr;&hM"7%CqZl5rbc)`Ch7_ZN-(r0,@NE^FA4S85_Y#W=Z0Nh6kM4Yl_kFQV/aM^\=VN<Ofj<H9[GG<#15*S0KP_Xd=Ps+S8^T4[SC44"a(*1.[EUQo]?Upd6cMloVB3sP8a\u&fTNRn!46."+N<E9:eDd0T<ocl[sC/_<70&_iK/Mj3Q-BbZI]5aUG;t89o^!N9[1IHlZ(TgH4>]gc[$/,buWs]T6kl./EJ*Q6`et->Ac4U+)CgA?.jf8&KtC;&c+V"63Z]oThD)j?D*fPX9(pWnY#19[-_^e1&9jKr!dOTI<Z9qfF"5>%M19iVTd<.M]guMe3`N*h%e$.DJKA+t)A;EUdCVnR6\AB)!u,ktl;%d8;!7\#3`0RNK"_c#e1oRZ?\^"%=:WP=6B96BUiQda_N]h]Io>LM*4aB8:D\a(I\5K=kPp#:&?X/5!un:%5$'olQeR7J&DEBqjG3]C*@8g4"\7i#PE^Z^dLM[Pegh+,AZcX&^p(0,`(pr4cdC'o[k@>F`sr9tZKq_72fn?gH>EV/`TW2=YQVmaQ$N8#sh!QsO.cJ?!A/UZC^=$@GtCCQ4@`9+.3(%Pg`;r2m\=?+.+4So:B:]SOET2E=jA-V%J.W8]/I37bt?n-1G!<Re1FWp>tD?+^us5mQ9b&#3rh[UiN5BFjRVk0#aA&Pf#sKsA!%Y1>m=h)9(iB5(d58&[od?,:UO53`O;o%9-&c+MjB8oK#6kB/nZXel9hQ7pD#],mEfpu\3I363,)=)D$3V)9`,,k[[=AW"--lY&:U'5q\R3aWoN?KLR?PB?\*+0m%6R5eVR;$]^A;8k?!=?bT:YXp+#-OOR\RdEXfID)DSlmORtMiC-52HIUD)Fp4**1N7Z6qk36gg5X5E4]f`0o]XccDGk<cp1:X6bABEBYr2`UUt3GOU9=s]]JVmg/BD0(.<5`>=-tU$N\H9VZ>'r!<?HR,\1mG<I,[]H,3YnT28c+Xl'82_8lk#[\:f:L[+Lp4f[P;F`[Xg0`[8Yk1QgqFOfFF&CO-N0"i*#1QO.T*=7S"7"3im9/IkuEm>9u!J`D)>kZ&aZM#nV#RJs+AF$`jS"+5M?(T:.V_84#O4^n?h2!'^Tqut%k?YP?)]Z5>AKkE1F>6Nj:,F;NNR4`c"g0H;[F_;ogHt+fMS,)Q>@BAL=U8_>-kF?%MW?Cc);K&0(T;O^4+Q-W86!FoC84;(C\nBc;N#gA=S]3Fi&&*hA:>BEPRhGP#tp?&>S5bQ3@'+&d;J[i!k&iXO`\3n&2,X"*^Z=:R`Rq\K^Br48@-<Q[m=YC#GEprCP1l9Kkm0C-:;Uf0p#AL6Y-eO6@2+#QaGgU#dl.+W$ja'r!K_p%BF5+SI+q1j@:iD_Y[ZN'PW@#ndG7/-'Rtj0peO&:;P(NfU9cA$dPW.B2?B$:AL))PRfr&EiAL\m+_@'/COf@U@`DfL<I,43Fu\3Zi$7!$BuDsd,j%hPV[VdQIG+dYkeV3^"Y&PHl'BI=FEi7A!W/eW`D,loalm>D2u^ngE(&a9NDt'J?')OVCB0:]W*rFgt>S*Cr5d?\lbRA&XV_^J\4fr<EKu@QNo-8/Sbs[N(?,e*=+t_A[9EdoXX*@*6p)STmZ6JbsEkNdaI]&9n(hEi8'8Ds-i2>-oigKCQ]XWj$YSM:#h+P/._<EkHa98MG)TY^;F(pcG\cMZ)"Pj!MJ:Jp6>jU\d\ZT'o`i53N;n[U59As=";l'+d8TF;k"?4Goq!"fbOUt/Ko5J7p_igAL0#KE"\&*2rbo]oi:]SKeKX:Tm%L[f52`_C8.2kWESV9D!Fn;SEKi%D0b5;';?s:4q(:'3K"GM'hEVm"P&3W_CHI[/7KA@TPn19a?LTpf=TkAQJ<`[84JrtCe"4gIMF>)I?GQbLmB%$s51mHCQK)&.Ee>&']h'95Al-K*rQIU]S4l~>endstream
+endobj
+32 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3092
+>>
+stream
+Gat=.D-,IO(B-M469Srk%M0VpjHV@8@01Ot>$;+cZQBHG'jGZ_Cs/(Y6AFI6n%H"?dZc0FQIF>!Nh6,s+'mJE%fEj%1IqiJI6\_6/oa$0(_aAm2p'u&3?.ktlYcBof-4MP[Cb7$QOMe&K=t>-E.$ED*b_'jq[VlKL>?mb)Gu!]"ZmZa=WiJWpt6r`^QGF"1AL_2Nh'Kt$+Y%G6K0^;eg)8u2b-BV.KZ&AY]Ct5hPVe9'S5+Y#3iS*Mu?m.2h5kJh5JfM)lV6RrEfaa0N?d]0iUEe50X.p,V6T;@lp%b_(nTBL_NdbdB)GH(S$js]]kotQ.&&0@b>ck?nb*40Ih%4:Z]To1a;]H1T0P%m^9NKh!K!7$$]KAOs`'g7tCIi=NZW/_s&%!?#;fY]n;!8q57pfXGqHa[q@7P-LsN'-_:Ei>O^&1[-B]T8Jm\BPCE?Qj?u<-dlJ0^`:W$+mBgu.m@Isn-&pQ<TWe\M/bnW[4getZVR_SZ1^5c:)DQdQRump;C(40]+<#KDDi]ECLV("UkOBc)LG]ld2%k"7k5#Ec8.c)iKcgXNs"EATaZoeRdI>k-Boq$h'3u7U_'sU3#a\Vbhd)dX>he9u"&3fpceON]*"&mTFi8!7_*\EqK+s7,DnK;6(p0r\2-A7MB1GO)hZktuVh*n1'aEGN=gqd#5N?V^qmm9jK5B6hD&YCc;fR7On-\Qt:TC'<fV>a027CR\3H3_*3@+IJCV&Yg8$,(E$S!O4i)B7PMRQ)\]8<hpR7<,#)mo!DQ!+9\/[4/#Z8fI,i^9M1o8Hk!M70SHYbq'L,ED/6^srnBdpfilSUH&(/[/.L339N];S7U/!!_(#:&#O$kU@+4>OpJ3QmaMQS;N7fXe^'0`+a1HWE`L_Xt-]nFe-<j6Cp,g[X&-O"5=d7Wj]mSHB,_Y[CQRtTJUWg[KPDgnQMQsZ"T;&F^j,!M%FcHNs1:GT!90DB$fP@cMHu_c`Y)I3Re*-L9Li>@\0:lLV(%MRWYZ@^cG(Ra)N;k5`QPs\Is+;?N-f9?o(^8J6WYa'Q8"!#+9tdOu\h$@@-^rOI_re]=6K@!JSK*X`LWj/o)&&\-+:2VcHk@gOe3;?o*Ut?/RSFO@aSN!cQFiG+8`X1h=SjGL2g_0mk5&"6TP?AR]OEaJCB/!;+I<:VtD-UHT@(U5AdN2bG.7.b@:>4F_pBrK5EnkgP.Bf2lM]Ic'f'nOFh:!Jf*XZ0,sq8CrC/HlqOL,0oU2bYPG!J,4,4f0:.CI/Nn[)=8TE>DNg'gYga]q/nC;R9EsE<i_;1dd,BK):4UGT9.>O(l$Wmod.Ra/2^&MOr[G'#n.Wf>ppl]Z+@Nu<g..IJ@1V>8M2sC[#c)5/t<+_4>g:il/L4%RJJkS7_Ap%`?Cq4#QQ`-iPhd%[M%eE/I,E5:t>DS[#P_SaUp"0_oW];gG%>N/0mQ@BFQ1a(p8E6/L0h[Cpn5cdTXm&@l$O%A=A%Bp/JR-2U']aUcrdpI,JTK*r8.o[nIg2ScKY+nqUlEI>FRXj5M+Tf#<V@KX+iuAFL#I%uXtSU4f'=&>0GIEEEEl_;p(q82sZVp7OYH2I3)/6q'27aP1]56Z!g<n\gTq!FrsjQ,@#,6NgY.(.uPU[CE/!O/Um0)HWoq*g.Jp"J,V9(Z+G5S_l5k>Nk(cmr"Orp`8C_"V!g-d*e,@V;!=4IbUfB6SPIKIu/iJ-SWafZ-k]Adde*rChJ-mb32$oe7-PNBbp8.;ndtjSOLGbhhKl0M6XjBFje:b6;K&5M..\CY+2Fb28<ubrrDQoF>U(%?TA5p9e>\'/Yhi*Xu*CY^>cZGEF&-)^MD;K"6dVGhpRa;caYFAGpZ;&g`Lf<Ko0E%Z;)aRGb<upCCI@X>=6FgRM(jHhdBND?rUZAU]Z,t5p6^@b7fbqd(&m)4o!blkhYYcTRjo=AM=]h@i![pmGc&p''!(ORjQK@7UQ;-EASUr7NM36J+DjloQPZ+`>K+3_\tn;1&IQeMjMD0]d:@`;5[^P1:p%>Q=deeB#>oHhQ3j22/:%ZbQe:'f`<hoKOp:9OP`ZW_V2Ja.U0I\^3$&069J7C?uHi&=Dm\q4E$Og@l-&fefXe&[aD?eBaA1"\?#Q2"kTQJf.q%(.ig+5,6kd^;rHce;H6,X**oI)*.]AH:*()7El'-3TJK_P/>n2U7<9\\WKV%>%g=sT<%el7_U?I<NV$D_&3bVLJGU-WfMiOfI*Ap5$AYuU;UDq0Mh;.M_P,TTBeG.#k7o8Y4"Q=GL;TF4ra9FLfJMLs]'oO1^-6k76(b<7>b'\Io0*\I&^b'Z"aEe>Z[Oo(e`X5R1^g7:`H8!"Dm_Ma4shL(!X3(s[>rZ!?UaT+^ebnNorYPo$3id_&FBHo"aH,)aWFU:`i;;S-)KAnM0BtK*5rOn/4d$DXG4Vk<Md'ne*S%GGbnu.Z`HeiUl.9PhR[LPl4nk0!T#O1>8[r-8h4o%k`l=&e=>j#CE's2G]@^m+6&)K/o7,-N&.p-msfCLga%o1jWAs7o/I-<,3N)k8slUD>=PeF<oR@Ym-'Bp&KNZa/b."Pb.K]M1uMW&KJq.Z2Wd+AdfB<d7F[uUgj&<,\_qE<Q]5@E=GC;bH1ent;ihf&-W^3fmQTB4$_Ddo3i-OY=&orgJKW<EM4=i8,<5BZ'7pTKk$W/-O4gBB/QkXV.d>ALLlD2oZetG8(s33jRZaVc$9bgJ]5"eK$q\R(Q;",9eFE%\L23_oi$(&!Hd^D\f/7([$b%N9E4uKjfS-,A>,Yr#],L('W#\tqiu'*[T0?X-16$1lLi'dQ?B!k888]uE0bMY@YU<XOe>i6r"^VF5N;-p)$=M\)@8*M?CU46mjqU#^PMIXiFB:0d!,>WFTU4Z=lEpDn^/=Hm+ul.e-HVs8hmna\C%udOd?r0_XLeS2r_@I[!:4\uNg?CmS[+n!FAtM9XK`!tkB%`XMEa(uH7ekH2qfNs3O)bH`H;-t^t;!#2?![UG]q&`Bd.][_mXKb([MO-=@L:p6e*IF:c8Wo<.r'8]V7*GROlPEij=^`\#:*e32p!D=&n*7d]+66re-#@(9/7>r.Hi@N7XT79[$M_H`rAXaY3Yr\7JNn~>endstream
+endobj
+33 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2342
+>>
+stream
+GatU6qfCLM')oRo`HJ+Wb#aki>Eh3ea%;f3]?-faX-l_XN!iRGc%I>V!4:dtrnhVplK-ZO<\6IEP8"/doD<\3LCiB>BR^gU^lo*&n2u@XK#o"L`(se3!_t(LiVRRS1eJo%6U/o;3D=0-*dnj?aGeHWi<-T6>oZ1.Z$Pr?Xf$fKeaL/&a`DHI1QtLRjhZ/6k+CNA+W*Nci3-O70Kam-#FPGTOem]_O/YcR&!ieCI;cr8kCTIK6J&VWT9!VdA\eo%&o_r7"Q#R+nu?LY4STf,\#eSk<3TaC(..:a1qj3M>9AZ%65TiE!MZt\FlduKdcD@s*-]ka+8b4=NMp#5:m^F^qaHBF>ADM_Zrb^!$pEeOfpF7ejLUV9CT;n3l5^R4(RK*q5?/V!V-7V^+sjf,$8LSuT/1jkDRG[qC=\qja!ja64.)?DX/[,*i_`1196#B=e(sq9%5;F[i_GKNS1&"L'Z$.\S83_<,"!LlV4eM*X5F8ndUeDgoYN^d#Ei@'@AgQe3224d2LJ^Ybk3o"[?[<nqE:&($-do+J\p?(pV/XF*5-e,b=3r*gV3,\F#^&>7PsWbG0U\Ks$5fYiL=%.VlqQQ`p!I(GD(d!pP37D1oCYmKsrQo5h3_nY[@h-rgYDI-c`Ef#<odX+=53VM*n.;(7Rg"IVQFE*)m5uH&5AuD1c10V,@Me*ARg59/od-91V1V`1Ds?:<^gh!^kg)^)q1tn*pE%JTJE`;OU2UU:fK`"`##/1!c5uBaXLZoDjo#E^3S>O;Osej'5qMm&I^+>"HEjZ][K3-776grWUog,5o5406+i-e^?17T9d39b%_kj%*E0_WeG-/o85n<PYU,3@j6-a@Y6Kb0ipS/VBZ^0's)l,RY"TUT=s3)^M&c$)NB3Qf]Wl#,LMdB/t,C2,#,269la:((qXB^R62N)pL@ZO$WlGKMaP!CN='dq92%'.'AcuZ;D^6\lQN)cdl:'XS7dJ^a/&.mN(K7IH,1E8BK;3Vpo$l`q/[]T=E->ABPFbI94)D<0HW=JMFfp&MV!YPPg5'oWQ]$-E'IO<G7OEM,"3]@A+%*<nAZ<OF]JahQq3M[&sKW`ndCl5L%n]U=>3QK1WbKtkmg2XlS&&0JK8b#?%,Oh&hC-:\&h.bJn25Yg\KsT^66J$o+/L,KL:pid:IK7o3f7#`GTM_fe*Er<mGbq8Wo7kc2L[6&oq(+nL$*G'.-FrnVh6?OcUUs)dFVuM/*2+0!E4Seo;M_-P<m^g_dcaf1SF.hg[unIj2ihik)u'q[s;)o!siagV;]``hi@MN#Q?#92V>8:m_a(O;L1Nit1U1D;Gi6PX?i=Z9,$k1tX3XC1mO#jGrjSAFZcF9InGX#C]pS[O\E\E]:TV*#c#!ac<g5D#YeCC7aq@])*&tD]+`E'A/J9=85KX?S5J?U_;Zs]6LnMUgNtC9PgAgg#^B)3%+IH>Peu4imAIX^fi>X(QX?E(j:`CnD8>147jC&Wt'4<_X0<-(DmX=131(d`dp)q<X\'TJnVU2/W?JW5kkE1>`Ert&Bg""RTi0WL[`Ud,gX%+*32Q[S;$Lu/iP`VU,ZY`)`u+L4q".@Hf$JM9Ir\W7qtGn5rPUiAasc$7P,+l--$o;p&ZfBp5q[MB2"*A>(dHM_&g#)`g4WrC>G#RK%07,*\2a:eVV:me0Gu+>62J:[ZeY5G]TQ3i?t.;p$Q,ThO!U*/ZVQ&lS(Vhn$*P?D1iDWO_??E4gM#I+4V.Tq\L?:9:FE(O?iYTch=;GQF#K3UAh.@]kSI,Fi!X1g`1)@[hUgQY2kG&4U[C$>);1Ob(_cZ3bF?EU@PJ,mDBpfK?$'E:G#ZE\1tV4V.cGnF>ii?#`_Y]K_n^QNd65if_oa1)NO'X^[j!&*0\Ko]o2U.m_L([RPU5r>0+72(?X]CTKe+H&WuMML(Hh*;kAq9ecZY`7'9i:_/WVEb+'uL*JEO'Uu_,JRJS!o9Lu8P0OR4T=%@drETl7k%O2&4FT`rDVE8.iPr66s#t#?#FnhYLmf1cQ"u#?A/"ud-\86r,FNa1Zd;!Q[&Jg]7X*i=S"#QbGBRNnuOLX`XakX&DW3KpD;>*cq`E$^aiJA*\QFPa$[#02T0t.k,F)?+)Q3SZ=QL<ICrefi,M69+QQ0OUYq7j=DW0:i%&7o?E0G?G3k6&m4/#Ab+W$IqBJon%)S9):gFFW\#0F_=.+u.IPk,Pu+'XL0rIX-?&E?#Oe.9RI;9=p+Vb`97.'RP/%bO6f;$gut7CpBq]_K+!6+-^G$KMTW8gE*AbMqQ>ur:fjV.ppsrZCKg>h0TRV$hN6kS]?JPAU=/co5f!8BL1GG8rfd?CkXNG0)4`3_%(e=~>endstream
+endobj
+34 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2922
+>>
+stream
+Gatm>D0+\r')oV[U5QT$P.fMQ%H\rER@;a`eBDH$PLNW=SZcpb/W;$bjg#&@an">m,srdXKRCC'<=4CU5C0okrNmO\*;js0h_54YHO&^U?#Vs:)hZnRgMlm)52?*ij6gZ^k<mR<m9[!RK=_hqHiJ2\/*HZ,kpN_._o<7X'XY7CI;fOSVf;ANmXF$!UslVRAkN2Y4=^S'6kC1:Gp#e22"A9?=`>"Drc6@X\)0(I^:'2gU8/CTOlg!).4#;uq58P:Z.&$+mm^0]1@scG>Yif\/SnI:A/Q%;32m,5;saCC,f-JXe^3":G0MrQ:f?gF.iH[Id;k\3i'anlVf0:,[5OWm+h`Eg9u6!#W9c@e1^9I2ciFb7U<*SoMLoF0'29?9WH;)WP3eVFofD'QSZV#ZVfnK4&F">_0_g5u%3XQ/[q"Zr$O@E/k30EiN]R>"f5_l/>CicdWA37IeRKi]@lZ3(!1(Ief<?<!"'O[*[3/Y%4U0n/+@8tbat3n(K&CPi`**FQVe/opJM8E[$UD#@J_guVY9!otRD4Sj9SWOABG*28$-9$4c[sSd0IdUNEVahQ=DG1:j4;meY4g:kPEBBQ;@p3+=Va!"9:IsmS\A/1EC%RNa>D*5g?,&pLR79%VPl>0FLl'd1e[U,1E8&Hoi$UiaGe)+nA=>@B9lD>%F)?b?)5>r2?B$2DnIJA@<"c+B40K&qFD\L*T&U+h+h?W<Zs*ta)f4^i+O&YMC!pDKG.)=la.(CKSIPIM^6VF=fb0j7e;;LA7J0B\8*?;Q7uplIBq5iitr+*j@;6$LVc,"8P+%9rP"CF3.(`(^-UFZC&mla<I4[uY!FA91g`gdoTfi8>;&kL8PKN/9+@qNa/D7(X+q!-R?Edj'n@C3.-E,p2HGZ6Y?u_8W!Y`-p3Pu]A7\`PGh]16WP`\5=balE7S?g7,3hrGrcN#VIW^#1p%lEFY2A,a]t1p>!u%^eUI']iefOXUe''']>6\)%(Jrtc?L=BC)H<A05bSH`R<\,j.d9J15YJpk,3WZ2CN-SFX(UpfF3.`GFHsjDnS?K4#'F_ak*&JP6hj!d`%LgAMe%LBe^>B'7^;e^Yr[1:mCkk$gd&A0DEm#L`+-6&#3Bo9qq'l:.s^CuD7jLX+?.;)+#dN2hDVXpFnJVcmMHYV8o.q14)DqrWc*NGc(sb[bA6IZL(.+:f#0&UK$k(uOl`tiQ\TFb%D1c=KT_-,gP523L%brd4LZ=*@C7)r8dej`#Y)JB\^j;a\7OGI^XsZs>7]:IJTPdlWSilaXd8@l`,[pn:?W\%LJJKhbtoh+pF-.a0<>a#&!E*CjHc]2k1/\(GHnh<YKS.Nl';Rtd2K1<Kb$B=R)?IH4h"H*]e>D+!-W*8b.Au'SI6s)@E^N9iTl)SGS1&>i!?BDQ19ek0!D0TUi/&P&'j_2LXEL*2*9s6B`@D1q><H4P1-Bq`?:%PL&r33>^^l&O*O&IS#,'V!jCpnhIE`2='$BfL1MiAWgeiTaEt<5m:32>CNRhAf':auGmC+D&3L'"aH=a49`oY6%f>ShiT"+i]oWt"0rg,m[OWCMf9,7L!L9m',`b%`UuZ$jF2Trg[:3Z.26;i'.NBBm$:ZT.d,Ca]JkMeC?D;L&!LBY"H*o^CEP?GUIEVk3_kqd"?DV>[;Cu6_\6>J4;uJ+(_:&2Fe]S*:k47#0:%0,baCAYhk8m`M['MO(F(EPG^^nV4?kcg%V$0F7X5c/Sr=9S6D"Y)-X2LZO!p9:OiJkBo.?Z>8mjXD^%&Iu2,6#s!XS/p#>]@2MC:TA=d:kUq\+>6:Yfro1jhbb"R?N_9$VOR;]tX"grhCS\(_2>J$onVA:$Fm%rpY4kDXM`/?nDQ5XLE/,\`K;tWE\C4hkUJF8-#4F:9@0:WJeFL's2KOKk8K>H3<V\OdGPEDQmXc,Y]_Z>#,7@YBf_(5^o?EQOG5Zs6c'u`mZ34%bSGL3ac]5lSpeq'T7VS+!4oZ_Y[G`r;rED;?SA577,+u#.R^WW'h\s2IX/OWN1Ym\H<9cm<YKrT3T'1/Ho(h/?jUT==C1^8%Jf`rC'/\S[-hs01ULUo3P!e<X%/b+E#GnI":sBj*;r\5%*A6"#5M":?PGKfrUj6f^U*U63%bq]#82-`$.cG)rAe0-G]#jY5t6sRF)SC)+ZEII#9HJcMY$69C`-GAgtG^=WSSQmq;la>\2-rl@GbHTS,iGPp@&[VI%(lb$I&9j"\hF*&rdd&OU!I`X)E(9aMH7)Fhj^'QK\P"J*]=7l8/KNE]PHWoRk9K^8>I4XN-,UMditUB4CmLR7;VH60:0NcDlZOFO?n-RG'Xg"Wl?(2HVi]%n9c&/5<p_kckg`cT#%Hn&.u1K2V5)mZ^e2I*ut1QkEd?]B<;YXqNT;L2)/(?66;$.$*URCm^OD-Kas".XQ9e/"j9WNan[LTu'qpH?\?&Y#NgJVP`4Y1'WA"J8=j[A=*$EJ*jtX,$*>L?`T1]3@=oK9@Q<'[J`gl.h(>S@?\hrk0@BhU^sJ6]Nc(4;SDFN+s#c8`TA#Y"E@b^AI`9EVY_\qu"*9_1:gZiU`BVWc'kT8h:;CEH&KJ=L\*UTIc[j:U-#qes"^W3"3KsQ(iR8rghI%ebJTr/ILqP9<c&3-Xgc*iC))a/iDX-4aG$*@Hajpp`;F!Ij^"H4X$m[,^gtU]:H^$rT.l3Pj-.f):52VSs$:s-;e4-I/Ed+[l7Z3m?H\J8M4;J;-5uZes=go<jre;F>80eD&+^I/hA2IP#4Q@iBFZ9X';-UW%E5p")sTRml.[!:\3HY>&('nNB'SEn-Efo7(O=UO+1sR`*Dtp<<Ii$pRWH&+'[>s\=2aeeZuBPq6Cae4RUa?^1uWWPOFcKD(_GO^#7QC0nK:qo>gE@h"Z?C\5BMpY:ecD?W_L:LWf4gSmG-mo'+"L7el4to*cPj~>endstream
+endobj
+35 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2732
+>>
+stream
+Gatm>CNJOE(&a_2J^nid\J6R--+T<tg[/T#;fCZmqIY%#&-^IgpaQU'EZ+lN?@^PS+t2+#SInF)"qE9Rj4k%-8;$q's7IRhr\6ioT66qKBY$I?V-7PYK>(*1J9JWoC=m3qlfr.?*hd9Nh2T0`BZU%2WpW#lo^?NK&"]pWd.@oEs*A-2bu@Dod9nZhKfID.`=\M[Z=F]ra]pRO+\EIW;6m&k*hc"8;e;8Jo;[L4,fASGEAXeMEr$E38Pu,up6Ilai=^:*E9?j."a_;A5L#AqFYC>)//s]^a-K7+btB+<*18)t<2:[teYS&='!^?1,BAd;NGe&@C$A\.hs(Dqdr85EKVdQ7B/oh)r>[k.WVr?h-r"/=?W,P$lCiinpe)HKb=U[dg^>sL7Kpp@rKc@qGC'Jp&L:LEnk6>)9HU*66:ha?D.t)<A[>)I^Q0.t<Y#8qRRe!)Le@F$mgR;PceMk$0j/'B%_Jes%:UEJI[`J5Ns:L^iA;!rs/oU$f5pS@pF4:6c$`V.Wt:Nh757d]mHa;dhq-IPJY+"c8ugWXr3da]r=%k"B,;T)(0[So66Pp2=t@]+?D1OPc(gc:P_';nV%CF"SFb^JBs0]](S#gqE"1NG$`ThPIdT<%`A9?=9[Hhtd#UC8\(<UM1H$N>ETBpe'RN4KSJ::C1U>ltZ54Ze,LGR$=.$#lXa+15?o'IYN6l3(@MH^!SB]HTF#R'&"DVVn.IG.H]^dpfhuCWZ\@jnPH3b:Uk<;dcpB!7%IlZas0prdB@)YW5-hKLPY,Q.&3p\gn\WG0uSgJOVnh9RN?5u8ni""QDGfqq:3"5dV3nM=pg+8Zj?Bgo_1ul&8Di9=0XaTiY:MeciG"k22f;t$D6B:jo-?O&\-8uh^SRp3'ONO*GKqlc#i0]pQ=i*O\Wut?f"LKY^aibELM,.n2^lMN\^n2$McB=<[Aq:2(c+%mNPPPT6a7MZWnCm:*N'4*YlHnEc#>h$cFSN;==]Y\0pUY4r1b&:n>'>?1bRs_L]Hk]e/U\&QDSoug]4R,#W)eQ!0W'3XBgGa:0>Z)F]9eh9U68?tZ:Z4?UJ3N;=NIDsL%!as5(AKOPJ6Y8NJ)-4?0H/9d"P\G^d6;a2O%`[D<!X>S4bu5/O?ms^d&n9:>#+^S@ZCi\RtqkZ)t>]f\Wb^aigK9e6lU?I,ZJGj:m:G.*ic+`FOX)UW@Z5k4lVnrgFGh8Pp2?b-RfK-U4(jmVN6N.In@7]OKJTo-Qnd(Z^q(s%hdn%^FW6e@iQk4RKGaRD`I=/BK4BWH'_fHE/S!Uf3fZKW6^-RNS+t[s.bM3UO0_+\a9T1BmL`+W*Oj(M;m:(lnUn',%i0A=5NpKf:k[SmC<::-+r`,YN@.K;';h'`\\6G`i9fp'E"85@d'm"<jPVFYf`#FXbI[HCN75:/-niSt>-[^SBI3p4*Z>8<21:\s4jJDN,qkW;t+&hi$s49EFl\(=>F],%ANK2JaT]h/#@-2Pq`5D'*aG71W0cn$H^]G$6D`h3"Fqp&*&;m?$#7/up_?g6JUOmaR3@Q=QL*SUgTeSHneR3B/.1jU!^N#=&<"<bAo':T*cVd,4(7poj`K+eFg8dV6^=$!HHcA0*9'P4:*?B[7kR;j'DSM1Pt:\!L^fM7'Rg\d1XL*k/Uj/Sc]#:UPjNB8>ClG8:SP0Wt]*$S[5rZuu>%4ABWH4C+E0'utVFY-D)t,XFM'giWeiM#U]Vr-t7F/DM4<Z+B=#n*[d27(X#iq=VI_m^aio]WLUMG5n\UkM:$ep\,DLF*i,S52m>u?R_L19'/[%..0Za:Jd1bAU.SNa7:^9dhSuX`UPFHJW2CE2!I9tI_t'$!!U#>hD<%>jT3CcW>S?]9gm7ALI)Kn"L0bY4]bQ)<E7Wn[cRJL?L"N_dB=NBj%$I#7N=(Z1aP,Zod_QJP_[k`$ER"-,qtV!@\ROjmg(?kAR+D5^kF8b0'<\nP*JI)Ki-<bW(ijtmA;2Sc%HX&fg9-U4@=ur[E).1+?jYXoWnjb&<`oKCYd#*Ca-0cF_AW#;NeN>\rDgTNG,>7>65m^%&M87:@^@3cUDn7Z5'1X&_8Rq*PB%Tnp17I04)8\P*NaDnc15$5Y_RK)o7s::`eX$T**rj!q4Tsg_NA.87D6Kn(MVUZmD!]&IAZ.j96`&FGjXt^&/Y$+HVhqI7b"jDXdr^#p5_V]fo0i99F*^69d>;\&8]N47a32,/V_6?Pd0;[k91Rb<I-A;72jsCaYC#.7Hj4gk0&%fZ!(b\l<ci1_!K;B;tYM9V.NWJlacpktKJn(8FIPL^FZ9Q*ShU7:WtGk+[puM`S9>ERNj3D("&1PJ7bq8E-7WB'qP?,6\%!lGZ4?"k\N[H`,&V,SH>&gOm?`YQo!AgNX:C;,^M#j(d9VB(Uh.?[,Q^^gYk!*)qW]0:NE(WP.G-U^s<D5eCIhN[,n^#BARc@K\9+W`p]fr7*Bu_T#+"WGY=/5Zhp@G.h7"3re378jeb(kH4*J8lBU>o+lMe>8@8$%<1,r=+^8$q20&\QV7mjSlME;c(6M%A+[efM0E(8/n@9rXkqqZiV(8iR!,7^`hm?!RcF]KI-[gYYAqoD-V6\g6S3Z'q2<1a@`og,;Ae.P7PT)E)GZ7QVL-4i*k!XLTVAGCOnnG\K<OVqCU$"FOl+s]YtrB#I858JFph"`/-)IEId?k\Ui&tXrDAlib46fVdNmbif#.)(6(L@kUs3%)Zg3@@Stf(cck$-]+_=gQ~>endstream
+endobj
+36 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2746
+>>
+stream
+Gau0FCN%re(B$G3Jd;RGZP,?FgYRcmA5]lMCo3D5N5Yj@YsV0kU.1FOP0.97s7a3kCr\2+VNFU#+C\mPk_f,kEt2\("9+_MGCP@oD^0B'd6sjc7T3hYD$Q&<cuAUjN15`0/JiP(Zeb$B\nEpQgT=fke.MG!X4piln(0ub$PB._^L2:YY%Q]6ouAZ<L>apVgQ[@gRZ(&*-r#G\VR0\Ae/t=bOg^l\8eO>)1aK^CF.b_6P`K&'^OlKPSC;.lMFQLNk\kg@)g9u=LRrQBDJ?>,2Ei.RU)uVH'Z]_Hq[W[/TO#G4(!YnIa1Pd+G(O@;Nr0_Mp)/>GT02A(KC3m*5W$`LJ-<IV*2@WHSbQIadml_:];JNsTGo9BHr(3ZdrUP*EtCL;K:,/brhLKH)O"gi4HZ_rojjcL^Y8+%S31k@Jf-l'1uUK#;*7G1!6#'G;%i.Fahs=Y12[okn9G>=:.IGM25$OD"c8@E<$Ee^ac'%9#J+Ob-*$5>cdCD1\-T6_F9"q:pL^+/1R'SA#!4P)1Th[6pLJ4t&]c#@*7'cBIW7Oh;ugh?`,$Jq=.dE2\@fBb=7JCh"E,9bb8TMb/_,A.c03ep-q+3`l_h'p'nB$:/8k]0rs`RABt:@*!?8nr1g$"V)p1aL4,@J#-i/a=bL5,.W<I0dED\\l`5rEQ5cKIsofZqMR_Iu!_Oh**Wm^H+EJ?fMl'<$BWOsnPm@>5R_l_o"REO?9.&dVqp"liAi:SYOh7bfji^m_3eE]0\-)(,1<J,aqSKVj7k$7e,L;%DBb*X%A"%OMoBJgXd-kV*@1h*7!RRUP@%$Mg33:UGL>C2+2EGOA+)?jb%`Y/u7K<>DaFkiu%hJnUV\<EHS1dMZ5V-cX,*:]@(@TADZ5Z>FT,QFHE!1XZ&,Q*1=?_:49IuIjh<o[3pM#RDml/Jo5=h!*;b$K12[JAje*kU$d#(<6UPV(hV,1o;7qY`U8!q[OJPAn2q<$-S#LJ6(AhiS+'ajMWik'tV\72]=^H.CqIG(n[N&$ER.H*6\WV:K]%l!;bc[Zkhj-eu#O=eZ_`04QH;V.*WBEtX^AO]CWY1aRs'"A^KhWQ^?p/[Ak6*t",B[kP/h"#pG,KY]nD(oXUJi1+Rk!Ue-/Wb6$F<onJ,RFIujUkGc%eBhH:Zs38nc',OR[s&f$g8bX68f;:a^0H0eL\=3S5QY4`JgLrD@"n/O(Bf)-JH<?toN(GG-s>JOQ-%RjX?'H#\/e$'<O^t]dNCM?)Ru@OKkl2B?"$=:9*C_>+P7goE`fJg<<$d%ePRNPLWsN`1;ftijP#LXXpLbt`7:;g1DLa0dp0o/,Y8b*Vt\>8p>=4[QnK-n:J12PYq2_V6grmR\sUrHTFH#Q=k4"ONY770<:VlG&K)k_#U1I\c;c22(\cL3@]"O0:juTenDD,:=4_Z6]Dl,AN\58Lr7$`u'(Yqqp_9Na-,Jam':"JLk!t6EQmUlT?qUdgp#saINe,OrVTCI91C6ZXdG\e19ug-W+jG>B8_#kfZ@c%O_Y=Q@W\o<0+B:';Vil0>+FWTNi<'t%m9$(D/)&]CM"-fK"B9r&U=A3]V*s;d/6<%Xo8#]'krSN,5Y?bj51P2J$s&EDLR0Q`?m$nAL,+`jMTUA4n]PD'EQ^-rARcUh8i9f<_-8=rc'YUG:-;*"G.T-`)KVS%XBGMT>t&MTYgr-$R]FplS#8XZ[aQS!TUNhYTX$;)aHmCY.d63`7.-StSg'(@DJq/2L3Jo/bJa,,0I*kj]SP;Z3Z<Bla+,R<k=uB8K6O/VAUW1(T8QCE=uPcLfl3m[L@!H%O>.-t;6lg_[YCpF$12F6dtPb>8iOBk2`X6:#R%92?6>D<U$_--=E910kK?X7`_lR4b&H%GU;W,aJ2"63>BioXeh:YcqDFN,S0g#NAXht6c,r-s!Uk"=<o1[^R8?+W,.>g%<H627O:\L>m"UbR2;#iAp4:amUh@m'8>b_pEIq5d&GP]OGTV]3<NG_77r(pfG$)Q"YuV#Y-BBFToKY[7@,M/5!S!JIJrqXgTrM@U=#CYDp#nOf6OP(X;5,Y=19:qsOf_mjH\c&i[`/a!!Q(;Bk5J_JeZ&WFH1Pfmhu701EfMhlQMmn^O0/=6`ma:?VATju(WY#W@7]oF$tJi/MVi3cgN4'$TDb$0eRQ(b$uW+9DY6%=_+L;F4UUL'he)uJ,E=`%gP/WZpb/=<#hA2ZWF[,Zk;6+'b>@nR)E*o7;fm(kIF%7/ENm!4MO7ZQ(T6L@3sX4Q.4"AIcg8E_4d]i_q(=j+RVWeh;'6R.Gp;ZBa2"RI6p&m/JX]'5BrdgT*TiXB6.?R`"%8<ETh-.WQ6p8.T3or,+FaF>-^[fZC1LA%BrO-\gN%`:BQ;q_jYW$B7Js#dhlF?SJX]PhZ`2OAB/,YH8b!WPBJH0so9d:2ZS\R&AUaQ-c(Eq7#T?N3gM([A,t+!R@=mJeKV*`[EU)SoXM2HIPZ>Vi/6dHIrTJJ5ZFR=dlMh-kU_O,1fMIdCL(_/Q^F#'Ah1VVX=Ic?:=jD^+Qc$gp'G.6?$AWtuKOhn:J>iEIrCS&tn`m3Wr/Au4V)5f>X\<F.jQ\Ufd.$T^8op,(ihIm\BdAJKdcdc&!V0c\LMWu.."0VZ/Z=C$JBV#QQCM;6<E>We%s`=uL._XtL_u`%,j6%(_=>]uUEnXX6g_4Q,Ta?M?JAKBA8hY3q[i)XD+!=Cfq0-]rV&j%c7:HG)5K*A4iD958$])9%H1Eo_):$3VuHe%Q_3@~>endstream
+endobj
+37 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 3129
+>>
+stream
+Gatm>D0+E%')oV[U6jS;E6])B6+f28<0Bmp\b"s2Z1ksL=7%+>TV/cW"rf4rs*d*UJMEf0P7'rjBdD"eh:"#QpXfTNs-_m$%0>>A6MmMaV?OG-0KXRcDQi!9m8#]ZQEOI%oM&9QpBQ,V%InT,D[,k/qu,OIQD\j7!uP;um;_PM>$S3cR)T`e-?7s$0$iJL)r/.g1:L]XG4jX0jKj#$q!Wl*n-5=?/5DXQ!R:?aK`?F:k*6>I"s'*CLW^+\P9j^Y</nTCn#Bb;[QXXV10^r[!cY2o?[mcLX*W@b5Y]!\":8s2ZKqr*l)9`abK-HMAuu,j+)!\Ei^[kRHQFe&M,TJ4%ER1#5Y(-_3Uf3BiY;.JJY_=lVA4aDZR4bD7/X3][Qb&j_=qUO.@lLMipnUjk)]`,.Jk(gIRG>a1@"7!o;GBM5l`'2BlhP`69P'5?)G/;176:m8O2'""54BXNhr]$RVhNG.WUTr,URCj9(p>M3f`&%^:P5aa0"kLN%SQ(#8Hj0]?<%-&UU:br&K7qmj\qlB5sptYob^'3jH_o[CPct2Fl$\)Gd)MJQ63h\hZ/4LuM=;P_^qp#Z7IUmJT?5BD0laFe-&gqAdd7$4VF]OeqJZSWPA?Z('5`\'!ms(o6$'rR0d',68`@)S9b>)Ig5)aHFMHNH&mkZ-<JP,<#f^c*]2nGaug'k,/bD+i/$g;@6(hO(9<<=;E_&;pj7r-s<jm,tgnRJNY;-._fg#EF#$+(As9<B_rMoK-Y9$ic?#$ph:_%\B?O)<5b40\(!EpB"66QgZc9^FE_,l7M7Y?1'UYo!S&&ZB9_X#DY?Q71[\V&5K+32o+W2jV$Ju*?+kErURKJc[8U<lU6"e@.#i2(7@/?1W?+Pq9K[^8nPG)'4\&NCc2)lk!r0tu7]]n/9XgoL,iA_rOuRl48N*k*E/EHXS*QaiNEbO*F?9]6b9=/0[h-`Xn$2[K7l@4DCsL%5;McD]?/c;5(ZBVD]B#9[].#%bIL%@:)n27Q,T]M-PV1gTd]^g4$Q3sSNO\Hb(9__jOLTO3?LoPp!,Q5,<WGBLHB0$W"#`bdGpoNWV<"m<0g@c*6i;-egYm$o6\<<U,]^jOU[4k6aQ&SeZhX!BOl*o[+g<.)I7re*M.lOQ0EqITIkbKRd8ubg!u)kEiZQ3O.^?hLP=t$oPk\YV&RIrU1er8M/Far!](n'U6c+_J%oF<4JFZD9.Q'D&TZA3J'UT@B6)phLHa<I4Bj^jCbY,UXfle%,;Ao=gPV(3m%++5f0t&#"kB,6F>EN;88?g$+a>q8,R*kgS4)XDU5975A=\\gcbe1LQaIlg"a1@8-UW/(S?B*d'OuA8K/ie\<p@'"qO%f%UiWg`8lFPh3_TS..eq)mRZZg[+'"pVF_>GW*UJc^3FHi0JYc.+bP#C'lSnW2UN!_^fA`hqH)*sVZ7V`X!i9=&0XSeG*HQlj/JH7t]JYuN.[\Z+S=H/:kpll]OYn^EsZZ*RsI`lXbMH_DWmIE0#cpl&R@USko[UUf7.Tm4=es+-P%"i5-=b;C24_^e]C_S?tUS5c3p0gVs\q4kDN;:pMD*lo#`>X&8",E(5iR.,@`:\XSBTT!(/r']g.\?R],s`"Kr#W;cBMEI1$l#,`53,EgB3T1X?5JmQFZtG_eT9YIEW9`oIoY92jg.!aI79#pKhZ57US6#A#RSu(`f;+&n@eK9I$a!'GSE0p5+YpBHbdD#A.(.LY8Kp9,2U+'@$\aB3^%&?\%]IiEa(f_;Z+0lLV%08Dm,(7c=iZ=MJMb9<V-22<K\I^B\b8c6!2fg5nbMLUe^YG(uS4a%L`+i=tfHiF_T67//R8'>)!\sg`fT;22oOm>2u)r\%%4.rdnbR+MYT`?e)Y,.9FHp[g%e,S+TTPMu*m,R4Zai;I2c]@rq`M'(D6nGaZ,W6fAJ?$kuWE[%m^8.EM7p,gU2Li]4j1k(I,CUpXsu*@[IG(%NV0C^[(3XNFQjOduDOL\?b)g/"g?3_P>0e]h\U0tj%2^F`B8Gi!A'"Pd6+gt3"e&20TNIOO&?4+/!YcUF?V?KH/GWK4Qg#&d%XATW>1ZXULAkd\U^'ea"=;;R8S95_3jFZ-Vp"W_D;bFs,*F^o?6UllEU1S78?m"(DD^5M$%P,RT'#sFQ6[HBB9PqHN>cTZ^(Y^53c<LBh2oD&m(3_#5k?/4SpC?0dlOd2%Z];O@BA3-1.5;@m8OfER]].9_1LQ56PU$So`$`rkSgGt\[ab#B*3K_l%gEH)uZJ!RRm.^t>M*u$:5/<9TAga+Nf]L9ak(!g8/*_[-iG+e^Iqk"K4ah#([:"l*_dTFiaFc%V-uR0CpkD/%[u"_?%+J872>]?f8\$,>@-?>+;%'!8qmL2)4'O&fOT@2$(sY_>GulS\V6,:mIi6Q!"0.2<>6GSO:.`:SOn!V8#)4.?lAaaFc^``&."0Wea>->(do&XVkfm_E"-aW9&XR@eoaq5@s1n5!X/eWGp:#6U5r+I:3WJ8Nk)lY]GE0p&K@H.kQD<*2W[SJFU-+N/gJMck'bs$M)lUjNR4bWFp\.4i&4?@^N:=_30u>SeC'*9S\L=[uV*<O)CDKp$n)\]I$bbhkDpPrTHS9Z]q@@*=ed`Y7:pe!Pe^uH&<Uo"6[BKuTNCJHqp'-tN6pl&bb-jVms5UZ<WHUU+hEO*mOgB,P:a@8C7W/bN8P%*B8q!Z,M%F9+na,_O#SCJ/=Vi4)T&S.)9n9Ijr]tftCd%gk`KN82Q>*%nHk*[#HMcgQ9b@S])TOe-ml:>oiV7uLbDq#6IkEI)rbV;Cg_Fb`k=;;a(#aod`@H^pTc/8Jb1V$1^3\JE4g9`O,bS'?a%DV(f%aFsi$csO":kfV.?!4P7mAltR'q%98KN%K99ii6\<<i0Om6O7e7_TGfJ.M=ic5,eIX9fle'/S=p=s`frTb2'Vt'$YMXhbdEI3%\K.`UT.)SWrL1u6tACP#+A`31/jg,lEoEC^^_>N<^ks8_Q&:*8rJ>ugqRl:h<U%XM8k):V>7D"Q!X$+JeJkH#W:o`n^(VcPR\jmjr]\QD(fOXT6JlR6O[*%HZ$YCh:Y\#u.[ZUrf?5FSCPWGL\ZBk_@VgqYs0\m2tN1LTI3aDmme9*29-Z@8G9^pO2!0E<#!W~>endstream
+endobj
+38 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2505
+>>
+stream
+Gau`VCN%rs(B*)sEFBQHg^PRD-$^dgRPnHIh/n:Nd4\pY;WLB?Qk+bDCjB1^pYI&^RZb`0N`.'Lb8e`rqj9J.glVdjIVQht0*HNJ$fdj:cucd'K4^-;\GZrN\bua4Y8rD`(/-T&1nDphE#[eUr?!L_f_B/@HjKD#F+(QQgWsj9IENn90f"cQZjrJIb^QVR>O(#Xrr_fTQG@_%JMZXtFY^Aj<On:pb^K<f?Jq^FDf/)]=)5Ap50t](RA.Ru'ha827TfntG<a*^f)aP,bt+3O,k<)fDork;M)(70k?XP(oi(O(Wu+p]DNp>V5L\A+7_#=bq!b5`G<l5&]2p&=d"`n'76^5V@isY"(8P0d,Kc3Z'LV;QO#-IfmM!ML,ZtBB,<g*k=j06IchdLDeXt&oQ!797HR'jt3\\h6,_M)g<HR[*C4@m:#WU:9\r8YgKQfo7U5\Fp-.p!oN\Ue<:>AhhpfGY&"<Bojp+RTG)&t'%+_TK)G7,s9#fU]pP/IfW`E(M%>Y7?:L+OPf)Fk$OoSI_%Y=<DkZ'eODN_=L^2_:O:3B$33A2M@)E,&=^E6_Os/;ka/UE9RpI$$KXk8G+/^^^=Xi<a-6iP*1WG2[=e+'^B<6T+#dE\7h_FXCV#aAu<)g5.ZA5alqU4E]9:D7KCKi]4o?B]FnMd#o<klo9<T,]U-2$1gn%AE<-@"RFdDRqtVR_O4g5\:^>\rMUC@4k"\:3)5=f5@dn`dB2X4!Nn+qXt_terX!@!#Zb&[d>Tk#.`D@?_Z;H>(G5Ng)8ft#]MhM1/s[>PLqCK!9qL6DT8Am`*il5@0^]FC4gCfGiG>Q5'']SrJP-0G@L<L@D,96$7fH7*=g(*.0D8WM1^`'@1Yf>3=52l/4>$.&Tlp7FgBErQqpR]ls06uMo\.dXkc/7"'%IHJRduuFYd+Jjjrl>`Mo>bkn1PX:6/AVn`BoW0Gh<G_"pT<]VXZ\d*<%oKd=cq]I<kb0[T'4ha5=_Afoo;S"*0RHgEb&MNW-Q70],gKJBh)hREe<<)$R!%I^P]LQLAf/8(BF7OVD][#Kr<B\tL&IcOo@0b4B,bENJ#\pU.P@'h:?Z#9&ndc::F3VZ:cq#?G=m3(l2JNCtiJ+#E<#9q7oO\/qDr72VQ\!L>+qs47GH9?/-6')PCg+H;bM]AVZK>Ic2^H(i6W+P'5DqOL-U@!Q;mEJ?;s"gffqo73-LKH<NT&Q9Hr7a%<6'r*6bUEfASDKa'Oc=N!1,#K2WOW.p%4g78i$5Zo[(X_Tb!]1u(PZo00W>(bjO*:WFgCl"s30-Lj*E`s#1fJc18*C0=$WK%6-`fF`GfolqkhB@&-]7m]+knLABh#OJiEta6a[,9+98YUPa"bodVA*V.,`Fan^Aj5'JMYN$-0G_B0TT:Sn%$7DY[";NmUQlU>c/ZaZ/a2Kn-54V[Onb$beN+%feg_=+?/g7JNU9-O\QC4/qZ;@(>$C?$[R"gj,dL_R-2`*hoPrXH&i[$^Q_4D@!+)7D978Y-GKLQ]LsG-5]ns.qh=uF,`-TuNC;e>d*)%tkn6XSTV;K_A'TDL9[QO40'@SQLK>tLWQK-=R?O3^lr_P^8n`<"kVnnfQQ2Rki9U'*9M9tXIC4NfC%guN[JKJfqb<q27Bf2Y-<$8l:pU%s,!Yt3RnR+nOnQc]V@m':\#Fblb$J6K7$U'%Ctaa.;^FMDiiZ-edGNA/11jFs944bSQ(q*EVGS5<U1Z=Xl,295IN?).:NY%Rl%VC\&iF[$W()'h)f"`-?EKp8/KVfqlh@f(YB,0`2VKEMYko+TQ\qMSbI%Vfe7#<qB^2.EL5';&E?mu/Ur6?X]kGkipq*5(>e5V&eiJAcUC:(]/bKFeq]Z/I2fVuE6PKYjY0kiIj>t7a;rKkI\W`-EeQ4\OSP/*K<?#:^)-Tg6-Rc?mC?p-u=(:LnLaclbM/s"I<;hRSS_O$O1MmJue=8T[&OgiaKMu`/Ea$+\g2o\`\KppGP";5<k.0ToV'Ke?s#K(/T1UsJ`TO9cOW^$CXfgElaeEGqX!^^(M'(Q"VKhJ1baq5f(oK<>P'Aeuh7)]>Da*h/ooH7K&?@J85<L'W*%-r734tMVg$;ORdV:Qe^/I]R-#Ta\4*!2(ckcQI-Ig"RVgQ%Mc(q:7JSj-gFtQPB)O.^@RVU*_0U6Gt$&XBoOeOa^FA$2hh]c>_>E8LbXL4iV0_9e/q;K63ZOg"6PG!)5VA)>,gl?tj[pD!FRONC(=M\D>+:au/&@bi)BSqp9hCNgEihQA7+S*)eF[t,<npB@o`)5;C-BnWW0U`i;/kJ#jo4_*5Jp5d\l50,mWiXR.IBn\^d3G+qXCG__?Hq!VIjf)G/_;%YIDFMbdt48aXEq7bjfYdscQM%\*;F/ZI!*jP%D:jcD9c>r-(S#51?[IddN3([I8.,Akr0Y9%oj:(rtY[r"]i%ZRHdUq(p.;O^3Skr_7dX-;'4)48Vl".0ZT_YKp:FKTqSE=R4*p@l2mC&09]3&F!KY5^As=_1a;~>endstream
+endobj
+39 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 1127
+>>
+stream
+Gatm:D/Yn7&H:Nn0oA^0?NULK0Q(a"Y&-opWV<..C-RAB?,IS!!\E&22tjf[pD^nl8K)qMUt?:ubmqY8ZSTpd$P*0ljr*=^n)r'tblu^Oq%DJV4bWVY\<t#t]t65rHjF$0%`<8lo,Q#g2\(d]qlhq:iQ3b<7D5]+o,F(sI)):/YQs"?:&51n2EU2@1`eh.\-Y3K3$V?#8THjT>@qsZ.4Hk;9_45tGYZ3PQ,QoU?2uWBA1YHcmNOIP_/olCOAoL`WBS_+MTc\DBl^JP,%d"l!Y=5dG6j_;pC9erUlfA==:&;Qa@Hn5Np@VV;-!R^KB5G14eBH&U]\^WJDf`;To$2!TTGK#9*L2jPU1BQnj6IeSgA$USSDW8@!<aa8l#5"hARYlnV\QiGa`7:,;86o+B_U;KM_^I80=8=3m0>[[QnN#GB>P<#N-f6BMJ`Q&h@pk(<=$%;tLWsT1R$8.QTiXHS=&1_a4%*3TY&7GE(sR-SO[!Q&]3@DYS]@LCKbn\$&I4nsCu\L*j._GYu$5!%Y:jX:7f%=9GJhS!]$.>i:<>8k1:igDR7<#V.8Al`RCrHt/;Hiio`D!)gXrk$c4kPEl_]D)oU'$UmKgG-.hP.N!Ng94E*fA]1+W/)qV6h+6/\E+Rho[4"SsB_QPB(Go_MQ&U5G2gQ@*U/BK.X!tSUXf@\iYO.jEf_+CWn]8VA%Si=[,CM1XG26%dA01J%nt.d6p?Zlo\'l?j.T"k4n#4d.4XD\]QT82:B$F*^)//cP\Y>(rB82k74SWWga9&6f.H(1(!X>)6O$+?E:f%Zoaagj.@):u@72)Hm>0V4"6Ifck$N.+i7/BV#n=:@>NaULZ7@EeQV_ro-ST^2qd<H[T&fa9Z*OmI5%LoG`rNJM"i/^YDiCcdPp$o4Mlr[)YkU#E%XX$#8kK"ij9%?@"C[qAspB5[SJ`fLNf@\h;"[ursIP"4VcZDbTA*l+T;3nIpV)f*n+)5HJAH+ht@a?!VMJk&C?b!VB_Edf!/-V=P`<Eo'%2k4`@_Ap<_%fHYD;*9;.94O"R,#B_rQ#YLS2.)/U^_T^hak,^d8diZ8ZV:Vj5H'+6Pu/[$3BJn6_GI8f[Dt9C0pYB;g6YsWB>P&3kY;*.'jSJ~>endstream
+endobj
+xref
+0 40
+0000000000 65535 f 
+0000000061 00000 n 
+0000000105 00000 n 
+0000000212 00000 n 
+0000000417 00000 n 
+0000000622 00000 n 
+0000000827 00000 n 
+0000001032 00000 n 
+0000001237 00000 n 
+0000001442 00000 n 
+0000001647 00000 n 
+0000001853 00000 n 
+0000002059 00000 n 
+0000002265 00000 n 
+0000002471 00000 n 
+0000002677 00000 n 
+0000002883 00000 n 
+0000003089 00000 n 
+0000003295 00000 n 
+0000004437 00000 n 
+0000027714 00000 n 
+0000027976 00000 n 
+0000029996 00000 n 
+0000030066 00000 n 
+0000030328 00000 n 
+0000030484 00000 n 
+0000033233 00000 n 
+0000037656 00000 n 
+0000040634 00000 n 
+0000045147 00000 n 
+0000048378 00000 n 
+0000052710 00000 n 
+0000055083 00000 n 
+0000058267 00000 n 
+0000060701 00000 n 
+0000063715 00000 n 
+0000066539 00000 n 
+0000069377 00000 n 
+0000072598 00000 n 
+0000075195 00000 n 
+trailer
+<<
+/ID 
+[<81da06a6d4cb55b2575cdff50eebc23a><81da06a6d4cb55b2575cdff50eebc23a>]
+% ReportLab generated PDF document -- digest (opensource)
 
-    function App() {
-      const [theme, setTheme] = useState(() => localStorage.getItem(KEYS.THEME) || 'light');
-      const [lang, setLang] = useState(() => localStorage.getItem(KEYS.LANG) || 'fr');
-      const [settingsOpen, setSettingsOpen] = useState(false);
-
-      const [tab, setTab] = useState('recipes');
-      const [date, setDate] = useState(todayKey);
-      const [body, setBody] = useState(() => { try { return { ...DEFAULT_BODY, ...JSON.parse(localStorage.getItem(KEYS.BODY) || '{}') }; } catch { return DEFAULT_BODY; } });
-      const [goals, setGoals] = useState(() => { try { return { ...DEFAULT_GOALS, ...JSON.parse(localStorage.getItem(KEYS.GOALS) || '{}') }; } catch { return DEFAULT_GOALS; } });
-      const [meals, setMeals] = useState(() => { try { return JSON.parse(localStorage.getItem(KEYS.MEALS) || '[]'); } catch { return []; } });
-      const [workouts, setWorkouts] = useState(() => { try { return JSON.parse(localStorage.getItem(KEYS.WORKOUTS) || '{}'); } catch { return {}; } });
-      const [visionEndpoint, setVisionEndpoint] = useState(() => localStorage.getItem(KEYS.VISION_ENDPOINT) || '');
-
-      const [toast, setToast] = useState('');
-      const [query, setQuery] = useState('');
-      const [regionFilter, setRegionFilter] = useState('all');
-      const [goalFilter, setGoalFilter] = useState('all');
-      const [drinkGoalFilter, setDrinkGoalFilter] = useState('all');
-      const [pantryOnly, setPantryOnly] = useState(false);
-      const [pickedRecipe, setPickedRecipe] = useState(null);
-      const [pickedDrink, setPickedDrink] = useState(null);
-      const [pickedExercise, setPickedExercise] = useState(null);
-      const [mult, setMult] = useState(1);
-      const [scanNote, setScanNote] = useState('');
-      const [barcode, setBarcode] = useState('');
-      const [scanImg, setScanImg] = useState(null);
-      const [analyzing, setAnalyzing] = useState(false);
-      const [visionResult, setVisionResult] = useState(null);
-      const [camOpen, setCamOpen] = useState(false);
-      const [restLeft, setRestLeft] = useState(0);
-
-      const fileRef = useRef(null);
-      const videoRef = useRef(null);
-      const streamRef = useRef(null);
-      const toastTimerRef = useRef(null);
-      const camTimerRef = useRef(null);
-      const camCancelledRef = useRef(false);
-
-      const t = getT(lang);
-
-      const ping = (msg) => {
-        setToast(msg);
-        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-        toastTimerRef.current = setTimeout(() => setToast(''), 2200);
-      };
-
-      const stopCamera = () => {
-        if (camTimerRef.current) {
-          clearTimeout(camTimerRef.current);
-          camTimerRef.current = null;
-        }
-        if (streamRef.current) {
-          streamRef.current.getTracks().forEach(tr => tr.stop());
-          streamRef.current = null;
-        }
-        setCamOpen(false);
-      };
-
-      useEffect(() => {
-        localStorage.setItem(KEYS.THEME, theme);
-        const isDark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
-      }, [theme]);
-
-      useEffect(() => {
-        localStorage.setItem(KEYS.LANG, lang);
-        const info = LANGS.find(l => l.code === lang);
-        document.documentElement.dir = info?.dir || 'ltr';
-        document.documentElement.lang = lang;
-      }, [lang]);
-
-      useEffect(() => {
-        if (restLeft <= 0) return;
-        const id = setInterval(() => setRestLeft(s => Math.max(0, s - 1)), 1000);
-        return () => clearInterval(id);
-      }, [restLeft]);
-
-      useEffect(() => { localStorage.setItem(KEYS.BODY, JSON.stringify(body)); }, [body]);
-      useEffect(() => { localStorage.setItem(KEYS.GOALS, JSON.stringify(goals)); }, [goals]);
-      useEffect(() => { try { localStorage.setItem(KEYS.MEALS, JSON.stringify(meals)); } catch {} }, [meals]);
-      useEffect(() => { try { localStorage.setItem(KEYS.WORKOUTS, JSON.stringify(workouts)); } catch {} }, [workouts]);
-
-      useEffect(() => {
-        if (tab !== 'scan') stopCamera();
-      }, [tab]);
-
-      useEffect(() => () => {
-        camCancelledRef.current = true;
-        stopCamera();
-        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-      }, []);
-
-      const plan = useMemo(() => {
-        const w = clampNum(body.weightKg, 20, 250, 72);
-        const hCm = clampNum(body.heightCm, 120, 230, 175);
-        const age = clampNum(body.age, 14, 100, 25);
-        const bmi = Number((w / ((hCm / 100) ** 2)).toFixed(1));
-        const prog = PROGRAMS.find(p => p.id === body.goalMode) || PROGRAMS[2];
-        const bmr = 10 * w + 6.25 * hCm - 5 * age + (body.sex === 'f' ? -161 : 5);
-        const kcal = Math.round(bmr * 1.45 * prog.kcalFactor);
-        const p = Math.round(w * prog.proteinPerKg);
-        const l = Math.round((kcal * 0.27) / 9);
-        const g = Math.max(60, Math.round((kcal - p * 4 - l * 9) / 4));
-        return { imc: bmi, prog, kcal, p, g, l };
-      }, [body]);
-
-      const countries = useMemo(() => ['all', ...Array.from(new Set(RECIPES.map(r => r.region)))], []);
-      const filteredRecipes = RECIPES.filter(r =>
-        (!pantryOnly || r.pantry) &&
-        (regionFilter === 'all' || r.region === regionFilter) &&
-        (goalFilter === 'all' || (r.goals || []).includes(goalFilter)) &&
-        (!query.trim() || `${r.name} ${r.altNames || ''} ${r.region}`.toLowerCase().includes(query.trim().toLowerCase()))
-      );
-
-      const filteredDrinks = DRINKS_CATALOG.filter(d => drinkGoalFilter === 'all' || d.goalType === drinkGoalFilter);
-
-      const dayMeals = useMemo(() => meals.filter(m => m.date === date), [meals, date]);
-      const totals = useMemo(() => dayMeals.reduce((a, m) => ({
-        kcal: a.kcal + clampNum(m.kcal, 0, 5000, 0),
-        p: a.p + clampNum(m.p, 0, 500, 0),
-        g: a.g + clampNum(m.g, 0, 1000, 0),
-        l: a.l + clampNum(m.l, 0, 400, 0)
-      }), { kcal: 0, p: 0, g: 0, l: 0 }), [dayMeals]);
-
-      const doneIds = workouts[date] || [];
-      const toggleDone = (id) => setWorkouts(prev => {
-        const cur = prev[date] || [];
-        return { ...prev, [date]: cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id] };
-      });
-
-      const addMeal = (item) => {
-        setMeals(prev => [{ id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), date, ...item }, ...prev]);
-        setTab('journal');
-        ping('Ajoute !');
-      };
-
-      const estimateLocal = (text, hasImg = false) => {
-        const q = normText(text);
-        if (!q) {
-          return hasImg
-            ? { label: 'Photo (estimation locale)', kcal: 140, p: 0, g: 35, l: 0, maxAdvice: 'Sans Proxy Vision actif, verifie le code-barres, le QR code ou le nom.' }
-            : { label: 'Repas / boisson (estimation)', kcal: 300, p: 12, g: 35, l: 10, maxAdvice: 'Entre un nom, un code-barres ou un QR code.' };
-        }
-        const hit = SCAN_DB.find(entry => entry.keys.some(k => {
-          const nk = normText(k);
-          return nk && (q.includes(nk) || nk.includes(q));
-        }));
-        if (hit) return { ...hit };
-        return { label: text.trim().slice(0, 80), kcal: 420, p: 20, g: 48, l: 14, maxAdvice: 'Estimation locale : verifie l etiquette.' };
-      };
-
-      const lookupCode = async (rawCode) => {
-        const raw = (rawCode ?? barcode).trim();
-        if (!raw) { ping('Entre un code-barres ou QR'); return; }
-        const digits = raw.replace(/\D/g, '');
-        if (digits.length >= 8) {
-          setAnalyzing(true);
-          try {
-            if (!navigator.onLine) { ping('Hors ligne : code-barres indisponible'); return; }
-            const res = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(digits)}.json`);
-            if (!res.ok) throw new Error('HTTP');
-            const data = await res.json();
-            const prod = data?.product;
-            const nut = prod?.nutriments || {};
-            if (!prod || data.status !== 1) { ping('Produit non trouve'); return; }
-            const kcal = clampNum(nut['energy-kcal_serving'] ?? nut['energy-kcal_100g'], 0, 1500, 0);
-            setVisionResult({
-              source: 'Open Food Facts',
-              label: String(prod.product_name || digits).slice(0, 80),
-              kcal,
-              p: clampNum(nut.proteins_serving ?? nut.proteins_100g, 0, 200, 0),
-              g: clampNum(nut.carbohydrates_serving ?? nut.carbohydrates_100g, 0, 300, 0),
-              l: clampNum(nut.fat_serving ?? nut.fat_100g, 0, 200, 0),
-              maxAdvice: 'Donnees etiquette (verifie si la valeur est pour 100 ml/g ou par portion).'
-            });
-            ping('Produit trouve');
-            return;
-          } catch {
-            ping('Erreur code-barres');
-            return;
-          } finally {
-            setAnalyzing(false);
-          }
-        }
-        const local = estimateLocal(raw, false);
-        setVisionResult({
-          source: 'QR code',
-          ...local,
-          label: `QR : ${raw.slice(0, 70)}`,
-          maxAdvice: 'QR code lu (pas de base EAN). Verifie l etiquette si c est une boisson.'
-        });
-        ping('QR code lu');
-      };
-
-      const startLiveScanner = async () => {
-        if (!navigator.mediaDevices?.getUserMedia) {
-          ping('Camera indisponible ici');
-          return;
-        }
-        camCancelledRef.current = false;
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-          if (camCancelledRef.current) {
-            stream.getTracks().forEach(tr => tr.stop());
-            return;
-          }
-          streamRef.current = stream;
-          setCamOpen(true);
-          camTimerRef.current = setTimeout(async () => {
-            if (camCancelledRef.current || !streamRef.current) return;
-            if (videoRef.current) {
-              videoRef.current.srcObject = stream;
-              await videoRef.current.play().catch(() => {});
-            }
-            if (!('BarcodeDetector' in window)) {
-              ping('Scan auto non supporte : saisis le code');
-              return;
-            }
-            try {
-              const detector = new window.BarcodeDetector({
-                formats: ['qr_code', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128']
-              });
-              const tick = async () => {
-                if (camCancelledRef.current || !streamRef.current || !videoRef.current) return;
-                try {
-                  const codes = await detector.detect(videoRef.current);
-                  if (codes && codes.length > 0 && codes[0].rawValue) {
-                    const val = String(codes[0].rawValue).trim();
-                    setBarcode(val);
-                    stopCamera();
-                    await lookupCode(val);
-                    return;
-                  }
-                } catch {}
-                if (!camCancelledRef.current && streamRef.current) requestAnimationFrame(tick);
-              };
-              requestAnimationFrame(tick);
-            } catch {
-              ping('Detecteur indisponible');
-            }
-          }, 120);
-        } catch {
-          ping('Permission camera refusee');
-        }
-      };
-
-      const runVisionScan = async () => {
-        if (!scanImg && !scanNote.trim()) { ping('Ajoute une photo ou un nom'); return; }
-        setAnalyzing(true);
-        const local = estimateLocal(scanNote, Boolean(scanImg));
-        try {
-          if (navigator.onLine && isSafeHttpsEndpoint(visionEndpoint) && scanImg) {
-            const res = await fetch(visionEndpoint.trim(), {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ image: scanImg, note: scanNote.slice(0, 120) })
-            });
-            if (res.ok) {
-              const data = await res.json();
-              const parsed = data?.meal || data;
-              if (parsed && Number.isFinite(Number(parsed.kcal))) {
-                setVisionResult({
-                  source: 'Proxy Vision',
-                  label: String(parsed.name || scanNote || local.label).slice(0, 80),
-                  kcal: clampNum(parsed.kcal, 0, 3000, local.kcal),
-                  p: clampNum(parsed.protein ?? parsed.p, 0, 300, local.p),
-                  g: clampNum(parsed.carbs ?? parsed.g, 0, 500, local.g),
-                  l: clampNum(parsed.fat ?? parsed.l, 0, 300, local.l),
-                  maxAdvice: String(parsed.advice || local.maxAdvice).slice(0, 200)
-                });
-                ping('Analyse terminee');
-                return;
-              }
-            }
-          }
-          setVisionResult({ source: navigator.onLine ? 'Base locale' : 'Hors ligne', ...local });
-          ping('Analyse locale prete');
-        } catch {
-          setVisionResult({ source: 'Hors ligne', ...local });
-          ping('Repli hors ligne');
-        } finally {
-          setAnalyzing(false);
-        }
-      };
-
-      const saveSettings = () => {
-        const cleaned = visionEndpoint.trim();
-        setVisionEndpoint(cleaned);
-        localStorage.setItem(KEYS.VISION_ENDPOINT, cleaned);
-        setSettingsOpen(false);
-      };
-
-      const scanBase = visionResult || estimateLocal(scanNote, Boolean(scanImg));
-      const scanKcal = Math.round(clampNum(scanBase.kcal, 0, 5000, 0));
-      const scanP = Math.round(clampNum(scanBase.p, 0, 500, 0));
-      const scanG = Math.round(clampNum(scanBase.g, 0, 1000, 0));
-      const scanL = Math.round(clampNum(scanBase.l, 0, 400, 0));
-
-      return (
-        <div className="min-h-screen pb-24">
-          <header className="sticky top-0 z-30 ns-card border-b">
-            <div className="max-w-xl mx-auto px-3.5 h-16 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Logo />
-                <div className="min-w-0">
-                  <div className="text-lg font-extrabold leading-none">NutriSnap</div>
-                  <div className="text-[11px] ns-muted truncate">IMC {plan.imc} · {plan.prog.label} · {plan.kcal} kcal</div>
-                </div>
-              </div>
-              <button type="button" onClick={() => setSettingsOpen(true)} className="px-3 h-10 rounded-xl ns-soft flex items-center justify-center text-xs font-bold" aria-label={t.settings}>{t.settings}</button>
-            </div>
-          </header>
-
-          {toast && <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-emerald-600 text-white text-sm font-bold px-4 py-2 rounded-2xl shadow">{toast}</div>}
-
-          <main className="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
-            {tab === 'coach' && (
-              <div className="ns-card rounded-3xl p-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-extrabold">Mini-IA Corps & Programme</h2>
-                  <span className="px-3 py-1 rounded-full text-xs font-bold text-emerald-600" style={{ background: 'var(--accent-soft)' }}>IMC {plan.imc}</span>
-                </div>
-                {plan.imc < 18.5 && (
-                  <div className="rounded-2xl ns-soft p-3 text-xs font-semibold">
-                    Repere : IMC inferieur a 18,5. Un avis medical est conseille avant tout deficit calorique.
-                  </div>
-                )}
-                <div className="grid grid-cols-2 gap-3 text-sm font-bold">
-                  <label>Age<input type="number" value={body.age} onChange={e => setBody({ ...body, age: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl ns-input" /></label>
-                  <label>Sexe<select value={body.sex} onChange={e => setBody({ ...body, sex: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl ns-input"><option value="h">Homme</option><option value="f">Femme</option></select></label>
-                  <label>Poids (kg)<input type="number" value={body.weightKg} onChange={e => setBody({ ...body, weightKg: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl ns-input" /></label>
-                  <label>Taille (cm)<input type="number" value={body.heightCm} onChange={e => setBody({ ...body, heightCm: e.target.value })} className="mt-1 w-full px-3 py-2.5 rounded-xl ns-input" /></label>
-                </div>
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {PROGRAMS.map(p => (
-                    <button key={p.id} type="button" onClick={() => setBody({ ...body, goalMode: p.id })} className={`rounded-2xl p-3.5 text-left text-sm font-bold ${body.goalMode === p.id ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-                <div className="rounded-2xl p-4 text-sm font-bold text-emerald-600" style={{ background: 'var(--accent-soft)' }}>
-                  {plan.kcal} kcal/j · P {plan.p}g · G {plan.g}g · L {plan.l}g
-                </div>
-                <button type="button" onClick={() => { setGoals({ calories: plan.kcal, protein: plan.p, carbs: plan.g, fat: plan.l }); setTab('journal'); ping('Objectifs appliques !'); }} className="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-base font-bold">
-                  Appliquer au journal
-                </button>
-              </div>
-            )}
-
-            {tab === 'journal' && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between ns-card rounded-2xl p-2.5">
-                  <button onClick={() => setDate(d => shiftDate(d, -1))} className="px-3 py-1.5 font-bold text-lg">&lt;</button>
-                  <button onClick={() => setDate(todayKey())} className="text-base font-bold capitalize">{fmtDate(date)}</button>
-                  <button onClick={() => setDate(d => shiftDate(d, 1))} className="px-3 py-1.5 font-bold text-lg">&gt;</button>
-                </div>
-                <div className="ns-card rounded-3xl p-5 space-y-3">
-                  <div className="text-2xl font-extrabold">{totals.kcal} <span className="text-base ns-muted">/ {goals.calories} kcal</span></div>
-                  <div className="grid grid-cols-3 gap-2 text-sm">
-                    <div className="ns-soft rounded-2xl p-3">P: <b>{totals.p}g</b></div>
-                    <div className="ns-soft rounded-2xl p-3">G: <b>{totals.g}g</b></div>
-                    <div className="ns-soft rounded-2xl p-3">L: <b>{totals.l}g</b></div>
-                  </div>
-                </div>
-                {dayMeals.map(m => (
-                  <div key={m.id} className="ns-card rounded-2xl p-4 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      {m.img && <img src={safeImgSrc(m.img, 'PLAT')} onError={e => { e.currentTarget.src = fallbackImg('PLAT'); }} alt="" className="w-16 h-12 rounded-xl object-cover shrink-0" />}
-                      <div className="min-w-0">
-                        <div className="text-base font-bold truncate">{m.name}</div>
-                        <div className="text-xs ns-muted">P {m.p}g · G {m.g}g · L {m.l}g</div>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-base font-extrabold text-emerald-600">{m.kcal} kcal</span>
-                      <button onClick={() => setMeals(prev => prev.filter(x => x.id !== m.id))} className="text-xl ns-muted">x</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {tab === 'recipes' && (
-              <div className="space-y-4">
-                <div className="flex gap-2">
-                  <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t.search} className="flex-1 px-4 py-3 rounded-2xl ns-input text-base" />
-                  <button onClick={() => setPantryOnly(p => !p)} className={`px-3.5 rounded-2xl text-sm font-bold ${pantryOnly ? 'bg-amber-600 text-white' : 'ns-soft'}`}>{t.pantry}</button>
-                </div>
-
-                <div className="flex gap-1.5 overflow-x-auto pb-1">
-                  {countries.map(c => (
-                    <button key={c} type="button" onClick={() => setRegionFilter(c)} className={`px-3.5 py-2 rounded-xl text-sm font-bold shrink-0 ${regionFilter === c ? 'bg-emerald-600 text-white' : 'ns-card'}`}>
-                      {c === 'all' ? t.allCountries : c}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex gap-1.5 overflow-x-auto pb-1">
-                  {[['all', t.allGoals], ['loss', t.loss], ['gain', t.gain], ['fit', t.fit]].map(([id, label]) => (
-                    <button key={id} type="button" onClick={() => setGoalFilter(id)} className={`px-3.5 py-2 rounded-xl text-sm font-bold shrink-0 ${goalFilter === id ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>
-                      {label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="space-y-3">
-                  {filteredRecipes.map(r => (
-                    <div key={r.id} onClick={() => { setPickedRecipe(r); setMult(1); }} className="cursor-pointer ns-card rounded-3xl p-3.5 flex items-center gap-3.5">
-                      <img src={safeImgSrc(r.img, r.region)} onError={e => { e.currentTarget.src = fallbackImg(r.region); }} alt={r.name} className="w-24 h-20 rounded-2xl object-cover shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <div className="text-base font-extrabold leading-snug">{r.name}</div>
-                        <div className="text-xs font-semibold text-emerald-600">{r.region} · {r.time}</div>
-                        <div className="text-sm ns-muted mt-0.5"><b>{r.kcal} kcal</b> · P {r.p}g · G {r.g}g · L {r.l}g</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="ns-card rounded-3xl p-4 space-y-3">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <h3 className="text-lg font-extrabold">{t.drinks}</h3>
-                    <div className="flex gap-1">
-                      {[['all', 'Tout'], ['loss', 'Maigrir'], ['gain', 'Prise'], ['fit', 'Endurance']].map(([id, label]) => (
-                        <button key={id} type="button" onClick={() => setDrinkGoalFilter(id)} className={`px-2.5 py-1 rounded-lg text-xs font-bold ${drinkGoalFilter === id ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>{label}</button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-2.5">
-                    {filteredDrinks.map(d => (
-                      <div key={d.id} onClick={() => { setPickedDrink(d); setMult(1); }} className="cursor-pointer rounded-2xl ns-soft p-3 flex items-center gap-3">
-                        <img src={safeImgSrc(d.img, 'DRINK')} onError={e => { e.currentTarget.src = fallbackImg('DRINK'); }} alt={d.name} className="w-20 h-16 rounded-xl object-cover shrink-0" />
-                        <div className="min-w-0 flex-1">
-                          <div className="text-base font-extrabold leading-snug">{d.name}</div>
-                          <div className="text-xs ns-muted">{d.region} · {d.kcal} kcal</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {tab === 'sport' && (
-              <div className="space-y-3">
-                <div className="ns-card rounded-3xl p-4 flex items-center justify-between">
-                  <div>
-                    <h2 className="text-lg font-extrabold">{t.sport} ({EXERCISES_CATALOG.length})</h2>
-                    <p className="text-sm ns-muted">{doneIds.length}/{EXERCISES_CATALOG.length} valides</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {restLeft > 0 && <span className="px-3 py-1 rounded-xl text-emerald-600 text-sm font-extrabold" style={{ background: 'var(--accent-soft)' }}>{restLeft}s</span>}
-                    <button onClick={() => setRestLeft(60)} className="px-3.5 py-2 rounded-xl ns-soft text-sm font-bold">{t.rest} 60s</button>
-                  </div>
-                </div>
-                {EXERCISES_CATALOG.map(ex => {
-                  const ok = doneIds.includes(ex.id);
-                  return (
-                    <div key={ex.id} onClick={() => setPickedExercise(ex)} className="cursor-pointer ns-card rounded-3xl p-4 flex items-center justify-between gap-3">
-                      <div>
-                        <div className="text-lg font-extrabold">{ex.name}</div>
-                        <div className="text-sm text-emerald-600 font-semibold">{ex.sets} · {ex.variants.length} variantes</div>
-                        <div className="text-sm ns-muted">{ex.cue}</div>
-                      </div>
-                      <button type="button" onClick={e => { e.stopPropagation(); toggleDone(ex.id); }} className={`px-3.5 py-2 rounded-xl text-sm font-bold ${ok ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>
-                        {ok ? 'Fait' : 'Valider'}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {tab === 'scan' && (
-              <div className="ns-card rounded-3xl p-5 space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-lg font-extrabold">Scanner plat, boisson, QR & code-barres</h2>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded-full text-emerald-600" style={{ background: 'var(--accent-soft)' }}>
-                    {visionResult?.source || (navigator.onLine ? 'En ligne + local' : 'Hors ligne')}
-                  </span>
-                </div>
-                <div className="flex gap-2">
-                  <input value={barcode} onChange={e => setBarcode(e.target.value)} placeholder="Code-barres EAN ou QR code" className="flex-1 px-3.5 py-2.5 rounded-xl ns-input text-sm" />
-                  <button type="button" onClick={() => lookupCode()} disabled={analyzing} className="px-3.5 rounded-xl ns-soft text-xs font-bold">Lire</button>
-                  <button type="button" onClick={camOpen ? stopCamera : startLiveScanner} className="px-3.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
-                    {camOpen ? 'Stop' : 'Cam QR'}
-                  </button>
-                </div>
-                {camOpen && (
-                  <div className="rounded-2xl overflow-hidden border" style={{ borderColor: 'var(--border)' }}>
-                    <video ref={videoRef} playsInline muted className="w-full max-h-56 object-cover bg-black" />
-                  </div>
-                )}
-                <div onClick={() => fileRef.current?.click()} className="cursor-pointer border-2 border-dashed rounded-2xl p-6 text-center text-sm ns-muted" style={{ borderColor: 'var(--border)' }}>
-                  {scanImg ? <img src={safeImgSrc(scanImg, 'SCAN')} alt="" className="max-h-56 mx-auto rounded-xl object-cover" /> : 'Choisir ou prendre une photo'}
-                  <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => {
-                    const f = e.target.files?.[0]; if (!f) return;
-                    const r = new FileReader(); r.onload = () => { setScanImg(r.result); setVisionResult(null); }; r.readAsDataURL(f);
-                  }} />
-                </div>
-                <input value={scanNote} onChange={e => { setScanNote(e.target.value); setVisionResult(null); }} placeholder="Ex. coca, soda, mataba, pilaou..." className="w-full px-4 py-3 rounded-xl ns-input text-base" />
-                <button type="button" onClick={runVisionScan} disabled={analyzing} className="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">
-                  {analyzing ? 'Analyse...' : 'Analyser'}
-                </button>
-                <div className="rounded-2xl ns-soft p-4 space-y-1.5 text-sm">
-                  <div className="flex justify-between font-bold"><b>{scanBase.label}</b><span>{scanKcal} kcal</span></div>
-                  <div className="text-xs ns-muted">P {scanP}g · G {scanG}g · L {scanL}g</div>
-                  <div className="text-xs font-semibold pt-1">Repere : {scanBase.maxAdvice}</div>
-                </div>
-                <button type="button" onClick={() => { addMeal({ name: scanNote.trim() || scanBase.label, kcal: scanKcal, p: scanP, g: scanG, l: scanL, img: scanImg }); setScanImg(null); setScanNote(''); setBarcode(''); setVisionResult(null); }} className="w-full py-3.5 rounded-2xl bg-slate-900 text-white text-base font-bold">
-                  {t.addJournal}
-                </button>
-              </div>
-            )}
-          </main>
-
-          {settingsOpen && (
-            <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3">
-              <div className="ns-card w-full max-w-md rounded-3xl p-5 space-y-4">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-lg font-extrabold">{t.settings}</h3>
-                  <button onClick={saveSettings} className="text-2xl">x</button>
-                </div>
-                <div className="space-y-2">
-                  <div className="text-sm font-bold">{t.theme}</div>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[['light', t.light], ['dark', t.dark], ['auto', t.auto]].map(([id, label]) => (
-                      <button key={id} type="button" onClick={() => setTheme(id)} className={`py-2.5 rounded-xl text-sm font-bold ${theme === id ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>{label}</button>
-                    ))}
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <div className="text-sm font-bold">{t.lang}</div>
-                  <div className="grid grid-cols-2 gap-2 max-h-52 overflow-y-auto">
-                    {LANGS.map(l => (
-                      <button key={l.code} type="button" onClick={() => setLang(l.code)} className={`py-2 px-3 rounded-xl text-sm font-bold text-left ${lang === l.code ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>{l.label}</button>
-                    ))}
-                  </div>
-                </div>
-                <div className="space-y-1.5">
-                  <div className="text-xs font-bold ns-muted">URL Proxy Vision HTTPS (sans cle cote client)</div>
-                  <input value={visionEndpoint} onChange={e => setVisionEndpoint(e.target.value)} placeholder="https://ton-worker.workers.dev/scan" className="w-full px-3 py-2 rounded-xl ns-input text-xs" />
-                </div>
-                <button onClick={saveSettings} className="w-full py-3 rounded-2xl bg-emerald-600 text-white text-sm font-bold">{t.close}</button>
-              </div>
-            </div>
-          )}
-
-          {pickedRecipe && (
-            <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3">
-              <div className="ns-card w-full max-w-md rounded-3xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
-                <div className="flex justify-between items-start gap-2">
-                  <div>
-                    <h3 className="text-lg font-extrabold">{pickedRecipe.name}</h3>
-                    <div className="text-sm text-emerald-600 font-semibold">{pickedRecipe.region} · {pickedRecipe.altNames}</div>
-                  </div>
-                  <button onClick={() => setPickedRecipe(null)} className="text-2xl">x</button>
-                </div>
-                <img src={safeImgSrc(pickedRecipe.img, pickedRecipe.region)} onError={e => { e.currentTarget.src = fallbackImg(pickedRecipe.region); }} alt={pickedRecipe.name} className="w-full h-44 rounded-2xl object-cover" />
-                <div className="grid grid-cols-4 gap-2">
-                  {[0.5, 1, 1.5, 2].map(x => <button key={x} onClick={() => setMult(x)} className={`py-2 rounded-xl text-sm font-bold ${mult === x ? 'bg-emerald-600 text-white' : 'ns-soft'}`}>{x}x</button>)}
-                </div>
-                {pickedRecipe.proteinOptions && <div className="rounded-2xl ns-soft p-3 text-sm"><b>Proteines :</b> {pickedRecipe.proteinOptions}</div>}
-                {pickedRecipe.bonus && <div className="rounded-2xl p-3 text-sm text-emerald-600 font-semibold" style={{ background: 'var(--accent-soft)' }}><b>Bonus :</b> {pickedRecipe.bonus}</div>}
-                <ul className="text-base space-y-1">
-                  {pickedRecipe.items.map((it, i) => <li key={i} className="flex justify-between"><span>{it.name}</span><b>{Math.round(it.amt * mult)} {it.unit}</b></li>)}
-                </ul>
-                <ol className="text-base space-y-1.5 list-decimal list-inside ns-muted">
-                  {pickedRecipe.prep.map((step, i) => <li key={i}>{step}</li>)}
-                </ol>
-                <button onClick={() => { addMeal({ name: pickedRecipe.name, kcal: Math.round(pickedRecipe.kcal * mult), p: Math.round(pickedRecipe.p * mult), g: Math.round(pickedRecipe.g * mult), l: Math.round(pickedRecipe.l * mult), img: pickedRecipe.img }); setPickedRecipe(null); }} className="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-base font-bold">
-                  {t.addJournal} ({Math.round(pickedRecipe.kcal * mult)} kcal)
-                </button>
-              </div>
-            </div>
-          )}
-
-          {pickedDrink && (
-            <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3">
-              <div className="ns-card w-full max-w-md rounded-3xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
-                <div className="flex justify-between items-start gap-2">
-                  <div>
-                    <h3 className="text-lg font-extrabold">{pickedDrink.name}</h3>
-                    <div className="text-sm text-emerald-600 font-semibold">{pickedDrink.region} · {pickedDrink.kcal} kcal</div>
-                  </div>
-                  <button onClick={() => setPickedDrink(null)} className="text-2xl">x</button>
-                </div>
-                <img src={safeImgSrc(pickedDrink.img, 'DRINK')} onError={e => { e.currentTarget.src = fallbackImg('DRINK'); }} alt={pickedDrink.name} className="w-full h-44 rounded-2xl object-cover" />
-                <div className="text-base font-bold">Ingredients</div>
-                <ul className="text-base list-disc list-inside space-y-1">{pickedDrink.ingredients.map((ing, i) => <li key={i}>{ing}</li>)}</ul>
-                <div className="text-base font-bold">Preparation</div>
-                <ol className="text-base list-decimal list-inside space-y-1.5 ns-muted">{pickedDrink.prep.map((step, i) => <li key={i}>{step}</li>)}</ol>
-                <button onClick={() => { addMeal({ name: pickedDrink.name, kcal: pickedDrink.kcal, p: pickedDrink.p, g: pickedDrink.g, l: pickedDrink.l, img: pickedDrink.img }); setPickedDrink(null); }} className="w-full py-3.5 rounded-2xl bg-emerald-600 text-white text-base font-bold">
-                  {t.addJournal} ({pickedDrink.kcal} kcal)
-                </button>
-              </div>
-            </div>
-          )}
-
-          {pickedExercise && (
-            <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-3">
-              <div className="ns-card w-full max-w-md rounded-3xl p-5 space-y-3">
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h3 className="text-lg font-extrabold">{pickedExercise.name} — Variantes</h3>
-                    <p className="text-sm ns-muted">{pickedExercise.cue}</p>
-                  </div>
-                  <button onClick={() => setPickedExercise(null)} className="text-2xl">x</button>
-                </div>
-                <div className="space-y-2 max-h-72 overflow-y-auto">
-                  {pickedExercise.variants.map((v, i) => (
-                    <div key={i} className="rounded-2xl ns-soft p-3.5 flex items-center justify-between gap-2 text-sm">
-                      <div>
-                        <div className="font-bold text-base">{v.name}</div>
-                        <div className="ns-muted">{v.focus}</div>
-                      </div>
-                      <span className="font-bold text-emerald-600 shrink-0">{v.reps}</span>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-2">
-                  <button onClick={() => { setRestLeft(pickedExercise.rest || 60); ping('Chrono lance'); }} className="flex-1 py-3 rounded-xl ns-soft text-sm font-bold">{t.rest} {pickedExercise.rest}s</button>
-                  <button onClick={() => { toggleDone(pickedExercise.id); setPickedExercise(null); }} className="flex-1 py-3 rounded-xl bg-emerald-600 text-white text-sm font-bold">Valider</button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <nav className="fixed bottom-0 inset-x-0 z-30 ns-card border-t">
-            <div className="max-w-xl mx-auto h-16 grid grid-cols-5 items-center text-center">
-              {[['coach', t.coach], ['journal', t.journal], ['recipes', t.recipes], ['scan', t.scan], ['sport', t.sport]].map(([id, label]) => (
-                <button key={id} type="button" onClick={() => setTab(id)} className={`text-xs font-bold py-2 ${tab === id ? 'text-emerald-600' : 'ns-muted'}`}>{label}</button>
-              ))}
-            </div>
-          </nav>
-        </div>
-      );
-    }
-
-    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
-  </script>
-</body>
-</html>
+/Info 23 0 R
+/Root 22 0 R
+/Size 40
+>>
+startxref
+76414
+%%EOF
