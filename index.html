@@ -57,87 +57,140 @@
     const DEFAULT_GOALS = { calories: 2150, protein: 145, carbs: 225, fat: 65 };
 
     const PROGRAMS = [
-      { id: 'weight_loss', label: 'Perte de poids', kcalFactor: 0.82, proteinPerKg: 1.6, tags: ['loss', 'cut', 'maintain'] },
-      { id: 'cut', label: 'Sèche', kcalFactor: 0.88, proteinPerKg: 2.0, tags: ['cut', 'loss'] },
-      { id: 'maintain', label: 'Maintien', kcalFactor: 1.0, proteinPerKg: 1.6, tags: ['maintain', 'loss', 'bulk'] },
-      { id: 'lean_bulk', label: 'Prise de muscles', kcalFactor: 1.12, proteinPerKg: 2.0, tags: ['bulk', 'maintain'] },
-      { id: 'underweight_gain', label: 'Prise de poids (sous-poids)', kcalFactor: 1.25, proteinPerKg: 1.8, tags: ['bulk'] }
+      { id: 'weight_loss', label: 'Perte de poids', kcalFactor: 0.82, proteinPerKg: 1.6, tags: ['loss', 'fit'] },
+      { id: 'cut', label: 'Sèche', kcalFactor: 0.88, proteinPerKg: 2.0, tags: ['loss', 'fit'] },
+      { id: 'maintain', label: 'Maintien', kcalFactor: 1.0, proteinPerKg: 1.6, tags: ['fit', 'loss', 'gain'] },
+      { id: 'lean_bulk', label: 'Prise de muscles', kcalFactor: 1.12, proteinPerKg: 2.0, tags: ['gain', 'fit'] },
+      { id: 'underweight_gain', label: 'Prise de poids (sous-poids)', kcalFactor: 1.25, proteinPerKg: 1.8, tags: ['gain'] }
     ];
 
     const WORLD_FOOD_DB = [
-      { keys: ['mataba', 'feuilles de manioc', 'coco mataba'], label: 'Mataba (Mayotte / Comores)', kcal: 560, p: 24, g: 52, l: 28 },
-      { keys: ['pilaou', 'pilao', 'riz epice', 'riz épicé'], label: 'Pilaou (Mayotte / Comores)', kcal: 620, p: 33, g: 76, l: 20 },
-      { keys: ['maillot', 'maï', 'mais', 'maïs', 'brochette'], label: 'Maï / grillade (Océan Indien)', kcal: 490, p: 31, g: 56, l: 15 },
-      { keys: ['riz', 'thon', 'poulet', 'poisson', 'saumon', 'cabillaud'], label: 'Bol riz + protéine', kcal: 540, p: 36, g: 62, l: 14 },
-      { keys: ['oeuf', 'œuf', 'omelette', 'pain', 'toast'], label: 'Œufs + pain', kcal: 390, p: 23, g: 35, l: 16 },
-      { keys: ['lentille', 'haricot', 'pois chiche', 'dal', 'coco'], label: 'Légumineuses en sauce', kcal: 460, p: 24, g: 58, l: 13 },
-      { keys: ['pate', 'pâtes', 'spaghetti', 'macaroni', 'bolognaise'], label: 'Pâtes & sauce', kcal: 610, p: 26, g: 82, l: 17 },
-      { keys: ['burger', 'frites', 'fast', 'pizza', 'tacos', 'kebab'], label: 'Street-food / fast-food', kcal: 780, p: 32, g: 78, l: 36 },
-      { keys: ['sushi', 'maki', 'poke', 'ramen', 'nouilles', 'wok'], label: 'Cuisine asiatique', kcal: 590, p: 27, g: 74, l: 18 },
-      { keys: ['couscous', 'tajine', 'paella', 'curry', 'mafe', 'yassa', 'thieb'], label: 'Plat mijoté du monde', kcal: 650, p: 34, g: 72, l: 23 },
-      { keys: ['banane', 'mangue', 'yaourt', 'fruit', 'avoine', 'granola'], label: 'Collation fruits / avoine', kcal: 290, p: 11, g: 45, l: 7 }
+      { keys: ['mataba', 'feuilles de manioc', 'cassava leaves', 'coco mataba'], label: 'Mataba (Mayotte / Comores)', kcal: 560, p: 24, g: 52, l: 28 },
+      { keys: ['pilaou', 'pilao', 'pilaf', 'riz epice', 'riz épicé', 'spiced rice'], label: 'Pilaou / Pilao (Mayotte / Comores)', kcal: 620, p: 33, g: 76, l: 20 },
+      { keys: ['maillot', 'maï', 'mais', 'maïs', 'corn', 'brochette', 'skewer'], label: 'Maï / grillade (Mayotte / Comores)', kcal: 490, p: 31, g: 56, l: 15 },
+      { keys: ['riz', 'rice', 'thon', 'tuna', 'poulet', 'chicken', 'poisson', 'fish', 'saumon', 'salmon'], label: 'Bol riz + protéine / Rice & protein', kcal: 540, p: 36, g: 62, l: 14 },
+      { keys: ['oeuf', 'œuf', 'egg', 'omelette', 'pain', 'bread', 'toast'], label: 'Œufs + pain / Eggs & toast', kcal: 390, p: 23, g: 35, l: 16 },
+      { keys: ['lentille', 'lentils', 'haricot', 'beans', 'pois chiche', 'chickpeas', 'coco'], label: 'Légumineuses / Legumes', kcal: 460, p: 24, g: 58, l: 13 },
+      { keys: ['pate', 'pâtes', 'pasta', 'spaghetti', 'macaroni'], label: 'Pâtes / Pasta', kcal: 610, p: 26, g: 82, l: 17 },
+      { keys: ['burger', 'frites', 'fries', 'pizza', 'tacos', 'kebab'], label: 'Street-food / Fast-food', kcal: 780, p: 32, g: 78, l: 36 },
+      { keys: ['sushi', 'maki', 'poke', 'ramen', 'nouilles', 'noodles', 'wok'], label: 'Cuisine asiatique / Asian bowl', kcal: 590, p: 27, g: 74, l: 18 },
+      { keys: ['couscous', 'tajine', 'tagine', 'paella', 'curry', 'mafe', 'yassa', 'thieb'], label: 'Plat mijoté / Stew', kcal: 650, p: 34, g: 72, l: 23 },
+      { keys: ['banane', 'banana', 'mangue', 'mango', 'yaourt', 'yogurt', 'fruit', 'avoine', 'oats'], label: 'Collation / Snack', kcal: 290, p: 11, g: 45, l: 7 }
     ];
 
     const RECIPES = [
       {
-        id: 101, name: 'Mataba au lait de coco & poisson/viande', region: 'Mayotte / Comores', goals: ['maintain', 'bulk'], time: '45 min', pantry: true,
+        id: 101, name: 'Mataba au lait de coco & poisson/viande', altNames: 'Cassava Leaves Coconut Stew · Mayotte',
+        region: 'Mayotte', goals: ['gain', 'fit'], time: '45 min', pantry: true,
         img: makeDishSvg('#059669', 'MATABA'), kcal: 560, p: 24, g: 52, l: 28,
         items: [{ name: 'Feuilles de manioc pilées', amt: 200, unit: 'g' }, { name: 'Lait de coco', amt: 120, unit: 'ml' }, { name: 'Viande ou poisson fumé', amt: 90, unit: 'g' }],
         prep: ['Fais mijoter les feuilles de manioc avec ail et oignon.', 'Ajoute le lait de coco et la protéine jusqu’à texture fondante.']
       },
       {
-        id: 102, name: 'Pilaou poulet & épices douces', region: 'Mayotte / Comores', goals: ['loss', 'cut', 'maintain', 'bulk'], time: '35 min', pantry: true,
+        id: 102, name: 'Pilaou poulet & épices douces', altNames: 'Spiced Chicken Pilao · Comores / Mayotte',
+        region: 'Comores', goals: ['loss', 'gain', 'fit'], time: '35 min', pantry: true,
         img: makeDishSvg('#d97706', 'PILAOU'), kcal: 620, p: 33, g: 76, l: 20,
         items: [{ name: 'Riz', amt: 180, unit: 'g' }, { name: 'Poulet', amt: 140, unit: 'g' }, { name: 'Épices (cardamome, cannelle, cumin)', amt: 8, unit: 'g' }],
         prep: ['Fais revenir oignons, épices et morceaux de poulet.', 'Ajoute le riz et le bouillon, couvre jusqu’à absorption.']
       },
       {
-        id: 103, name: 'Brochettes & maïs grillé (Maï)', region: 'Mayotte / Comores', goals: ['cut', 'maintain', 'bulk'], time: '20 min', pantry: false,
+        id: 103, name: 'Brochettes & maïs grillé (Maï)', altNames: 'Grilled Skewers & Corn · Mayotte / Comores',
+        region: 'Mayotte', goals: ['loss', 'fit'], time: '20 min', pantry: false,
         img: makeDishSvg('#ea580c', 'MAÏ'), kcal: 490, p: 31, g: 56, l: 15,
         items: [{ name: 'Viande ou poisson mariné', amt: 140, unit: 'g' }, { name: 'Épi de maïs / riz', amt: 160, unit: 'g' }],
         prep: ['Marine la viande au citron, ail et piment doux.', 'Grille à la poêle ou braise avec le maïs.']
       },
       {
-        id: 1, name: 'Bol thon, riz & citron vert', region: 'Monde', goals: ['loss', 'cut', 'maintain', 'bulk'], time: '10 min', pantry: true,
+        id: 104, name: 'Poisson grillé, manioc vapeur & citron', altNames: 'Steamed Cassava & Grilled Fish · Comores',
+        region: 'Comores', goals: ['loss', 'fit'], time: '25 min', pantry: false,
+        img: makeDishSvg('#0284c7', 'POISSON'), kcal: 410, p: 36, g: 46, l: 9,
+        items: [{ name: 'Poisson blanc ou thon', amt: 150, unit: 'g' }, { name: 'Manioc vapeur', amt: 150, unit: 'g' }],
+        prep: ['Cuis le manioc à la vapeur.', 'Saisis le poisson au citron et ail.']
+      },
+      {
+        id: 1, name: 'Bol thon, riz & citron vert', altNames: 'Tuna Rice Lime Bowl · World',
+        region: 'Monde', goals: ['loss', 'fit'], time: '10 min', pantry: true,
         img: makeDishSvg('#10b981', 'RIZ THON'), kcal: 470, p: 34, g: 58, l: 9,
         items: [{ name: 'Riz cuit', amt: 180, unit: 'g' }, { name: 'Thon au naturel', amt: 110, unit: 'g' }],
         prep: ['Rince et égoutte le thon.', 'Mélange avec le riz chaud et le citron vert.']
       },
       {
-        id: 2, name: 'Œufs brouillés & pain complet', region: 'Europe', goals: ['cut', 'maintain', 'bulk'], time: '8 min', pantry: false,
+        id: 2, name: 'Œufs brouillés & pain complet', altNames: 'Scrambled Eggs & Whole Toast · World',
+        region: 'Monde', goals: ['loss', 'fit', 'gain'], time: '8 min', pantry: false,
         img: makeDishSvg('#eab308', 'OEUFS'), kcal: 360, p: 22, g: 32, l: 15,
         items: [{ name: 'Œufs', amt: 3, unit: 'pièces' }, { name: 'Pain complet', amt: 70, unit: 'g' }],
         prep: ['Bats les œufs, cuis à feu doux.', 'Sers avec le pain grillé.']
       },
       {
-        id: 3, name: 'Lentilles corail & coco léger', region: 'Océan Indien / Asie', goals: ['loss', 'maintain', 'bulk'], time: '20 min', pantry: true,
+        id: 3, name: 'Lentilles corail & coco léger', altNames: 'Light Coconut Red Lentils · World',
+        region: 'Monde', goals: ['loss', 'fit'], time: '20 min', pantry: true,
         img: makeDishSvg('#ca8a04', 'LENTILLES'), kcal: 430, p: 24, g: 56, l: 11,
         items: [{ name: 'Lentilles sèches', amt: 90, unit: 'g' }, { name: 'Lait de coco léger', amt: 80, unit: 'ml' }],
         prep: ['Rince et cuis 15 min.', 'Ajoute le lait de coco léger et épices.']
       },
       {
-        id: 5, name: 'Poulet grillé, patate douce & brocoli', region: 'Fitness', goals: ['loss', 'cut', 'maintain'], time: '22 min', pantry: false,
-        img: makeDishSvg('#16a34a', 'FIT BOWL'), kcal: 510, p: 44, g: 54, l: 11,
-        items: [{ name: 'Blanc de poulet', amt: 160, unit: 'g' }, { name: 'Patate douce', amt: 180, unit: 'g' }],
-        prep: ['Grille le poulet assaisonné.', 'Accompagne de patate douce et brocoli vapeur.']
-      },
-      {
-        id: 6, name: 'Poke bowl saumon / avocat', region: 'Pacifique', goals: ['maintain', 'bulk'], time: '12 min', pantry: false,
+        id: 6, name: 'Poke bowl saumon / avocat', altNames: 'Salmon Avocado Poke Bowl · World',
+        region: 'Monde', goals: ['gain', 'fit'], time: '12 min', pantry: false,
         img: makeDishSvg('#0d9488', 'POKE'), kcal: 620, p: 35, g: 64, l: 23,
         items: [{ name: 'Riz vinaigré', amt: 180, unit: 'g' }, { name: 'Saumon', amt: 120, unit: 'g' }],
         prep: ['Assemble riz, dés de saumon, avocat et concombre.']
       },
       {
-        id: 7, name: 'Couscous pois chiches & poulet', region: 'Maghreb', goals: ['maintain', 'bulk'], time: '25 min', pantry: true,
+        id: 7, name: 'Couscous pois chiches & poulet', altNames: 'Chicken Chickpea Couscous · World',
+        region: 'Monde', goals: ['gain', 'fit'], time: '25 min', pantry: true,
         img: makeDishSvg('#b45309', 'COUSCOUS'), kcal: 640, p: 39, g: 76, l: 18,
         items: [{ name: 'Semoule cuite', amt: 200, unit: 'g' }, { name: 'Poulet + pois chiches', amt: 170, unit: 'g' }],
         prep: ['Hydrate la semoule.', 'Sers avec le bouillon et légumes.']
       },
       {
-        id: 8, name: 'Ramen œuf mollet & légumes', region: 'Japon', goals: ['maintain', 'bulk'], time: '15 min', pantry: true,
+        id: 8, name: 'Ramen œuf mollet & légumes', altNames: 'Soft-Egg Veggie Ramen · World',
+        region: 'Monde', goals: ['gain', 'fit'], time: '15 min', pantry: true,
         img: makeDishSvg('#dc2626', 'RAMEN'), kcal: 580, p: 25, g: 72, l: 19,
         items: [{ name: 'Nouilles', amt: 140, unit: 'g' }, { name: 'Œufs', amt: 2, unit: 'pièces' }],
         prep: ['Fais frémir le bouillon, cuis nouilles et œuf mollet.']
+      }
+    ];
+
+    const DRINKS_CATALOG = [
+      {
+        id: 'd_electro',
+        name: 'Boisson endurance citron-sel-miel (500 ml)',
+        altNames: 'Electrolytes / Lemon Honey Hydration',
+        region: 'Monde',
+        goalType: 'fit',
+        kcal: 95, p: 0, g: 25, l: 0,
+        img: makeDishSvg('#0284c7', '500ML'),
+        recipe: '500 ml eau + jus d’1/2 citron + 1 pincée de sel + 1 c. à café de miel (endurance & récupération).'
+      },
+      {
+        id: 'd_shake_fit',
+        name: 'Shake yaourt / lait + fruit',
+        altNames: 'Protein Yogurt Smoothie',
+        region: 'Mayotte',
+        goalType: 'fit',
+        kcal: 240, p: 22, g: 28, l: 4,
+        img: makeDishSvg('#10b981', 'PROTEIN'),
+        recipe: '200 g yaourt nature/grec (ou lait) + banane/mangue mixée.'
+      },
+      {
+        id: 'd_shake_gain',
+        name: 'Gainer maison avoine, lait & cacahuète',
+        altNames: 'Mass Gainer / Oats Peanut Shake',
+        region: 'Monde',
+        goalType: 'gain',
+        kcal: 560, p: 26, g: 68, l: 20,
+        img: makeDishSvg('#d97706', 'GAIN'),
+        recipe: '300 ml lait + 70 g flocons d’avoine + 1 banane + 1 c. à soupe de beurre de cacahuète.'
+      },
+      {
+        id: 'd_tea_light',
+        name: 'Infusion gingembre, citron & menthe',
+        altNames: 'Ginger Lemon Infusion',
+        region: 'Comores',
+        goalType: 'loss',
+        kcal: 15, p: 0, g: 4, l: 0,
+        img: makeDishSvg('#059669', 'LIGHT'),
+        recipe: 'Eau chaude ou glacée + gingembre frais + citron (sans sucre ajouté).'
       }
     ];
 
@@ -396,7 +449,7 @@
           <input
             value={scanNote}
             onChange={e => { setScanNote(e.target.value); setVisionResult(null); }}
-            placeholder="Ex. mataba, pilaou, maï, ramen, couscous..."
+            placeholder="Ex. mataba, pilaou, pilao, maï, ramen, oats..."
             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"
           />
 
@@ -412,7 +465,7 @@
               type="password"
               value={visionToken}
               onChange={e => setVisionToken(e.target.value)}
-              placeholder="Token optionnel (Bearer)"
+              placeholder="Token optionnel (session uniquement)"
               className="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs"
             />
           </details>
@@ -467,11 +520,15 @@
       const l = Math.round((kcal * 0.27) / 9);
       const g = Math.max(60, Math.round((kcal - p * 4 - l * 9) / 4));
 
-      const goalTag = advice.effectiveProgram === 'weight_loss' ? 'loss' : advice.effectiveProgram === 'cut' ? 'cut' : (advice.effectiveProgram === 'lean_bulk' || advice.effectiveProgram === 'underweight_gain') ? 'bulk' : 'maintain';
+      const goalTag = (advice.effectiveProgram === 'weight_loss' || advice.effectiveProgram === 'cut')
+        ? 'loss'
+        : (advice.effectiveProgram === 'lean_bulk' || advice.effectiveProgram === 'underweight_gain')
+          ? 'gain'
+          : 'fit';
       const suggestedRecipes = RECIPES.filter(r => r.goals.includes(goalTag)).slice(0, 4);
       const workoutPlan = EXERCISES_CATALOG.filter(ex =>
         (body.level === 'intermediaire' || ex.level === 'debutant') &&
-        (goalTag === 'maintain' || ex.goal === goalTag || ex.goal === 'muscle')
+        (goalTag === 'fit' || ex.goal === goalTag || ex.goal === 'muscle')
       );
 
       return { imc: advice.bmi, advice, prog, goalTag, kcal, p, g, l, suggestedRecipes, workoutPlan, summary: `${prog.label} : ${kcal} kcal/j • ${advice.tip}` };
@@ -506,6 +563,8 @@
       const [toast, setToast] = useState('');
       const [query, setQuery] = useState('');
       const [regionFilter, setRegionFilter] = useState('all');
+      const [goalFilter, setGoalFilter] = useState('all');
+      const [drinkGoalFilter, setDrinkGoalFilter] = useState('all');
       const [pantryOnly, setPantryOnly] = useState(false);
       const [pickedRecipe, setPickedRecipe] = useState(null);
       const [pickedExercise, setPickedExercise] = useState(null);
@@ -572,14 +631,18 @@
           ...prev
         ]);
         setTab('journal');
-        ping('Objectifs + plats appliqués au journal');
+        ping('Objectifs + repas appliqués au journal');
       };
 
-      const regions = ['all', ...new Set(RECIPES.map(r => r.region))];
       const filteredRecipes = RECIPES.filter(r =>
         (!pantryOnly || r.pantry) &&
-        (regionFilter === 'all' || r.region === regionFilter) &&
-        (!query.trim() || `${r.name} ${r.region}`.toLowerCase().includes(query.trim().toLowerCase()))
+        (regionFilter === 'all' || (r.region || '').toLowerCase() === regionFilter.toLowerCase()) &&
+        (goalFilter === 'all' || (r.goals || []).includes(goalFilter)) &&
+        (!query.trim() || `${r.name} ${r.altNames || ''} ${r.region}`.toLowerCase().includes(query.trim().toLowerCase()))
+      );
+
+      const filteredDrinks = DRINKS_CATALOG.filter(d =>
+        (drinkGoalFilter === 'all' || d.goalType === drinkGoalFilter)
       );
 
       return (
@@ -643,7 +706,7 @@
                 </div>
 
                 <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
-                  <h3 className="text-sm font-extrabold">Plats du monde conseillés ({plan.prog.label})</h3>
+                  <h3 className="text-sm font-extrabold">Plats conseillés ({plan.prog.label})</h3>
                   {plan.suggestedRecipes.map(r => (
                     <div key={r.id} className="flex items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 text-xs">
                       <div className="flex items-center gap-2.5 min-w-0">
@@ -741,28 +804,108 @@
             {tab === 'recipes' && (
               <div className="space-y-3">
                 <div className="flex gap-2">
-                  <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Mataba, pilaou, maï, couscous..." className="flex-1 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm" />
+                  <input
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                    placeholder="Mataba, pilaou, pilao, maï, oats..."
+                    className="flex-1 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm"
+                  />
                   <button onClick={() => setPantryOnly(p => !p)} className={`px-3 rounded-2xl text-xs font-bold ${pantryOnly ? 'bg-amber-600 text-white' : 'bg-amber-500/15 text-amber-500'}`}>Placard</button>
                 </div>
-                <div className="flex gap-1.5 overflow-x-auto pb-1">
-                  {regions.map(reg => (
-                    <button key={reg} type="button" onClick={() => setRegionFilter(reg)} className={`px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 ${regionFilter === reg ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}>
-                      {reg === 'all' ? 'Tous pays' : reg}
+
+                <div className="grid grid-cols-4 gap-1.5">
+                  {[
+                    ['all', 'Tous pays'],
+                    ['Mayotte', 'Mayotte'],
+                    ['Comores', 'Comores'],
+                    ['Monde', 'Monde']
+                  ].map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setRegionFilter(id)}
+                      className={`py-2 rounded-xl text-[11px] font-bold border ${
+                        regionFilter === id ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                      }`}
+                    >
+                      {label}
                     </button>
                   ))}
                 </div>
-                {filteredRecipes.map(r => (
+
+                <div className="flex gap-1.5 overflow-x-auto pb-1">
+                  {[
+                    ['all', 'Tous objectifs'],
+                    ['loss', 'Maigrir / Sèche'],
+                    ['gain', 'Prise de poids'],
+                    ['fit', 'Garder la forme']
+                  ].map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setGoalFilter(id)}
+                      className={`px-3 py-1.5 rounded-xl text-[11px] font-bold shrink-0 ${
+                        goalFilter === id ? 'bg-slate-900 dark:bg-emerald-500/20 text-emerald-400 border border-emerald-500' : 'bg-slate-100 dark:bg-slate-800'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {filteredRecipes.length === 0 ? (
+                  <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 text-xs text-slate-400 border border-slate-200 dark:border-slate-800">
+                    Aucun plat pour ce filtre. Essaie « Tous pays » ou « Tous objectifs ».
+                  </div>
+                ) : filteredRecipes.map(r => (
                   <div key={r.id} onClick={() => { setPickedRecipe(r); setMult(1); }} className="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex justify-between items-center gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <img src={r.img} alt={r.name} className="w-16 h-12 rounded-xl object-cover shrink-0" />
                       <div className="min-w-0">
                         <div className="text-sm font-extrabold truncate">{r.name}</div>
-                        <div className="text-xs text-slate-400">{r.region} • {r.time} • P {r.p}g • G {r.g}g • L {r.l}g</div>
+                        <div className="text-[11px] text-emerald-500 truncate">{r.altNames || r.region}</div>
+                        <div className="text-xs text-slate-400">{r.region} • P {r.p}g • G {r.g}g • L {r.l}g</div>
                       </div>
                     </div>
                     <span className="text-sm font-extrabold text-emerald-500 shrink-0">{r.kcal} kcal</span>
                   </div>
                 ))}
+
+                <div className="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-extrabold">Boissons protéinées & endurance</h3>
+                    <div className="flex gap-1">
+                      {[['all', 'Tout'], ['loss', 'Maigrir'], ['gain', 'Prise'], ['fit', 'Endurance']].map(([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setDrinkGoalFilter(id)}
+                          className={`px-2 py-0.5 rounded-lg text-[10px] font-bold ${drinkGoalFilter === id ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800'}`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {filteredDrinks.map(d => (
+                    <div key={d.id} className="rounded-2xl bg-slate-50 dark:bg-slate-800/80 p-3 flex items-center justify-between gap-2.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img src={d.img} alt={d.name} className="w-12 h-9 rounded-lg object-cover shrink-0" />
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold truncate">{d.name}</div>
+                          <div className="text-[11px] text-slate-400 truncate">{d.recipe}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => addMeal({ name: d.name, kcal: d.kcal, p: d.p, g: d.g, l: d.l, img: d.img })}
+                        className="text-xs font-bold text-emerald-500 shrink-0"
+                      >
+                        + {d.kcal} kcal
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -813,7 +956,7 @@
                 <div className="flex justify-between items-start gap-2">
                   <div>
                     <h3 className="text-base font-extrabold">{pickedRecipe.name}</h3>
-                    <div className="text-xs text-emerald-500 font-semibold">{pickedRecipe.region}</div>
+                    <div className="text-xs text-emerald-500 font-semibold">{pickedRecipe.altNames || pickedRecipe.region}</div>
                   </div>
                   <button onClick={() => setPickedRecipe(null)}>×</button>
                 </div>
